@@ -64,3 +64,11 @@ test('thoughts within an hour join the latest entry', { skip: !url && 'DATABASE_
   }
   assert.equal((await readEntries(sql)).some(entry => [id, oldId].includes(entry.id)), false);
 });
+test('night log: own title and API, hidden from search engines and the nav', () => {
+  const html = renderPage([], { log: 'night' });
+  assert.match(html, /<h1>Night log<\/h1>/);
+  assert.match(html, /api='\/night-log\/api'/);
+  assert.match(html, /<meta name="robots" content="noindex">/);
+  assert.doesNotMatch(html, /href="\/night-log"/);
+  assert.doesNotMatch(renderPage([]), /noindex/);
+});

@@ -4,7 +4,7 @@ import { readEntries } from "../../live-log/store.mjs";
 export const dynamic = "force-dynamic";
 export async function GET() {
   let html: string;
-  try { html = renderPage(await readEntries(database())); }
-  catch (error) { console.error("live-log: data unavailable", error); html = renderPage([], { stale: true }); }
+  try { html = renderPage(await readEntries(database(), "live"), { log: "live" }); }
+  catch (error) { console.error("live-log: data unavailable", error); html = renderPage([], { stale: true, log: "live" }); }
   return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
 }

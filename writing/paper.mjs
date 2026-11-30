@@ -32,7 +32,7 @@ export function headMeta({ title, description = '', url, type = 'website', markd
     markdown && `<link rel="alternate" type="text/markdown" href="${escape(markdown)}">`, `<link rel="alternate" type="application/atom+xml" title="Rohan Balkondekar: Writing" href="/writing/feed.xml">`,
     jsonLd && `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>`].filter(Boolean).join('\n');
 }
-export function paper({ title, description = '', path, canonical = `https://rohanbalkondekar.com${path}`, body, extraCss = '', script = '', markdown, type, jsonLd, image }) {
+export function paper({ title, description = '', path, canonical = `https://rohanbalkondekar.com${path}`, body, extraCss = '', script = '', markdown, type, jsonLd, image, noindex }) {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -40,7 +40,7 @@ export function paper({ title, description = '', path, canonical = `https://roha
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escape(title)}</title>
 <meta name="description" content="${escape(description)}">
-<link rel="canonical" href="${escape(canonical)}">
+<link rel="canonical" href="${escape(canonical)}">${noindex ? '\n<meta name="robots" content="noindex">' : ''}
 ${headMeta({ title, description, url: `${SITE}${path}`, type, markdown, jsonLd, image })}
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon-96.png" type="image/png" sizes="96x96">
