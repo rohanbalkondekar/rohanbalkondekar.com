@@ -7,6 +7,7 @@ const KEYS = {
   'e060410d12b5c880fce0b53e782e13a2bba50f4c97c096e4b49a823dd8fbfbf5': 'codex',
   '7ce3e3719b9d5d45ab1aa22346908d9f78fddc135d4cbc0da58b5aac6685e155': 'vibegrow',
   '9f3e58e9eb63b448e686e3cdd98ed7988c2f10791f806dc52e6fda7f7ddcfc81': 'devin',
+  'e03c306fd45116def2bb2c77c70a66c2e5bbf3e8d1b961cd6ef30fca3e982c7e': 'openai',
 };
 // The agent a request's key belongs to, or null. The key comes as a Bearer token or as ?key= in the URL.
 export function agentFor(request) {
