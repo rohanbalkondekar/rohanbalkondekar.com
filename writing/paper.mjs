@@ -18,7 +18,7 @@ const css = `:root{color-scheme:light;--rule:28px;--margin:128px;--hole:11px;--h
 .page{position:relative;min-height:calc(100vh - var(--rule)*4);padding:calc(var(--rule)*2) 64px calc(var(--rule)*4) var(--margin);background:${grain},linear-gradient(90deg,transparent calc(var(--margin) - 18px),var(--red) calc(var(--margin) - 18px),var(--red) calc(var(--margin) - 17px),transparent calc(var(--margin) - 17px)),repeating-linear-gradient(transparent 0 calc(var(--rule) - 1px),var(--line) calc(var(--rule) - 1px) var(--rule)),var(--paper);-webkit-mask:${mask};mask:${mask}}
 .page:after{content:'';position:absolute;left:var(--hole-x);top:0;bottom:0;width:calc(var(--hole)*2 + 4px);pointer-events:none;background:radial-gradient(circle,var(--desk) 0 var(--hole),var(--ring) calc(var(--hole) + .5px) calc(var(--hole) + 1.5px),transparent calc(var(--hole) + 2px)) 0 calc(var(--rule)*2.5)/100% calc(var(--rule)*6) repeat-y}
 a{color:inherit;text-underline-offset:4px;text-decoration-color:color-mix(in srgb,currentColor 30%,transparent)}a:hover{text-decoration-color:currentColor}
-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:calc(var(--rule)*2);font-size:15px;color:var(--muted)}header .title{color:var(--ink);font-size:19px;text-decoration:none;font-style:italic;display:inline-flex;align-items:center;gap:10px}header .title img{width:34px;height:auto}:root[data-theme="dark"] header .title img{content:url(/img/mark.svg)}nav a{text-decoration:none;margin-left:16px}nav a:hover{text-decoration:underline}nav a[aria-current]{color:var(--ink)}
+header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:calc(var(--rule)*2);font-size:15px;color:var(--muted)}header .title{color:var(--ink);font-size:19px;text-decoration:none;font-style:italic;}header .title img{width:.26em;height:.26em;margin-left:.08em}nav a{text-decoration:none;margin-left:16px}nav a:hover{text-decoration:underline}nav a[aria-current]{color:var(--ink)}
 button.theme{margin-left:16px;padding:0;border:0;background:none;color:inherit;font:inherit;line-height:1;cursor:pointer}button.theme:hover{color:var(--ink)}
 .muted{color:var(--muted)}h1,h2,h3{font-weight:normal;margin:0}h1{font-size:32px;line-height:calc(var(--rule)*2)}h2{font-size:22px;line-height:var(--rule);margin-top:var(--rule)}h3{font-size:17px;font-style:italic;color:var(--muted);margin-top:var(--rule)}p,ul,ol,blockquote,pre{margin:0 0 var(--rule)}ul,ol{padding-left:22px}pre{background:rgba(120,100,60,.08);padding:0 12px;line-height:var(--rule);overflow:auto;font-size:14px}code{font-size:.85em}blockquote{padding-left:16px;border-left:2px solid rgba(120,100,60,.3);color:var(--soft);font-style:italic}img{max-width:100%}hr{border:0;height:var(--rule);margin:0 0 var(--rule)}main{overflow-wrap:break-word}main article{max-width:660px}
 ::selection{background:rgba(255,214,90,.5)}:root[data-theme=dark] ::selection{background:rgba(255,214,90,.28)}
@@ -26,7 +26,7 @@ button.theme{margin-left:16px;padding:0;border:0;background:none;color:inherit;f
 // Head tags that help crawlers and agents: Open Graph, structured data, and the Markdown and feed versions.
 export const SITE = 'https://rohanbalkondekar.com';
 export const AUTHOR = { '@type': 'Person', '@id': `${SITE}/#person`, name: 'Rohan Balkondekar', url: `${SITE}/` };
-export function headMeta({ title, description = '', url, type = 'website', markdown, jsonLd, image = `${SITE}/og-v2.png` }) {
+export function headMeta({ title, description = '', url, type = 'website', markdown, jsonLd, image = `${SITE}/og-v3.png` }) {
   return [`<meta property="og:type" content="${type}">`, `<meta property="og:title" content="${escape(title)}">`, `<meta property="og:description" content="${escape(description)}">`,
     `<meta property="og:url" content="${escape(url)}">`, `<meta property="og:image" content="${escape(image)}">`, '<meta name="twitter:card" content="summary_large_image">', `<meta name="twitter:image" content="${escape(image)}">`,
     markdown && `<link rel="alternate" type="text/markdown" href="${escape(markdown)}">`, `<link rel="alternate" type="application/atom+xml" title="Rohan Balkondekar: Writing" href="/writing/feed.xml">`,
@@ -45,13 +45,13 @@ ${headMeta({ title, description, url: `${SITE}${path}`, type, markdown, jsonLd, 
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon-96.png" type="image/png" sizes="96x96">
 <link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=peacock" sizes="180x180">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=r" sizes="180x180">
 ${THEME_HEAD}
 <style>${css}${extraCss}</style>
 </head>
 <body>
 <div class="sheet"><div class="page">
-<header><a class="title" href="/"><img src="/img/mark-light.svg" alt="" width="34" height="19">Rohan Balkondekar</a><nav>${[['/writing', 'Writing'], ['/live-log', 'Live log'], ['/agent-log', 'Agent log']].map(([href, label]) => `<a href="${href}"${String(path).startsWith(href) ? ' aria-current="page"' : ''}>${label}</a>`).join('')}${THEME_TOGGLE}</nav></header>
+<header><a class="title" href="/">Rohan Balkondekar<img src="/img/eye.svg" alt=""></a><nav>${[['/writing', 'Writing'], ['/live-log', 'Live log'], ['/agent-log', 'Agent log']].map(([href, label]) => `<a href="${href}"${String(path).startsWith(href) ? ' aria-current="page"' : ''}>${label}</a>`).join('')}${THEME_TOGGLE}</nav></header>
 ${body}
 </div></div>${script ? `\n<script>${script}</script>` : ''}
 </body>

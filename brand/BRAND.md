@@ -12,11 +12,19 @@ The credential line under it: **AI Lead at Xsolla · Founder of Vibegrow**. Use 
 
 ## The mark
 
-The peacock fan: rings of dots that shade from green-teal on the outside to blue in the middle, with open "eyes" on the outer ring. The peacock is the bird that shows its work, and Rohan builds in public.
+**R.**, a bold R (Geist 800) whose full stop is a peacock-feather eye: a green-teal circle, a blue circle and a navy pupil, all touching at the bottom. The peacock is the bird that shows its work, and Rohan builds in public. The eye is the signature detail. It ends his name and it ends the one line.
 
-- Files: `img/mark.svg` for dark backgrounds, `img/mark-light.svg` for light ones. Rebuild both with `node scripts/mark.mjs`.
-- Where text is all you have (a profile name, a bio, a sign-off), use 🦚 in its place. That is the only emoji with a fixed meaning.
-- The mark appears once per surface, top left or beside the name. Don't recolour, stretch, outline or animate it.
+| File (`brand/logo/`) | Use |
+|---|---|
+| `mark-dark.svg`, `mark-light.svg` | the R. on dark or light backgrounds |
+| `wordmark-dark.svg`, `wordmark-light.svg` | "Rohan Balkondekar" with the eye as its full stop |
+| `icon.svg` | app icon, avatar, favicon (navy rounded square) |
+| `eye.svg` (also `img/eye.svg`) | the eye alone, as a full stop after a name or a headline |
+
+- Rebuild everything with `python3 brand/logo/build.py` (needs `fonttools` and `brotli`).
+- One eye per surface, and only as a full stop. Don't scatter it as decoration, outline it, recolour it or animate it.
+- Where text is all you have (a profile name, a bio), use 🦚 instead.
+- Keep backgrounds plain. No dot grids or patterns behind the mark.
 
 ## Colour
 
@@ -60,7 +68,7 @@ Follow Rohan's voice file (`writing/voice.md` in his private notes), which is hi
 | Bio line 2 | I build agents that run companies. |
 | Link | rohanbalkondekar.com |
 | Banner | `brand/linkedin-banner.png` (render from `brand/card.html#banner`) |
-| Photo | the same photo everywhere |
+| Photo | the same photo everywhere; `brand/logo/icon.svg` where a logo goes instead (company pages, apps) |
 
 ## What makes this brand different
 
