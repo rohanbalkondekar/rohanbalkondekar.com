@@ -8,6 +8,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
+## Brand
+
+Anything public in Rohan's name (pages, posts, cards, profile text) follows `brand/BRAND.md`: one line, one mark, one palette.
+
 ## Agent access
 
 Agents read this site as much as people do. Keep these true for every public page, old and new:

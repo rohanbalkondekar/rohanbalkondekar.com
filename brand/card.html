@@ -1,0 +1,40 @@
+<!doctype html>
+<!-- Brand cards: LinkedIn banner (1584x396) and a post cover (1080x1350), from one file.
+Render from the repo root, picking the card with the URL hash:
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --hide-scrollbars --allow-file-access-from-files --virtual-time-budget=3000 --window-size=1584,396 --screenshot=brand/linkedin-banner.png "file://$PWD/brand/card.html#banner"
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --hide-scrollbars --allow-file-access-from-files --virtual-time-budget=3000 --window-size=1080,1350 --screenshot=brand/post-cover.png "file://$PWD/brand/card.html#post?title=Your%20hook%20goes%20here" -->
+<meta charset="utf-8">
+<style>
+@font-face { font-family: "Geist"; font-weight: 300 800; src: url("../fonts/geist.woff2") format("woff2"); }
+* { margin: 0; box-sizing: border-box; }
+html, body { height: 100%; }
+body { position: relative; overflow: hidden; background: #0F172A; color: #E2E8F0; font-family: "Geist", sans-serif; -webkit-font-smoothing: antialiased; }
+body::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 60% 80% at 70% 50%, #122044 0%, transparent 70%); }
+.dots { position: absolute; inset: 0; opacity: .22; background-image: radial-gradient(#91A1B9 1.4px, transparent 1.8px); background-size: 24px 24px; }
+.w { position: relative; height: 100%; display: flex; }
+.mark { width: 100%; height: auto; display: block; }
+.url { font: 500 20px ui-monospace, "SF Mono", Menlo, monospace; color: #91A1B9; }
+.plume { background: linear-gradient(90deg, #5EEAD4, #3B82F6); -webkit-background-clip: text; color: transparent; }
+/* banner: the profile photo covers the bottom-left, so the content sits right */
+.banner .w { align-items: center; justify-content: flex-end; gap: 44px; padding-right: 96px; }
+.banner .m { width: 190px; }
+.banner h1 { font-size: 52px; font-weight: 650; letter-spacing: -.03em; line-height: 1.08; }
+.banner .url { margin-top: 18px; }
+/* post cover */
+.post .w { flex-direction: column; justify-content: space-between; padding: 96px 88px; }
+.post .m { width: 150px; }
+.post h1 { font-size: 92px; font-weight: 700; letter-spacing: -.035em; line-height: 1.04; max-width: 13ch; }
+.post .foot { display: flex; justify-content: space-between; align-items: baseline; }
+.post .name { font-size: 28px; font-weight: 600; }
+</style>
+<div class="dots"></div>
+<div class="w" id="w"></div>
+<script>
+const [kind, query] = location.hash.slice(1).split('?');
+const title = new URLSearchParams(query).get('title') || 'Your hook goes here';
+const mark = '<img class="mark" src="../img/mark.svg" alt="">';
+document.body.className = kind === 'post' ? 'post' : 'banner';
+document.getElementById('w').innerHTML = kind === 'post'
+  ? `<div class="m">${mark}</div><h1>${title}</h1><div class="foot"><span class="name">Rohan Balkondekar</span><span class="url">rohanbalkondekar.com</span></div>`
+  : `<div class="m">${mark}</div><div><h1>I build agents<br>that <span class="plume">run companies.</span></h1><p class="url">rohanbalkondekar.com</p></div>`;
+</script>

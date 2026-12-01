@@ -170,6 +170,8 @@ a:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; border-ra
   color: var(--heading);
 }
 .side h1 a:hover { color: var(--teal); }
+.side .mark { display: block; width: 72px; height: auto; margin-bottom: 18px; }
+:root[data-theme="light"] .side .mark { content: url(/img/mark-light.svg); }
 .side .role { margin-top: 14px; font-size: 18px; font-weight: 500; line-height: 1.4; color: var(--heading); }
 .side .tagline { margin-top: 16px; max-width: 34ch; color: var(--body); }
 
@@ -326,6 +328,7 @@ footer a:hover { color: var(--teal); }
 
   <header class="side">
     <div>
+      <img class="mark" src="/img/mark.svg" alt="" width="72" height="39">
       <h1><a href="/">Rohan Balkondekar</a></h1>
       <p class="role">AI Lead at Xsolla &middot; Founder of Vibegrow</p>
       <p class="tagline">I build agents that run companies.</p>
