@@ -51,9 +51,9 @@ body:has(> .writing-footer){padding-bottom:0}
 .wf-cols li{margin:0;line-height:var(--rule)}
 .wf-cols a{margin-left:0;font-size:15px;color:var(--soft);text-decoration:none;transition:color .15s ease}
 .wf-cols a:hover{color:var(--ink);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--ink) 35%,transparent)}
-.wf-plate{position:relative;margin:calc(var(--rule)*-1) 0 0;width:100%;height:min(47vw,800px);pointer-events:none;user-select:none}
+.wf-plate{position:relative;margin:calc(var(--rule)*-1) 0 0;width:100%;height:auto;aspect-ratio:3/1;pointer-events:none;user-select:none}
 .wf-plate picture,.wf-plate img{display:block;width:100%;height:100%}
-.wf-plate img{object-fit:cover;object-position:50% 12%;mix-blend-mode:multiply;opacity:.9;-webkit-mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.45) 14%,#000 36%);mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.45) 14%,#000 36%)}
+.wf-plate img{object-fit:cover;object-position:50% 50%;mix-blend-mode:multiply;opacity:.9;-webkit-mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.45) 14%,#000 36%);mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.45) 14%,#000 36%)}
 :root[data-theme=dark] .wf-plate img{filter:invert(1) sepia(.18) brightness(.8) contrast(1.05);mix-blend-mode:screen;opacity:.8}
 @media(max-width:820px){
   .wf-top{grid-template-columns:1fr;grid-template-rows:auto auto auto;padding:0 22px 0 var(--margin)}
@@ -65,7 +65,7 @@ body:has(> .writing-footer){padding-bottom:0}
   .wf-top{padding:0 22px 0 calc(var(--margin) + 8px)}
   .wf-cols{grid-template-columns:repeat(3,minmax(0,1fr));gap:0 16px}
   .wf-plate{margin-top:0;height:auto;aspect-ratio:4/3}
-  .wf-plate img{object-position:32% 50%;-webkit-mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.35) 18%,#000 38%);mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.35) 18%,#000 38%)}
+  .wf-plate img{object-position:30% 50%;-webkit-mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.35) 18%,#000 38%);mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.35) 18%,#000 38%)}
 }
 `;
 export function writingFooter() {
@@ -80,7 +80,7 @@ export function writingFooter() {
 </nav>
 <p class="wf-copy">&copy; ${year} Rohan Balkondekar</p>
 </div>
-<figure class="wf-plate"><picture><source srcset="/img/writing-footer-peacock.webp" type="image/webp"><img src="/img/writing-footer-peacock.jpg" alt="Copperplate engraving of a peacock with its train fanned open on a rocky coastline at dawn, looking across the sea toward a distant skyline" width="1376" height="640" loading="lazy" decoding="async"></picture></figure>
+<figure class="wf-plate"><img src="/img/writing-footer-peacock.png?v=2" alt="Engraving of a peacock with its train trailing over the rocks at low tide, looking out to sea toward a distant town" width="2880" height="960" loading="lazy" decoding="async"></figure>
 </footer>`;
 }
 export function paper({ title, description = '', path, canonical = `https://rohanbalkondekar.com${path}`, body, footer = '', extraCss = '', script = '', markdown, type, jsonLd, image, noindex }) {
