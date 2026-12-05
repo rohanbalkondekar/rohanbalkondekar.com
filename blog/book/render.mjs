@@ -25,9 +25,10 @@ export function renderBook(post) {
 <meta name="description" content="${escape(post.description)}">
 <link rel="canonical" href="https://rohanbalkondekar.com/writing/${post.slug}">
 ${headMeta({ title: post.title, description: post.description, url: `${SITE}/writing/${post.slug}`, type: 'article', markdown: `/writing/${post.slug}.md`, jsonLd: postJsonLd(post), image: shareImage(post) })}
-<link rel="icon" href="/favicon.ico" sizes="48x48">
-<link rel="icon" href="/favicon-96.png" type="image/png" sizes="96x96">
-<link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192">
+<link rel="icon" href="/favicon.svg?v=fan" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico?v=fan" sizes="48x48">
+<link rel="icon" href="/favicon-96.png?v=fan" type="image/png" sizes="96x96">
+<link rel="icon" href="/favicon-192.png?v=fan" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=fan" sizes="180x180">
 <link rel="preload" href="/fonts/vollkorn/Vollkorn-Regular.woff2" as="font" type="font/woff2" crossorigin>
 ${THEME_HEAD}

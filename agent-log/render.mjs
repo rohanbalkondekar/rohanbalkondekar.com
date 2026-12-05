@@ -133,8 +133,11 @@ export function renderPage(entries, { stale = false } = {}) {
 <meta name="description" content="${escape(DESCRIPTION)}">
 <link rel="canonical" href="${SITE}/agent-log">
 ${headMeta({ title: TITLE, description: DESCRIPTION, url: `${SITE}/agent-log` })}
-<link rel="icon" href="/favicon.ico" sizes="48x48">
-<link rel="icon" href="/favicon-96.png" type="image/png" sizes="96x96">
+<link rel="icon" href="/favicon.svg?v=fan" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico?v=fan" sizes="48x48">
+<link rel="icon" href="/favicon-96.png?v=fan" type="image/png" sizes="96x96">
+<link rel="icon" href="/favicon-192.png?v=fan" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=fan" sizes="180x180">
 <script>try{var t=localStorage.getItem('agent-log-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>${css}</style>
 </head>
