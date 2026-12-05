@@ -36,7 +36,7 @@
     var n = cols * rows; ch = new Uint8Array(n); co = new Uint8Array(n); pr = new Uint8Array(n); al = new Float32Array(n);
     ox = new Float32Array(n); oy = new Float32Array(n); vx = new Float32Array(n); vy = new Float32Array(n);
     hz = Math.round(rows * .66); R = (W < 640 ? 15 : 16) * C;
-    bx = Math.max(W / 3, R * EX + 3 * C);
+    bx = R * EX + 4 * C; // tucked into the left corner
     // a low stippled shore from the left edge, highest under the bird, sinking into the sea past it
     rock = [];
     for (var i = 0; i < cols; i++) { var d = (i * C - bx) / (i * C < bx ? bx + 6 * C : 9 * C); rock[i] = d < 1 ? 4.2 * (1 - d * d) + Math.sin(i * .7) * .3 : 0; }
