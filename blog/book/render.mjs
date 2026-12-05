@@ -28,7 +28,7 @@ ${headMeta({ title: post.title, description: post.description, url: `${SITE}/wri
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon-96.png" type="image/png" sizes="96x96">
 <link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=r" sizes="180x180">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=fan" sizes="180x180">
 <link rel="preload" href="/fonts/vollkorn/Vollkorn-Regular.woff2" as="font" type="font/woff2" crossorigin>
 ${THEME_HEAD}
 <style>${asset('perfect-edition.css')}${extraCss}</style>

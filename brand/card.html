@@ -14,7 +14,6 @@ body::before { content: ""; position: absolute; inset: 0; background: radial-gra
 .mark { width: 100%; height: auto; display: block; }
 .url { font: 500 20px ui-monospace, "SF Mono", Menlo, monospace; color: #91A1B9; }
 .plume { background: linear-gradient(90deg, #5EEAD4, #3B82F6); -webkit-background-clip: text; color: transparent; }
-.eye { width: .24em; height: .24em; margin-left: .04em; vertical-align: baseline; }
 /* banner: the profile photo covers the bottom-left, so the content sits right */
 .banner .w { align-items: center; justify-content: flex-end; gap: 44px; padding-right: 96px; }
 .banner .m { width: 150px; }
@@ -32,9 +31,9 @@ body::before { content: ""; position: absolute; inset: 0; background: radial-gra
 <script>
 const [kind, query] = location.hash.slice(1).split('?');
 const title = new URLSearchParams(query).get('title') || 'Your hook goes here';
-const mark = '<img class="mark" src="logo/mark-dark.svg" alt="">', eye = '<img class="eye" src="../img/eye.svg" alt="">';
+const mark = '<img class="mark" src="logo/mark-dark.svg" alt="">';
 document.body.className = kind === 'post' ? 'post' : 'banner';
 document.getElementById('w').innerHTML = kind === 'post'
-  ? `<div class="m">${mark}</div><h1>${title}</h1><div class="foot"><span class="name">Rohan Balkondekar${eye}</span><span class="url">rohanbalkondekar.com</span></div>`
-  : `<div class="m">${mark}</div><div><h1>I build agents<br>that <span class="plume">run companies</span>${eye}</h1><p class="url">rohanbalkondekar.com</p></div>`;
+  ? `<div class="m">${mark}</div><h1>${title}</h1><div class="foot"><span class="name">Rohan Balkondekar</span><span class="url">rohanbalkondekar.com</span></div>`
+  : `<div class="m">${mark}</div><div><h1>I build agents<br>that <span class="plume">run companies.</span></h1><p class="url">rohanbalkondekar.com</p></div>`;
 </script>

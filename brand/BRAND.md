@@ -8,21 +8,21 @@ Read this before you make anything public in Rohan's name: a page on this site, 
 
 This sentence goes everywhere: the site tagline, the link preview, the LinkedIn banner, and the first line of every bio. Change it only with Rohan's approval, and change it everywhere at once.
 
-The credential line under it: **AI Lead at Xsolla · Founder of Vibegrow**. Use exactly these words. No "AI @", no "Prev." lists.
+The credential line under it: **AI Lead at Xsolla · Founder of OutSight AI**. Use exactly these words. No "AI @", no "Prev." lists.
 
 ## The mark
 
-**R.**, a bold R (Geist 800) whose full stop is a peacock-feather eye: a green-teal circle, a blue circle and a navy pupil, all touching at the bottom. The peacock is the bird that shows its work, and Rohan builds in public. The eye is the signature detail. It ends his name and it ends the one line.
+**The five-spoke fan**: five open feather eyes in green-teal, five dots on the same spokes, and one blue pivot they all point back to. Eleven circles, one rule: every circle sits on a line out from the pivot. The peacock is the bird that shows its work, and Rohan builds in public.
 
-| File (`brand/logo/`) | Use |
+| File | Use |
 |---|---|
-| `mark-dark.svg`, `mark-light.svg` | the R. on dark or light backgrounds |
-| `wordmark-dark.svg`, `wordmark-light.svg` | "Rohan Balkondekar" with the eye as its full stop |
-| `icon.svg` | app icon, avatar, favicon (navy rounded square) |
-| `eye.svg` (also `img/eye.svg`) | the eye alone, as a full stop after a name or a headline |
+| `brand/logo/mark-dark.svg`, `mark-light.svg` | the fan on dark or light backgrounds |
+| `img/mark.svg`, `img/mark-light.svg` | the same files, served by the site |
+| `brand/logo/icon.svg` | app icon, avatar, favicon (navy rounded square) |
 
-- Rebuild everything with `python3 brand/logo/build.py` (needs `fonttools` and `brotli`).
-- One eye per surface, and only as a full stop. Don't scatter it as decoration, outline it, recolour it or animate it.
+- Rebuild everything with `node brand/logo/build.mjs`.
+- The mark sits beside or above the name, never inside a sentence. One mark per surface.
+- Don't add dots, recolour it, outline it or animate it. The count is the design.
 - Where text is all you have (a profile name, a bio), use 🦚 instead.
 - Keep backgrounds plain. No dot grids or patterns behind the mark.
 
@@ -64,7 +64,7 @@ Follow Rohan's voice file (`writing/voice.md` in his private notes), which is hi
 | Field | Text |
 |---|---|
 | Name | Rohan Balkondekar 🦚 |
-| Headline / bio line 1 | AI Lead at Xsolla · Founder of Vibegrow |
+| Headline / bio line 1 | AI Lead at Xsolla · Founder of OutSight AI |
 | Bio line 2 | I build agents that run companies. |
 | Link | rohanbalkondekar.com |
 | Banner | `brand/linkedin-banner.png` (render from `brand/card.html#banner`) |
