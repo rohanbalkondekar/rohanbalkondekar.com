@@ -10,7 +10,7 @@ I build agents that run companies.
 
 I'm an AI engineer from Pune, building with language models since GPT-2 in 2019. Today I lead AI at Xsolla and run Aasra Inc., between Kuala Lumpur and San Francisco.
 
-In 2023 I founded Aasra Inc., the outcome and attention company. [OutSight AI](https://www.outsight.in) delivers outcomes: forward-deployed engineers who build AI inside client teams. Xsolla acqui-hired our founding team in 2025. [VibeGrow](https://vibegrow.io) delivers attention: AI employees that run a company's work. Each one has a role, memory and its own computer, and takes work from Slack. I run everything I do on VibeGrow first.
+I founded [OutSight AI](https://www.outsight.in) in 2023. Xsolla acqui-hired the founding team in 2025, and I kept building [VibeGrow](https://vibegrow.io): AI employees that run a company's work. Each one has a role, memory and its own computer, and takes work from Slack. I run everything on it first.
 
 Along the way I've worked with teams at Tesla, Microsoft, Tata Neu, Reliance, MIT, RWTH Aachen, UC San Diego, and YC-backed startups.
 
@@ -24,7 +24,7 @@ I lead AI strategy, adoption, and productization. Shipped a company-wide AI assi
 
 ### Founder · Aasra Inc.: OutSight AI, VibeGrow (2023 - Present)
 
-The outcome and attention company. OutSight AI delivers outcomes: forward-deployed AI engineering inside client teams. VibeGrow delivers attention: a platform where teams of AI employees run a company's work.
+OutSight AI builds AI inside client teams; Xsolla acqui-hired its founding team in 2025. VibeGrow runs a company's work with teams of AI employees.
 
 ### Generative AI Lead · Air Arabia (2024 - 2025)
 
