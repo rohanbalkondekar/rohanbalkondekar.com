@@ -127,10 +127,10 @@
 
     // Hold up -- you can't turn to the next page if you're at the
     // end of the book!
-    if (
-      (turnDirection > 0) &&
-      (getRect(endElement).x <= (window.innerWidth + columnGap))
-    ) {
+    // The end marker sits one page after the last page; stop once that page is centred.
+    // (Comparing against the window width stopped one page early on wide screens.)
+    const endPageNumber = Math.round((endElement.getClientRects()[0].x - bookElement.getBoundingClientRect().x) / columnTotal);
+    if ((turnDirection > 0) && (targetPageNumber >= endPageNumber)) {
       // If that's the case, return without scrolling:
       return;
     }
@@ -261,6 +261,16 @@
     bookElement = document.querySelector("div.book");
     navElement = document.querySelector("nav"); // This might be null!
     endElement = document.querySelector("p.last-page");
+
+    // On wide screens one blank end page is not enough room to scroll the last page
+    // to the centre, so pad the end with as many blank pages as the window needs.
+    const padEnd = () => {
+      const columnTotal = getComputed("column-width") + getComputed("column-gap");
+      const pages = Math.max(0, Math.ceil((window.innerWidth - getComputed("column-width")) / 2 / columnTotal) - 1);
+      endElement.style.paddingBottom = `calc(var(--column-height) * ${pages})`;
+    };
+    padEnd();
+    window.addEventListener("resize", padEnd);
 
     // Does the URL have a hash, indicating a link directly to a chapter?
     // The length check is > 1 because an empty hash "#" is length 1
