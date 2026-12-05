@@ -7,7 +7,8 @@
   var root = document.documentElement, L = 2200, G = 152, SPEED = 190, SKY = 0.32, LW = 1.25, WOB = 0.7;
   var W = 0, H = 0, k = 1, dpr = 1, cache = null, pal, seed = 1;
   var t = 0, last = 0, raf = 0, shown = false, inView = false;
-  var py = 0, vy = 0, phase = 0, trip = 0, bugs = [], nextBug = 1.2, cleared = 0, lastInput = -99, used = false;
+  var py = 0, vy = 0, phase = 0, bugs = [], nextBug = 1.2, cleared = 0, lastInput = -99, used = false;
+  var HIT = 0.55, hit = 0, dist = 0, fx = []; // collision timer, distance run, flying feathers and sparks
 
   // two tones (scenery, ink) plus the fan colours; solid colours so crossing strokes never darken
   var PAL = {
@@ -125,10 +126,13 @@
   var EYES = [[15.02, 57.15], [29.03, 40.31], [50, 34], [70.97, 40.31], [84.98, 57.15]], DOTS = [[29.75, 63.4], [37.86, 53.65], [50, 50], [62.14, 53.65], [70.25, 63.4]];
   function peacock(x, y) {
     var c = ctx, ink = pal.ink, sw = Math.sin(phase), air = y > 0.5, b = air ? 0 : Math.abs(Math.cos(phase)) * 0.8;
-    seed = 11; c.save(); c.translate(x, G - y - b); c.scale(0.9, 0.9);
-    if (trip > 0) c.rotate(-Math.sin(trip * 9) * 0.12);
+    // after a collision: knocked back, tipped over backwards with a wobble, fan flared, a "!" overhead
+    var p = hit ? 1 - hit / HIT : 1, e = Math.sin(Math.PI * p) * (1 - p), fl = hit ? Math.sin(Math.PI * Math.min(1, p * 1.4)) : 0;
+    seed = 11; c.save(); c.translate(x - 18 * e, G - y - b); c.scale(0.9, 0.9);
+    if (p < 0.75) { var s = Math.min(1, p * 8); line(c, [[17, -38 - 9 * s], [16.2, -38]], ink); dot(c, 15.9, -34.5, 1, ink); }
+    c.rotate(-1 * e + 0.08 * Math.sin(p * 20) * (1 - p));
     // tail: the brand fan, raised behind the body
-    c.save(); c.translate(-8, -12); c.rotate(-1.15 + (air ? 0.15 : sw * 0.03)); c.scale(0.4, 0.4); c.translate(-50, -73);
+    c.save(); c.translate(-8, -12); c.rotate(-1.15 - 0.3 * fl + (air ? 0.15 : sw * 0.03)); c.scale(0.4 * (1 + 0.4 * fl), 0.4 * (1 + 0.4 * fl)); c.translate(-50, -73);
     EYES.forEach(function (e) { ring(c, e[0], e[1], 6.5, 6.5, pal.eye, LW / 0.36); });
     DOTS.forEach(function (d) { dot(c, d[0], d[1], 4.25, pal.dot); }); dot(c, 50, 73, 5.1, pal.pin);
     c.restore();
@@ -144,11 +148,15 @@
   }
   function bug(o) {
     var c = ctx, ink = pal.ink, w = Math.sin(t * 22 + o.x * 0.1);
-    seed = 5; c.save(); c.translate(o.x, G);
+    seed = 5; c.save(); c.translate(o.x, G - (o.y || 0));
+    if (o.fly) { c.translate(0, -4); c.rotate(o.fly * 14); c.translate(0, 4); }
     if (o.dead) {
-      var u = o.dead * 12; c.globalAlpha = Math.max(0, 1 - o.dead * 1.6);
-      line(c, [[-5, -0.6], [5, -0.6]], ink);
-      [[-4, -5, -6, -8], [0, -6, 0, -9.5], [4, -5, 6, -8]].forEach(function (s) { line(c, [[s[0], s[1] - u], [s[2], s[3] - u]], pal.eye); });
+      // squashed flat, a teal ring spreads on the road, "+1" floats up
+      var d = o.dead, u = Math.min(1, d / 0.3);
+      c.globalAlpha = Math.max(0, Math.min(1, (0.65 - d) / 0.3));
+      ring(c, 0, -1.3, 6, 1.3, ink); line(c, [[-4, -0.5], [-8, 0]], ink); line(c, [[4, -0.5], [8, 0]], ink);
+      c.fillStyle = pal.eye; c.font = "10px ui-monospace, SFMono-Regular, Menlo, monospace"; c.textAlign = "center"; c.fillText("+1", 0, -16 - u * 12);
+      if (u < 1) { c.globalAlpha = 1 - u; ring(c, 0, -1, 6 + u * 14, 2 + u * 4, pal.eye); }
     } else {
       for (var i = -1; i <= 1; i++) line(c, [[i * 3, -2.5], [i * 3.6 - 1 + (i ? w : -w), 0]], ink);
       ring(c, 0, -4, 4.5, 3, ink); line(c, [[0, -7], [0, -1]], ink);
@@ -161,8 +169,10 @@
   // ---- loop ----
   function px() { return Math.min(Math.max(72, W * 0.16), 200); }
   function frame() {
-    var c = ctx, sk = (t * SPEED * SKY) % L, gx = t * SPEED;
-    c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W * k, H); c.scale(k, k);
+    var c = ctx, sk = (dist * SKY) % L, gx = dist, q = Math.max(0, hit - HIT + 0.25) * 12;
+    c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W * k, H);
+    if (q) c.translate((Math.random() - 0.5) * q, (Math.random() - 0.5) * q); // a 2-3px shake on impact
+    c.scale(k, k);
     for (var x = -sk; x < W; x += L) c.drawImage(cache, x, 0, L, 200);
     seed = 99; var mx = W * 0.9, my = 26; // the sun or moon sits still while the city moves
     if (pal === PAL.dark) { c.strokeStyle = pal.line; c.lineWidth = LW; c.beginPath(); c.arc(mx, my, 7, 0.9, 5.4); c.arc(mx + 4, my - 2.2, 5.6, 4.6, 1.5, true); c.closePath(); c.stroke(); }
@@ -171,26 +181,39 @@
     for (var n = Math.floor(gx / 26); n * 26 - gx < W; n++) { var h = (n * 2654435761 >>> 7) % 13, tx = n * 26 - gx; if (h < 3) line(c, [[tx, G + 6 + h], [tx + 5 + h, G + 6 + h]], pal.line); }
     bugs.forEach(bug);
     peacock(px(), py);
+    fx.forEach(function (f) { c.globalAlpha = f.l / f.L; line(c, [[f.x, f.y], [f.x - f.vx * 0.05, f.y - f.vy * 0.05]], pal[f.c]); });
+    c.globalAlpha = 1;
+  }
+  function burst(x, y, n, a0, a1, cols, life) {
+    for (var i = 0; i < n; i++) { var a = a0 + (a1 - a0) * (i + Math.random() * 0.6) / n, s = 110 + Math.random() * 90; fx.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, l: life, L: life, c: cols[i % cols.length] }); }
   }
   function step(dt) {
-    t += dt; phase += dt * (py > 0.5 ? 0 : 17); trip = Math.max(0, trip - dt);
-    var me = px(), auto = t - lastInput > 6;
+    t += dt; phase += dt * (py > 0.5 ? 0 : 17); hit = Math.max(0, hit - dt);
+    var me = px(), auto = t - lastInput > 6, p = 1 - hit / HIT, v = SPEED * (hit ? 0.3 + 0.7 * p * p : 1); // the run slows on a hit, then recovers
+    dist += v * dt;
     if ((nextBug -= dt) <= 0) { bugs.push({ x: W + 30, dead: 0, done: false }); nextBug = 1.1 + Math.random() * 2.2; }
     bugs.forEach(function (o) {
-      if (o.dead) { o.dead += dt; o.x -= SPEED * dt; return; }
-      o.x -= (SPEED + 18) * dt;
+      if (o.fly) { o.fly += dt; o.x += 260 * dt; o.y += o.vy * dt; o.vy -= 1100 * dt; return; }
+      if (o.dead) { o.dead += dt; o.x -= v * dt; return; }
+      o.x -= (v + 18) * dt;
       var d = o.x - me;
       if (auto && py < 0.5 && d > 26 && d < 42) jump();
       if (Math.abs(d) < 9 && py < 8) {
-        if (vy < 0 && py > 1) { o.dead = 0.01; vy = 300; if (!auto) tally(); }
-        else if (!o.done && !trip) { trip = 0.45; o.done = true; }
+        if (vy < 0 && py > 1) { o.dead = 0.01; vy = 340; burst(o.x, G - 3, 6, -2.8, -0.34, ["eye"], 0.3); if (!auto) tally(); }
+        else if (!o.done && !hit) {
+          hit = HIT; o.done = true; o.fly = 0.01; o.y = 0; o.vy = 640;
+          if (py < 0.5) { vy = 170; py = 0.6; }
+          burst(me - 8, G - py - 16, 6, -2.9, -0.5, ["eye", "dot", "ink"], 0.5);
+        }
       }
       if (!o.done && d < -10) { o.done = true; if (!auto) tally(); }
     });
-    bugs = bugs.filter(function (o) { return o.x > -40 && o.dead < 0.7; });
+    bugs = bugs.filter(function (o) { return o.fly ? o.fly < 1.2 : o.x > -40 && o.dead < 0.7; });
+    fx = fx.filter(function (f) { f.l -= dt; f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 420 * dt; return f.l > 0; });
     if (py > 0 || vy > 0) { vy -= 1750 * dt; py = Math.max(0, py + vy * dt); if (!py) vy = 0; }
   }
-  function tally() { cleared++; count.textContent = cleared + (cleared === 1 ? " bug squashed" : " bugs squashed"); count.hidden = false; }
+  function tally() { cleared++; count.textContent = cleared + (cleared === 1 ? " bug squashed" : " bugs squashed"); count.hidden = false;
+    if (count.animate) count.animate([{ transform: "scale(1.2)", transformOrigin: "0 50%", color: "var(--teal)" }, { transform: "none", transformOrigin: "0 50%" }], { duration: 300, easing: "ease-out" }); }
   function jump() { if (py < 0.5) { vy = 440; py = 0.6; } }
   function loop(now) {
     var dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
