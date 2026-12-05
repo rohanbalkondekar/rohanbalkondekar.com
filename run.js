@@ -1,90 +1,118 @@
-// Footer strip: a peacock runs from Kuala Lumpur to San Francisco; Space, click or tap to jump the bugs.
+// Footer strip: a peacock runs Pune, Dubai, Singapore, Kuala Lumpur, San Francisco; Space, click or tap to jump the bugs.
 (function () {
   var strip = document.querySelector(".run"), cv = strip && strip.querySelector("canvas");
   if (!cv || !cv.getContext) return;
   var ctx = cv.getContext("2d"), hint = strip.querySelector(".run-hint"), count = strip.querySelector(".run-count");
   var still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var root = document.documentElement, L = 2400, G = 156, SPEED = 190, SKY = 0.32;
+  var root = document.documentElement, L = 2200, G = 152, SPEED = 190, SKY = 0.32, LW = 1.25, WOB = 0.7;
   var W = 0, H = 0, k = 1, dpr = 1, cache = null, pal, seed = 1;
   var t = 0, last = 0, raf = 0, shown = false, inView = false;
   var py = 0, vy = 0, phase = 0, trip = 0, bugs = [], nextBug = 1.2, cleared = 0, lastInput = -99, used = false;
 
+  // two tones (scenery, ink) plus the fan colours; solid colours so crossing strokes never darken
   var PAL = {
-    dark: { eye: "#5EEAD4", dot: "#35B9D7", pin: "#3B82F6", ink: "#E2E8F0", sky: "rgba(145,161,185,.55)", faint: "rgba(145,161,185,.38)", bg: "#0F172A" },
-    light: { eye: "#0D9488", dot: "#087B9E", pin: "#1D4ED8", ink: "#0B1220", sky: "rgba(71,85,105,.5)", faint: "rgba(100,116,139,.4)", bg: "#FBFCFD" }
+    dark: { line: "#56647B", ink: "#CBD5E1", eye: "#5EEAD4", dot: "#35B9D7", pin: "#3B82F6" },
+    light: { line: "#98A2B1", ink: "#1E293B", eye: "#0D9488", dot: "#087B9E", pin: "#1D4ED8" }
   };
   var rnd = function () { return (seed = seed * 16807 % 2147483647) / 2147483647; };
-  var j = function (a) { return (rnd() - 0.5) * a; };
 
-  // wobbly polyline: each segment is split and nudged, drawn `n` times like a pencil going over it
-  function line(c, pts, w, n, col) {
-    c.strokeStyle = col; c.lineWidth = w; c.lineCap = c.lineJoin = "round";
-    for (var p = 0; p < (n || 1); p++) {
-      c.beginPath();
-      for (var i = 0; i < pts.length - 1; i++) {
-        var a = pts[i], b = pts[i + 1], d = Math.hypot(b[0] - a[0], b[1] - a[1]), s = Math.max(1, Math.round(d / 14));
-        if (!i) c.moveTo(a[0] + j(1), a[1] + j(1));
-        for (var q = 1; q <= s; q++) c.lineTo(a[0] + (b[0] - a[0]) * q / s + j(1.3), a[1] + (b[1] - a[1]) * q / s + j(1.3));
+  // a pen line: a slow, even sideways wobble that dies out at every corner, so corners stay crisp
+  function line(c, pts, col, w) {
+    var ph = rnd() * 6.3, run = 0;
+    c.strokeStyle = col; c.lineWidth = w || LW; c.lineCap = c.lineJoin = "round"; c.beginPath();
+    pts.forEach(function (b, i) {
+      if (!i) return c.moveTo(b[0], b[1]);
+      var a = pts[i - 1], dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1, s = Math.ceil(d / 6);
+      for (var q = 1; q <= s; q++) {
+        var u = q / s, o = Math.sin(ph + (run + u * d) / 7) * WOB * Math.sin(u * Math.PI);
+        c.lineTo(a[0] + dx * u - dy / d * o, a[1] + dy * u + dx / d * o);
       }
-      c.stroke();
-    }
+      run += d;
+    });
+    c.stroke();
   }
-  function ring(c, x, y, rx, ry, w, col, fill) {
+  function ring(c, x, y, rx, ry, col, w) {
     var a0 = rnd() * 6.3, pts = [];
-    for (var i = 0; i <= 18; i++) { var a = a0 + i / 18 * 6.6, r = 1 + j(0.08); pts.push([x + Math.cos(a) * rx * r, y + Math.sin(a) * ry * r]); }
-    if (fill) { c.fillStyle = fill; c.beginPath(); c.ellipse(x + 1, y + 1, rx, ry, 0, 0, 7); c.fill(); }
-    if (w) line(c, pts, w, 1, col);
+    for (var i = 0; i <= 24; i++) { var a = a0 + i / 24 * 6.5, r = 1 + Math.sin(a * 2 + a0) * 0.04; pts.push([x + Math.cos(a) * rx * r, y + Math.sin(a) * ry * r]); }
+    var keep = WOB; WOB = 0; line(c, pts, col, w); WOB = keep;
   }
+  function dot(c, x, y, r, col) { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
 
-  // ---- skyline, drawn once per theme into a strip L wide ----
-  function block(c, x, w, h, col) {
-    line(c, [[x, G], [x, G - h], [x + w, G - h], [x + w, G]], 1.3, 2, col);
-    for (var y = G - h + 7; y < G - 4; y += 9) if (rnd() < 0.5) line(c, [[x + 3 + rnd() * (w - 8), y], [x + 5 + rnd() * (w - 6), y]], 1, 1, col);
-  }
-  function petronas(c, x, col) {
-    var p = [[-13, 0], [-13, 62], [-11, 62], [-11, 82], [-9, 82], [-9, 96], [-7, 96], [-7, 106], [-4, 106], [0, 116], [4, 106], [7, 106], [7, 96], [9, 96], [9, 82], [11, 82], [11, 62], [13, 62], [13, 0]];
-    line(c, p.map(function (v) { return [x + v[0], G - v[1]]; }), 1.4, 2, col);
-    line(c, [[x, G - 116], [x, G - 132]], 1.2, 2, col);
-    for (var y = 10; y < 100; y += 14) line(c, [[x - 6, G - y], [x + 6, G - y]], 1, 1, col);
-  }
+  // ---- skyline, drawn once per theme into a strip L wide; shapes are [dx, height] from an x origin ----
+  var sc;
+  function P(x, pts) { line(sc, pts.map(function (v) { return [x + v[0], G - v[1]]; }), pal.line); }
+  function box(x, w, h) { P(x, [[0, 0], [0, h], [w, h], [w, 0]]); }
+  function boxes(list) { list.forEach(function (b) { box(b[0], b[1], b[2]); }); }
+  function teeth(x, w, h) { var p = [[0, h]]; for (var i = 0; i < w; i += 5) p.push([i, h + 2.5], [i + 2.5, h + 2.5], [i + 2.5, h], [Math.min(w, i + 5), h]); P(x, p); }
+  function sym(x, prof) { P(x, prof.map(function (v) { return [-v[0], v[1]]; }).concat(prof.slice().reverse())); }
+  function hill(x, w, h) { var p = []; for (var i = 0; i <= 12; i++) p.push([w * i / 12, h * Math.pow(Math.sin(Math.PI * i / 12), 1.5)]); P(x, p); }
+  function sea(x, w) { for (var i = 6; i < w - 10; i += 18) { var h = 4; P(x + i, [[0, h], [2.5, h + 1.5], [5, h], [7.5, h + 1.5]]); } }
+
   function scene(c) {
-    var s = pal.sky, f = pal.faint;
-    seed = 7;
-    // Kuala Lumpur
-    [[60, 22, 26], [86, 18, 40], [110, 26, 22], [150, 20, 48]].forEach(function (b) { block(c, b[0], b[1], b[2], f); });
-    petronas(c, 210, s); petronas(c, 252, s);
-    line(c, [[223, G - 50], [239, G - 50]], 1.4, 2, s); line(c, [[223, G - 54], [239, G - 54]], 1, 1, s);
-    line(c, [[226, G - 50], [231, G - 40], [236, G - 50]], 1, 1, s);
-    [[284, 24, 36], [312, 18, 58], [336, 28, 30]].forEach(function (b) { block(c, b[0], b[1], b[2], f); });
-    line(c, [[360, G], [380, G - 9], [420, G - 12], [452, G - 4], [470, G]], 1.2, 2, f); // Bukit Nanas
-    line(c, [[412, G - 12], [413, G - 78], [415, G - 78], [417, G - 12]], 1.3, 2, s);
-    ring(c, 415, G - 84, 12, 6, 1.4, s); line(c, [[404, G - 90], [426, G - 90]], 1.2, 1, s);
-    line(c, [[408, G - 90], [411, G - 98], [419, G - 98], [422, G - 90]], 1.2, 1, s);
-    line(c, [[415, G - 98], [415, G - 122]], 1.2, 2, s);
-    [[478, 20, 28], [502, 24, 44], [530, 18, 20]].forEach(function (b) { block(c, b[0], b[1], b[2], f); });
-    // the Pacific, and the flight across it
-    for (var x = 600; x < 1240; x += 46 + rnd() * 40) { var y = G - 3 - rnd() * 8; line(c, [[x, y], [x + 5, y - 2], [x + 10, y], [x + 15, y - 2]], 1, 1, f); }
-    c.setLineDash([3, 7]); line(c, Array.from({ length: 21 }, function (_, i) { var u = i / 20; return [560 + u * 760, G - 70 - Math.sin(u * Math.PI) * 60]; }), 1, 1, f); c.setLineDash([]);
-    // San Francisco
-    line(c, [[1280, G], [1330, G - 30], [1380, G - 40], [1430, G - 26], [1470, G - 14], [1520, G - 22], [1560, G - 10], [1600, G]], 1.3, 2, f);
-    line(c, [[1366, G - 39], [1376, G - 92], [1386, G - 39]], 1.2, 2, s); // Sutro Tower
-    line(c, [[1373, G - 39], [1376, G - 92]], 1, 1, s);
-    [74, 84].forEach(function (y) { line(c, [[1364, G - y], [1388, G - y]], 1.2, 1, s); });
-    [1420, 1436, 1452, 1506, 1520].forEach(function (x, i) { var y = G - [28, 23, 18, 21, 17][i]; line(c, [[x, y], [x, y - 9], [x + 6, y - 14], [x + 12, y - 9], [x + 12, y]], 1, 1, f); });
-    [[1610, 22, 34], [1636, 18, 52]].forEach(function (b) { block(c, b[0], b[1], b[2], f); });
-    line(c, [[1660, G], [1676, G - 104], [1692, G]], 1.4, 2, s); // Transamerica
-    line(c, [[1668, G - 52], [1664, G - 52], [1666, G - 64]], 1.1, 1, s); line(c, [[1684, G - 52], [1688, G - 52], [1686, G - 64]], 1.1, 1, s);
-    line(c, [[1676, G - 104], [1676, G - 120]], 1.2, 2, s);
-    block(c, 1702, 22, 40, f);
-    var sf = [[-14, 0], [-12.5, 96], [-9, 112], [-4, 120], [0, 122], [4, 120], [9, 112], [12.5, 96], [14, 0]];
-    line(c, sf.map(function (v) { return [1750 + v[0], G - v[1]]; }), 1.4, 2, s); // Salesforce Tower
-    [-6, 0, 6].forEach(function (d) { line(c, [[1750 + d, G - 98], [1750 + d * 0.8, G - 116]], 1, 1, s); });
-    for (var yy = 12; yy < 92; yy += 13) line(c, [[1741, G - yy], [1759, G - yy]], 1, 1, s);
-    [[1774, 24, 62], [1802, 20, 30], [1826, 26, 46], [1860, 18, 24]].forEach(function (b) { block(c, b[0], b[1], b[2], f); });
-    line(c, [[1890, G], [1950, G - 22], [2030, G - 30], [2110, G - 12], [2170, G]], 1.3, 2, f);
-    // captions
-    c.fillStyle = f; c.font = "10px ui-monospace, SFMono-Regular, Menlo, monospace";
-    c.fillText("kuala lumpur", 196, G + 30); c.fillText("san francisco", 1690, G + 30);
+    sc = c; seed = 7;
+    // Pune: Shaniwar Wada's Delhi Gate, Parvati Hill temple
+    boxes([[34, 16, 26], [54, 14, 40]]);
+    var g = 132;
+    P(g, [[-52, 0], [-52, 20], [-26, 20]]); P(g, [[26, 20], [52, 20], [52, 0]]);
+    P(g, [[-26, 0], [-26, 34], [-12, 34], [-12, 0]]); P(g, [[12, 0], [12, 34], [26, 34], [26, 0]]);
+    teeth(g - 26, 14, 34); teeth(g + 12, 14, 34); P(g, [[-12, 28], [12, 28]]); teeth(g - 12, 24, 28);
+    P(g, [[-6, 0], [-6, 13], [0, 21], [6, 13], [6, 0]]);
+    hill(212, 116, 20); var v = 270;
+    P(v, [[-6, 20], [-6, 26], [6, 26], [6, 20]]);
+    P(v, [[-5, 26], [-4, 33], [-1.5, 38], [1.5, 38], [4, 33], [5, 26]]);
+    P(v, [[0, 38], [0, 45], [4, 43.5], [0, 42]]);
+    boxes([[334, 18, 32]]);
+    // dunes
+    P(372, [[0, 0], [20, 6], [42, 3], [62, 9], [84, 2], [96, 0]]);
+    // Dubai: Burj Khalifa, Burj Al Arab on its island
+    boxes([[478, 16, 24], [498, 18, 40]]);
+    P(548, [[-11, 0], [-11, 22], [-8, 22], [-8, 46], [-5.5, 46], [-5.5, 66], [-3.5, 66], [-3.5, 82], [-2, 82], [-1, 98], [0, 112], [1, 98], [2, 90], [3.5, 90], [3.5, 74], [5.5, 74], [5.5, 56], [8, 56], [8, 30], [11, 30], [11, 0]]);
+    boxes([[566, 18, 46], [588, 14, 28]]);
+    var a = 652;
+    P(a, [[-22, 0], [-10, 3], [26, 3], [36, 0]]);
+    P(a, [[-6, 3], [-6, 78]]); P(a, [[-6, 70], [5, 64], [14, 51], [19, 34], [19, 16], [15, 3]]);
+    P(a, [[-6, 60], [3, 55], [9, 43], [11, 24], [9, 3]]); P(a, [[-15, 56], [-6, 56]]);
+    sea(a + 36, 20);
+    boxes([[710, 16, 34], [730, 20, 22]]);
+    sea(768, 100);
+    // Singapore: Marina Bay Sands, Supertrees with their skyway
+    boxes([[880, 16, 28]]);
+    var m = 940;
+    [-22, 0, 22].forEach(function (d) { P(m + d, [[-5, 0], [-4, 54], [4, 54], [5, 0]]); });
+    P(m, [[-30, 57], [40, 58.5], [34, 54], [-28, 54], [-30, 57]]);
+    [[1010, 36], [1032, 46], [1054, 30]].forEach(function (s) { P(s[0], [[-2.5, 0], [-1.2, s[1] - 12], [-8, s[1]], [8, s[1]], [1.2, s[1] - 12], [2.5, 0]]); });
+    boxes([[1076, 18, 40], [1098, 14, 24], [1116, 20, 48], [1140, 16, 26]]);
+    hill(1172, 120, 12);
+    // Kuala Lumpur: Petronas Towers and skybridge, KL Tower on Bukit Nanas
+    boxes([[1300, 16, 26], [1320, 20, 40]]);
+    var pt = [[9, 0], [9, 44], [8, 44], [8, 58], [6.5, 58], [6.5, 68], [5, 68], [5, 75], [3, 75], [0, 82]];
+    var k1 = 1370, k2 = 1406; sym(k1, pt); sym(k2, pt);
+    P(k1, [[0, 82], [0, 96]]); P(k2, [[0, 82], [0, 96]]);
+    P(k1, [[9, 36], [27, 36]]); P(k1, [[11, 36], [18, 27], [25, 36]]);
+    boxes([[1426, 16, 32]]);
+    var kt = 1494;
+    P(kt, [[-44, 0], [-24, 5], [0, 7], [26, 5], [46, 0]]);
+    P(kt, [[-1.6, 7], [-1.2, 58]]); P(kt, [[1.6, 7], [1.2, 58]]);
+    ring(c, kt, G - 61.5, 7, 3.5, pal.line);
+    P(kt, [[-6, 65], [-3, 70], [3, 70], [6, 65]]); P(kt, [[0, 70], [0, 94]]);
+    boxes([[1550, 18, 44], [1572, 14, 26], [1590, 20, 34]]);
+    sea(1626, 104);
+    // San Francisco: Sutro Tower on its hill, Transamerica Pyramid, Salesforce Tower
+    hill(1730, 120, 20); var st = 1790;
+    P(st, [[-6, 20], [-2, 62]]); P(st, [[6, 20], [2, 62]]); P(st, [[0, 20], [0, 70]]);
+    P(st, [[-9, 66], [-9, 58], [9, 58], [9, 66]]); P(st, [[-6, 46], [6, 46]]);
+    boxes([[1858, 16, 30], [1878, 18, 44]]);
+    var ta = 1922;
+    P(ta, [[-12, 0], [0, 80], [12, 0]]); P(ta, [[0, 80], [0, 92]]);
+    P(ta, [[-4.5, 50], [-8, 50], [-6, 60]]); P(ta, [[4.5, 50], [8, 50], [6, 60]]);
+    boxes([[1940, 16, 36]]);
+    var sf = 1980;
+    sym(sf, [[10, 0], [9.5, 80], [7, 90], [3, 95], [0, 96]]); P(sf, [[-9.5, 80], [9.5, 80]]);
+    boxes([[1998, 20, 50], [2022, 16, 30], [2042, 18, 22]]);
+    hill(2074, 112, 14);
+    // captions: one size, one baseline, centred under each city
+    c.fillStyle = pal.line; c.font = "10px ui-monospace, SFMono-Regular, Menlo, monospace"; c.textAlign = "center";
+    [["pune", 180], ["dubai", 600], ["singapore", 1010], ["kuala lumpur", 1440], ["san francisco", 1920]].forEach(function (n) { c.fillText(n[0], n[1], G + 30); });
   }
   function build() {
     pal = PAL[root.dataset.theme === "light" ? "light" : "dark"];
@@ -93,83 +121,77 @@
     var c = cache.getContext("2d"); c.scale(dpr * k, dpr * k); scene(c);
   }
 
-  // ---- sprites ----
+  // ---- actors: same pen, ink outline, brand colour only on the fan and crest ----
   var EYES = [[15.02, 57.15], [29.03, 40.31], [50, 34], [70.97, 40.31], [84.98, 57.15]], DOTS = [[29.75, 63.4], [37.86, 53.65], [50, 50], [62.14, 53.65], [70.25, 63.4]];
-  function peacock(x, y, run) {
-    var c = ctx, sw = Math.sin(phase), air = y > 0.5, b = air ? 0 : Math.abs(Math.cos(phase)) * 1.5;
-    c.save(); c.translate(x, G - y - b); c.scale(1.2, 1.2);
+  function peacock(x, y) {
+    var c = ctx, ink = pal.ink, sw = Math.sin(phase), air = y > 0.5, b = air ? 0 : Math.abs(Math.cos(phase)) * 0.8;
+    seed = 11; c.save(); c.translate(x, G - y - b); c.scale(0.9, 0.9);
     if (trip > 0) c.rotate(-Math.sin(trip * 9) * 0.12);
-    // tail: the brand fan, unchanged, swung back behind the body
-    c.save(); c.translate(-8, -24); c.rotate(-1.1 + (air ? 0.18 : sw * 0.04)); c.scale(0.68, 0.68); c.translate(-50, -73);
-    EYES.forEach(function (e) { ring(c, e[0], e[1], 6.5, 6.5, 4.4, pal.eye); });
-    DOTS.forEach(function (d) { c.fillStyle = pal.dot; c.beginPath(); c.arc(d[0], d[1], 4.25, 0, 7); c.fill(); });
-    c.fillStyle = pal.pin; c.beginPath(); c.arc(50, 73, 5.1, 0, 7); c.fill();
+    // tail: the brand fan, raised behind the body
+    c.save(); c.translate(-8, -12); c.rotate(-1.15 + (air ? 0.15 : sw * 0.03)); c.scale(0.4, 0.4); c.translate(-50, -73);
+    EYES.forEach(function (e) { ring(c, e[0], e[1], 6.5, 6.5, pal.eye, LW / 0.36); });
+    DOTS.forEach(function (d) { dot(c, d[0], d[1], 4.25, pal.dot); }); dot(c, 50, 73, 5.1, pal.pin);
     c.restore();
-    // legs
     var la = air ? 0.5 : sw * 0.6, lb = air ? -0.3 : -sw * 0.6;
-    [la, lb].forEach(function (a, i) { var hx = 1 + i * 2, fx = hx + Math.sin(a) * 15, fy = -17 + Math.cos(a) * 17; line(c, [[hx, -18], [hx + Math.sin(a) * 8 + 2, -10], [fx, fy], [fx + 4, fy]], 1.4, 1, pal.ink); });
-    // body, neck, head, crest
-    ring(c, 0, -26, 13, 9, 1.5, pal.ink, pal.pin);
-    line(c, [[8, -31], [11, -40], [12, -47]], 1.6, 1, pal.ink); line(c, [[3, -33], [6, -41], [8, -47]], 1.4, 1, pal.ink);
-    ring(c, 11, -50, 4.6, 4.2, 1.5, pal.ink, pal.pin);
-    line(c, [[15, -51], [21, -49.5], [15, -48]], 1.3, 1, pal.ink);
-    c.fillStyle = pal.ink; c.beginPath(); c.arc(12.5, -51, 0.9, 0, 7); c.fill();
-    [[-0.5, 8], [0, 9], [0.5, 8]].forEach(function (v) { var ex = 10 + Math.sin(v[0]) * v[1], ey = -54 - Math.cos(v[0]) * v[1]; line(c, [[10, -54], [ex, ey]], 1, 1, pal.ink); c.fillStyle = pal.eye; c.beginPath(); c.arc(ex, ey, 1.4, 0, 7); c.fill(); });
+    [la, lb].forEach(function (a, i) { var hx = i * 2 - 1, fx = hx + Math.sin(a) * 7, fy = Math.min(0, -7 + Math.cos(a) * 7.3); line(c, [[hx, -7], [hx + Math.sin(a) * 3 + 1.2, -3.5], [fx, fy], [fx + 2.5, fy]], ink); });
+    ring(c, 0, -11, 7.5, 5, ink);
+    line(c, [[4, -15.5], [6, -20], [6.6, -23.5]], ink); line(c, [[7.2, -13.2], [9.6, -19], [10, -23.5]], ink);
+    ring(c, 8.4, -26, 2.6, 2.6, ink);
+    line(c, [[10.9, -26.7], [13.6, -26], [10.9, -25.2]], ink);
+    dot(c, 9.1, -26.4, 0.6, ink);
+    [-0.5, 0, 0.5].forEach(function (r) { var ex = 8.2 + Math.sin(r) * 3.6, ey = -28.6 - Math.cos(r) * 3.6; line(c, [[8.2, -28.6], [ex, ey]], ink); dot(c, ex, ey, 0.9, pal.eye); });
     c.restore();
   }
   function bug(o) {
-    var c = ctx, x = o.x, w = Math.sin(t * 22 + o.x * 0.1) * 1.5;
-    c.save(); c.translate(x, G); c.scale(1.2, 1.2);
+    var c = ctx, ink = pal.ink, w = Math.sin(t * 22 + o.x * 0.1);
+    seed = 5; c.save(); c.translate(o.x, G);
     if (o.dead) {
-      c.globalAlpha = Math.max(0, 1 - o.dead * 1.6);
-      ring(c, 0, -2, 9, 2.2, 1.3, pal.ink, pal.bg);
-      line(c, [[-4, -12 - o.dead * 20], [-1, -9 - o.dead * 20], [5, -16 - o.dead * 20]], 1.6, 1, pal.eye);
+      var u = o.dead * 12; c.globalAlpha = Math.max(0, 1 - o.dead * 1.6);
+      line(c, [[-5, -0.6], [5, -0.6]], ink);
+      [[-4, -5, -6, -8], [0, -6, 0, -9.5], [4, -5, 6, -8]].forEach(function (s) { line(c, [[s[0], s[1] - u], [s[2], s[3] - u]], pal.eye); });
     } else {
-      for (var i = -1; i <= 1; i++) line(c, [[i * 4, -5], [i * 5 - 2 + (i ? w : -w), 0]], 1.1, 1, pal.ink);
-      ring(c, 0, -7, 7.5, 5, 1.4, pal.ink, pal.bg);
-      line(c, [[0, -12], [0, -2.5]], 1, 1, pal.ink);
-      ring(c, -8.5, -7, 2.8, 2.6, 1.3, pal.ink, pal.bg);
-      line(c, [[-10, -9], [-14, -14]], 1, 1, pal.ink); line(c, [[-9, -9.5], [-11, -15]], 1, 1, pal.ink);
+      for (var i = -1; i <= 1; i++) line(c, [[i * 3, -2.5], [i * 3.6 - 1 + (i ? w : -w), 0]], ink);
+      ring(c, 0, -4, 4.5, 3, ink); line(c, [[0, -7], [0, -1]], ink);
+      ring(c, -5.8, -3.8, 1.5, 1.5, ink);
+      line(c, [[-6.6, -5.2], [-9, -8]], ink); line(c, [[-5.8, -5.3], [-7, -8.8]], ink);
     }
     c.restore();
   }
 
   // ---- loop ----
-  function px() { return Math.min(Math.max(64, W * 0.16), 220); }
+  function px() { return Math.min(Math.max(72, W * 0.16), 200); }
   function frame() {
     var c = ctx, sk = (t * SPEED * SKY) % L, gx = t * SPEED;
     c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W * k, H); c.scale(k, k);
     for (var x = -sk; x < W; x += L) c.drawImage(cache, x, 0, L, 200);
-    seed = 99; // the sun or moon sits still while the city moves
-    var mx = W * 0.86, my = 38;
-    if (pal === PAL.dark) { ring(c, mx, my, 9, 9, 1.2, pal.faint); c.fillStyle = pal.bg; c.beginPath(); c.arc(mx + 5, my - 3, 8, 0, 7); c.fill(); }
-    else ring(c, mx, my, 9, 9, 1.2, pal.faint);
-    seed = 3; line(c, [[0, G], [W, G]], 1.4, 2, pal.sky);
-    for (var n = Math.floor(gx / 31); n * 31 - gx < W; n++) { var h = (n * 7919) % 13, tx = n * 31 - gx; if (h < 6) line(c, [[tx, G + 6 + h], [tx + 4 + h, G + 6 + h]], 1, 1, pal.faint); }
-    seed = 1 + Math.floor(t * 8) % 5; // gentle line boil, like a flip-book
+    seed = 99; var mx = W * 0.9, my = 26; // the sun or moon sits still while the city moves
+    if (pal === PAL.dark) { c.strokeStyle = pal.line; c.lineWidth = LW; c.beginPath(); c.arc(mx, my, 7, 0.9, 5.4); c.arc(mx + 4, my - 2.2, 5.6, 4.6, 1.5, true); c.closePath(); c.stroke(); }
+    else ring(c, mx, my, 7, 7, pal.line);
+    seed = 3; line(c, [[0, G], [W, G]], pal.line);
+    for (var n = Math.floor(gx / 26); n * 26 - gx < W; n++) { var h = (n * 2654435761 >>> 7) % 13, tx = n * 26 - gx; if (h < 3) line(c, [[tx, G + 6 + h], [tx + 5 + h, G + 6 + h]], pal.line); }
     bugs.forEach(bug);
     peacock(px(), py);
   }
   function step(dt) {
-    t += dt; phase += dt * (py > 0.5 ? 0 : 15); trip = Math.max(0, trip - dt);
+    t += dt; phase += dt * (py > 0.5 ? 0 : 17); trip = Math.max(0, trip - dt);
     var me = px(), auto = t - lastInput > 6;
     if ((nextBug -= dt) <= 0) { bugs.push({ x: W + 30, dead: 0, done: false }); nextBug = 1.1 + Math.random() * 2.2; }
     bugs.forEach(function (o) {
       if (o.dead) { o.dead += dt; o.x -= SPEED * dt; return; }
       o.x -= (SPEED + 18) * dt;
       var d = o.x - me;
-      if (auto && py < 0.5 && d > 34 && d < 52) jump();
-      if (Math.abs(d) < 15 && py < 14) {
-        if (vy < 0 && py > 2) { o.dead = 0.01; vy = 320; if (!auto) tally(); }
+      if (auto && py < 0.5 && d > 26 && d < 42) jump();
+      if (Math.abs(d) < 9 && py < 8) {
+        if (vy < 0 && py > 1) { o.dead = 0.01; vy = 300; if (!auto) tally(); }
         else if (!o.done && !trip) { trip = 0.45; o.done = true; }
       }
-      if (!o.done && d < -16) { o.done = true; if (!auto) tally(); }
+      if (!o.done && d < -10) { o.done = true; if (!auto) tally(); }
     });
     bugs = bugs.filter(function (o) { return o.x > -40 && o.dead < 0.7; });
     if (py > 0 || vy > 0) { vy -= 1750 * dt; py = Math.max(0, py + vy * dt); if (!py) vy = 0; }
   }
   function tally() { cleared++; count.textContent = cleared + (cleared === 1 ? " bug squashed" : " bugs squashed"); count.hidden = false; }
-  function jump() { if (py < 0.5) { vy = 560; py = 0.6; } }
+  function jump() { if (py < 0.5) { vy = 440; py = 0.6; } }
   function loop(now) {
     var dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
     step(dt); frame(); raf = requestAnimationFrame(loop);
@@ -182,7 +204,7 @@
     W = r.width / nk; H = r.height;
     cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d);
     if (d !== dpr || nk !== k || !cache) { dpr = d; k = nk; build(); }
-    if (still && !bugs.length) bugs = [{ x: px() + 120, dead: 0, done: true }];
+    if (still && !bugs.length) bugs = [{ x: px() + 90, dead: 0, done: true }];
     ctx.setTransform(1, 0, 0, 1, 0, 0); dpr = d; frame();
   }
   function user(e) {
@@ -207,7 +229,7 @@
   document.addEventListener("visibilitychange", function () { document.hidden ? stop() : play(); });
   new MutationObserver(function () { build(); frame(); }).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
   addEventListener("resize", size);
-  if (still) { hint.hidden = true; cv.removeAttribute("tabindex"); cv.setAttribute("role", "img"); cv.setAttribute("aria-label", "A peacock on a road from Kuala Lumpur to San Francisco"); }
+  if (still) { hint.hidden = true; cv.removeAttribute("tabindex"); cv.setAttribute("role", "img"); cv.setAttribute("aria-label", "A peacock on a road from Pune through Dubai, Singapore and Kuala Lumpur to San Francisco"); }
   else if (matchMedia("(pointer: coarse)").matches) hint.textContent = "tap to jump";
   size();
 })();
