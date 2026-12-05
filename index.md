@@ -2,15 +2,15 @@
 
 > Site index: https://rohanbalkondekar.com/llms.txt
 
-AI Lead at Xsolla · Founder of OutSight AI
+AI Lead at Xsolla · Founder of Aasra Inc.
 
 I build agents that run companies.
 
 ## About
 
-I'm an AI engineer from Pune, building with language models since GPT-2 in 2019. Today I lead AI at Xsolla and run OutSight AI, between Kuala Lumpur and Los Angeles.
+I'm an AI engineer from Pune, building with language models since GPT-2 in 2019. Today I lead AI at Xsolla and run Aasra Inc., between Kuala Lumpur and Los Angeles.
 
-I founded [OutSight AI](https://www.outsight.in) in 2023, an applied-AI studio. Xsolla acqui-hired the founding team in 2025. OutSight still takes a few consulting engagements a year and builds [Vibegrow](https://vibegrow.io): AI employees that run a company's work. Each one has a role, memory and its own computer, and takes work from Slack. I run my own growth on it first.
+In 2023 I founded Aasra Inc., the outcome and attention company. [OutSight AI](https://www.outsight.in) delivers outcomes: forward-deployed engineers who build AI inside client teams. Xsolla acqui-hired our founding team in 2025. [VibeGrow](https://vibegrow.io) delivers attention: AI employees that run a company's work. Each one has a role, memory and its own computer, and takes work from Slack. I run my own growth on it first.
 
 Along the way I've worked with teams at Tesla, Microsoft, Tata Neu, Reliance, MIT, RWTH Aachen, UC San Diego, and YC-backed startups.
 
@@ -22,9 +22,9 @@ Quoted in [VentureBeat](https://venturebeat.com/technology/developers-say-openai
 
 I lead AI strategy, adoption, and productization. Shipped a company-wide AI assistant, Shop Builder AI, and the Xsolla CLI, plus AI systems for the software lifecycle, from code review to sandboxed background agents.
 
-### Founder · OutSight AI (2023 - Present)
+### Founder · Aasra Inc.: OutSight AI, VibeGrow (2023 - Present)
 
-An applied-AI studio: consulting and engineering for enterprise teams, and an AI growth platform for small businesses. Xsolla acqui-hired the founding team in 2025. OutSight still takes a few engagements a year and builds Vibegrow: a platform where teams of AI employees run a company's work.
+The outcome and attention company. OutSight AI delivers outcomes: forward-deployed AI engineering inside client teams. VibeGrow delivers attention: a platform where teams of AI employees run a company's work.
 
 ### Generative AI Lead · Air Arabia (2024 - 2025)
 

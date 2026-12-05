@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rohan Balkondekar | Founder &amp; AI Lead</title>
-<meta name="description" content="AI Lead at Xsolla and founder of OutSight AI, the applied-AI studio behind Vibegrow.">
+<meta name="description" content="AI Lead at Xsolla and founder of Aasra Inc., the company behind OutSight AI and VibeGrow.">
 <link rel="canonical" href="https://rohanbalkondekar.com/">
 <link rel="alternate" type="text/markdown" href="/index.md">
 <link rel="alternate" type="application/atom+xml" title="Rohan Balkondekar: Writing" href="/writing/feed.xml">
@@ -17,7 +17,7 @@
 
 <meta property="og:type" content="profile">
 <meta property="og:title" content="I build agents that run companies.">
-<meta property="og:description" content="AI Lead at Xsolla. Founder of OutSight AI.">
+<meta property="og:description" content="AI Lead at Xsolla. Founder of Aasra Inc.">
 <meta property="og:url" content="https://rohanbalkondekar.com/">
 <meta property="og:image" content="https://rohanbalkondekar.com/og-v4.png">
 <meta property="og:image:width" content="1200">
@@ -26,7 +26,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@rohanbalkonde">
 <meta name="twitter:title" content="I build agents that run companies.">
-<meta name="twitter:description" content="AI Lead at Xsolla. Founder of OutSight AI.">
+<meta name="twitter:description" content="AI Lead at Xsolla. Founder of Aasra Inc.">
 <meta name="twitter:image" content="https://rohanbalkondekar.com/og-v4.png">
 
 <script type="application/ld+json">
@@ -39,14 +39,14 @@
   "@id": "https://rohanbalkondekar.com/#person",
   "name": "Rohan Balkondekar",
   "url": "https://rohanbalkondekar.com/",
-  "description": "Rohan Balkondekar is an AI engineer and the founder of OutSight AI, an applied-AI studio he started in 2023; Xsolla acqui-hired the founding team in 2025. He is AI Lead at Xsolla, and OutSight builds Vibegrow, a platform of AI employees that run a company's work.",
+  "description": "Rohan Balkondekar is an AI engineer and the founder of Aasra Inc., the outcome and attention company he started in 2023. Its two arms are OutSight AI, which delivers outcomes with forward-deployed AI engineering, and VibeGrow, which delivers attention with AI employees that run a company's growth. Xsolla acqui-hired the founding team in 2025; he is AI Lead at Xsolla.",
   "award": [
     "Top 60 in India, INAE Mentorship Program",
     "Top 15 in India, iDEX"
   ],
   "jobTitle": "AI Lead",
   "worksFor": { "@type": "Organization", "name": "Xsolla", "url": "https://xsolla.com/" },
-  "affiliation": { "@type": "Organization", "name": "OutSight AI", "url": "https://www.outsight.in/" },
+  "affiliation": { "@type": "Organization", "name": "Aasra Inc.", "subOrganization": [{ "@type": "Organization", "name": "OutSight AI", "url": "https://www.outsight.in/" }, { "@type": "Organization", "name": "VibeGrow", "url": "https://vibegrow.io/" }] },
   "email": "mailto:rohan.balkondekar@gmail.com",
   "sameAs": [
     "https://github.com/rohanbalkondekar",
@@ -163,17 +163,22 @@ a:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; border-ra
   }
 }
 .side h1 {
-  font-size: clamp(46px, 5vw, 62px);
+  font-size: clamp(38px, 4.2vw, 54px);
   font-weight: 680;
   letter-spacing: -0.042em;
-  line-height: 0.96;
+  line-height: 1;
   color: var(--heading);
 }
 .side h1 a:hover { color: var(--teal); }
-.side .mark { height: .8em; width: auto; vertical-align: baseline; margin-right: .2em; }
+.side h1 a { display: flex; align-items: center; gap: .26em; }
+.side h1 .nm { display: flex; flex-direction: column; gap: .24em; }
+.side h1 .nm span { text-box: trim-both cap alphabetic; }
+.side .mark { height: 1.36em; width: auto; flex: none; }
+.plume { background: linear-gradient(90deg, #5EEAD4, #3B82F6); -webkit-background-clip: text; background-clip: text; color: transparent; }
+:root[data-theme="light"] .plume { background-image: linear-gradient(90deg, #0D9488, #1D4ED8); }
 :root[data-theme="light"] .side .mark { content: url(/img/mark-light.svg?v=fan); }
 .side .role { margin-top: 14px; font-size: 18px; font-weight: 500; line-height: 1.4; color: var(--heading); }
-.side .tagline { margin-top: 16px; max-width: 34ch; color: var(--body); }
+.side .tagline { margin-top: 30px; font-size: 22px; font-weight: 620; letter-spacing: -0.02em; line-height: 1.2; color: var(--heading); }
 
 .in-page { display: none; }
 @media (min-width: 1024px) {
@@ -282,6 +287,7 @@ section { padding-bottom: 88px; scroll-margin-top: 96px; }
   white-space: nowrap;
 }
 .row h4 { font-size: 16px; font-weight: 500; color: var(--heading); line-height: 1.45; }
+.row h4 .sub { display: block; font-size: 14px; color: var(--muted, #91A1B9); }
 .row h4 a { transition: color 0.2s; }
 .row h4 a::after { content: ""; position: absolute; inset: 0; border-radius: 12px; }
 .row:hover h4 a { color: var(--teal); }
@@ -328,9 +334,9 @@ footer a:hover { color: var(--teal); }
 
   <header class="side">
     <div>
-      <h1><a href="/"><img class="mark" src="/img/mark.svg?v=fan" alt="" width="80" height="50">Rohan<br>Balkondekar</a></h1>
-      <p class="role">AI Lead at Xsolla &middot; Founder of OutSight AI</p>
-      <p class="tagline">I build agents that run companies.</p>
+      <h1><a href="/"><img class="mark" src="/img/mark.svg?v=fan" alt="" width="88" height="55"><span class="nm"><span>Rohan</span><span>Balkondekar</span></span></a></h1>
+      <p class="tagline">I build agents that <span class="plume">run companies.</span></p>
+      <p class="role">AI Lead at Xsolla &middot; Founder of Aasra Inc.</p>
       <nav class="in-page" aria-label="In-page navigation">
         <a href="#about">About</a>
         <a href="#experience">Experience</a>
@@ -351,8 +357,8 @@ footer a:hover { color: var(--teal); }
 
     <section id="about" class="prose">
       <h3 class="label">About</h3>
-      <p>I&rsquo;m an AI engineer from Pune, building with language models since GPT-2 in 2019. Today I lead AI at Xsolla and run OutSight AI, between Kuala Lumpur and Los Angeles.</p>
-      <p>I founded <a href="https://www.outsight.in" target="_blank" rel="noreferrer">OutSight AI</a> in 2023, an applied-AI studio. Xsolla acqui-hired the founding team in 2025. OutSight still takes a few consulting engagements a year and builds <a href="https://vibegrow.io" target="_blank" rel="noreferrer">Vibegrow</a>: AI employees that run a company&rsquo;s work. Each one has a role, memory and its own computer, and takes work from Slack. I run my own growth on it first.</p>
+      <p>I&rsquo;m an AI engineer from Pune, building with language models since GPT-2 in 2019. Today I lead AI at Xsolla and run Aasra Inc., between Kuala Lumpur and Los Angeles.</p>
+      <p>In 2023 I founded Aasra Inc., the outcome and attention company. <a href="https://www.outsight.in" target="_blank" rel="noreferrer">OutSight AI</a> delivers outcomes: forward-deployed engineers who build AI inside client teams. Xsolla acqui-hired our founding team in 2025. <a href="https://vibegrow.io" target="_blank" rel="noreferrer">VibeGrow</a> delivers attention: AI employees that run a company&rsquo;s work. Each one has a role, memory and its own computer, and takes work from Slack. I run my own growth on it first.</p>
       <p>Along the way I&rsquo;ve worked with teams at Tesla, Microsoft, Tata Neu, Reliance, MIT, RWTH Aachen, UC San Diego, and YC-backed startups.</p>
     </section>
 
@@ -373,8 +379,8 @@ footer a:hover { color: var(--teal); }
           <div class="row">
             <div class="dates">2023 &ndash; Present</div>
             <div>
-              <h4><a href="https://www.outsight.in" target="_blank" rel="noreferrer">Founder &middot; OutSight AI <span class="ext">&#8599;</span></a></h4>
-              <p class="desc">An applied-AI studio: consulting and engineering for enterprise teams, and an AI growth platform for small businesses. Xsolla acqui-hired the founding team in 2025. OutSight still takes a few engagements a year and builds Vibegrow: a platform where teams of AI employees run a company&rsquo;s work.</p>
+              <h4>Founder &middot; Aasra Inc. <span class="sub">OutSight AI &middot; VibeGrow</span></h4>
+              <p class="desc">The outcome and attention company. OutSight AI delivers outcomes: forward-deployed AI engineering inside client teams. VibeGrow delivers attention: a platform where teams of AI employees run a company&rsquo;s work.</p>
               <ul class="tags"><li>AI agents</li><li>SaaS</li><li>Growth</li></ul>
             </div>
           </div>

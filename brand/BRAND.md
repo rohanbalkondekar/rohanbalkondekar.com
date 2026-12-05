@@ -8,7 +8,7 @@ Read this before you make anything public in Rohan's name: a page on this site, 
 
 This sentence goes everywhere: the site tagline, the link preview, the LinkedIn banner, and the first line of every bio. Change it only with Rohan's approval, and change it everywhere at once.
 
-The credential line under it: **AI Lead at Xsolla · Founder of OutSight AI**. Use exactly these words. No "AI @", no "Prev." lists.
+The credential line under it: **AI Lead at Xsolla · Founder of Aasra Inc.**. Use exactly these words. No "AI @", no "Prev." lists.
 
 ## The mark
 
@@ -64,7 +64,7 @@ Follow Rohan's voice file (`writing/voice.md` in his private notes), which is hi
 | Field | Text |
 |---|---|
 | Name | Rohan Balkondekar 🦚 |
-| Headline / bio line 1 | AI Lead at Xsolla · Founder of OutSight AI |
+| Headline / bio line 1 | AI Lead at Xsolla · Founder of Aasra Inc. |
 | Bio line 2 | I build agents that run companies. |
 | Link | rohanbalkondekar.com |
 | Banner | `brand/linkedin-banner.png` (render from `brand/card.html#banner`) |
