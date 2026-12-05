@@ -1,14 +1,16 @@
-// Footer strip: a peacock runs Pune, Dubai, Singapore, Kuala Lumpur, San Francisco; Space, click or tap to jump the bugs.
+// Footer strip: a peacock runs Pune, Dubai, Singapore, Kuala Lumpur, San Francisco.
+// Space or tap sends a tail eye ahead to fix a bug; up jumps, down dives, left/right lean.
 (function () {
   var strip = document.querySelector(".run"), cv = strip && strip.querySelector("canvas");
   if (!cv || !cv.getContext) return;
   var ctx = cv.getContext("2d"), hint = strip.querySelector(".run-hint"), count = strip.querySelector(".run-count");
   var still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var root = document.documentElement, L = 2200, G = 152, SPEED = 190, SKY = 0.32, LW = 1.25, WOB = 0.7;
+  var FONT = "10px ui-monospace, SFMono-Regular, Menlo, monospace", root = document.documentElement, L = 2200, G = 152, SPEED = 190, SKY = 0.32, LW = 1.25, WOB = 0.7;
   var W = 0, H = 0, k = 1, dpr = 1, cache = null, pal, seed = 1;
   var t = 0, last = 0, raf = 0, shown = false, inView = false;
   var py = 0, vy = 0, phase = 0, bugs = [], nextBug = 1.2, cleared = 0, lastInput = -99, used = false;
   var HIT = 0.55, hit = 0, dist = 0, fx = []; // collision timer, distance run, flying feathers and sparks
+  var ags = [], bl = [1, 1, 1, 1, 1], glow = 0, diving = false, auto = true, off = 0, held = {}; // eyes in flight, each tail eye's bloom, lean
 
   // two tones (scenery, ink) plus the fan colours; solid colours so crossing strokes never darken
   var PAL = {
@@ -112,7 +114,7 @@
     boxes([[1998, 20, 50], [2022, 16, 30], [2042, 18, 22]]);
     hill(2074, 112, 14);
     // captions: one size, one baseline, centred under each city
-    c.fillStyle = pal.line; c.font = "10px ui-monospace, SFMono-Regular, Menlo, monospace"; c.textAlign = "center";
+    c.fillStyle = pal.line; c.font = FONT; c.textAlign = "center";
     [["pune", 180], ["dubai", 600], ["singapore", 1010], ["kuala lumpur", 1440], ["san francisco", 1920]].forEach(function (n) { c.fillText(n[0], n[1], G + 30); });
   }
   function build() {
@@ -127,13 +129,14 @@
   function peacock(x, y) {
     var c = ctx, ink = pal.ink, sw = Math.sin(phase), air = y > 0.5, b = air ? 0 : Math.abs(Math.cos(phase)) * 0.8;
     // after a collision: knocked back, tipped over backwards with a wobble, fan flared, a "!" overhead
-    var p = hit ? 1 - hit / HIT : 1, e = Math.sin(Math.PI * p) * (1 - p), fl = hit ? Math.sin(Math.PI * Math.min(1, p * 1.4)) : 0;
+    var g = glow / 0.3, p = hit ? 1 - hit / HIT : 1, e = Math.sin(Math.PI * p) * (1 - p), fl = hit ? Math.sin(Math.PI * Math.min(1, p * 1.4)) : 0;
     seed = 11; c.save(); c.translate(x - 18 * e, G - y - b); c.scale(0.9, 0.9);
     if (p < 0.75) { var s = Math.min(1, p * 8); line(c, [[17, -38 - 9 * s], [16.2, -38]], ink); dot(c, 15.9, -34.5, 1, ink); }
     c.rotate(-1 * e + 0.08 * Math.sin(p * 20) * (1 - p));
     // tail: the brand fan, raised behind the body
-    c.save(); c.translate(-8, -12); c.rotate(-1.15 - 0.3 * fl + (air ? 0.15 : sw * 0.03)); c.scale(0.4 * (1 + 0.4 * fl), 0.4 * (1 + 0.4 * fl)); c.translate(-50, -73);
-    EYES.forEach(function (e) { ring(c, e[0], e[1], 6.5, 6.5, pal.eye, LW / 0.36); });
+    c.save(); c.translate(-8, -12); c.rotate(-1.15 - 0.3 * fl - 0.25 * g + (air ? 0.15 : sw * 0.03)); c.scale(0.4 * (1 + 0.4 * fl + 0.12 * g), 0.4 * (1 + 0.4 * fl + 0.12 * g)); c.translate(-50, -73);
+    EYES.forEach(function (e, i) { var r = 6.5 * (0.4 + 0.6 * bl[i]); c.globalAlpha = bl[i]; ring(c, e[0], e[1], r, r, pal.eye, LW / 0.36); });
+    c.globalAlpha = 1;
     DOTS.forEach(function (d) { dot(c, d[0], d[1], 4.25, pal.dot); }); dot(c, 50, 73, 5.1, pal.pin);
     c.restore();
     var la = air ? 0.5 : sw * 0.6, lb = air ? -0.3 : -sw * 0.6;
@@ -147,31 +150,39 @@
     c.restore();
   }
   function bug(o) {
-    var c = ctx, ink = pal.ink, w = Math.sin(t * 22 + o.x * 0.1);
-    seed = 5; c.save(); c.translate(o.x, G - (o.y || 0));
+    var c = ctx, ink = pal.ink, w = Math.sin(t * 22 + o.x * 0.1), d = o.dead, u = Math.min(1, d / 0.18), r = Math.min(1, d / 0.26);
+    seed = 5; c.save(); c.translate(o.x, G - (o.y || 0) - o.h);
     if (o.fly) { c.translate(0, -4); c.rotate(o.fly * 14); c.translate(0, 4); }
-    if (o.dead) {
-      // squashed flat, a teal ring spreads on the road, "+1" floats up
-      var d = o.dead, u = Math.min(1, d / 0.3);
-      c.globalAlpha = Math.max(0, Math.min(1, (0.65 - d) / 0.3));
-      ring(c, 0, -1.3, 6, 1.3, ink); line(c, [[-4, -0.5], [-8, 0]], ink); line(c, [[4, -0.5], [8, 0]], ink);
-      c.fillStyle = pal.eye; c.font = "10px ui-monospace, SFMono-Regular, Menlo, monospace"; c.textAlign = "center"; c.fillText("+1", 0, -16 - u * 12);
-      if (u < 1) { c.globalAlpha = 1 - u; ring(c, 0, -1, 6 + u * 14, 2 + u * 4, pal.eye); }
+    if (d) {
+      // fixed: the outline collapses flat in ~180ms, a 14px teal ripple, "+1" floats up
+      c.fillStyle = pal.eye; c.font = FONT; c.textAlign = "center";
+      c.globalAlpha = Math.max(0, Math.min(1, (0.7 - d) / 0.3)); c.fillText("+1", 0, -16 - Math.min(1, d / 0.3) * 12);
+      if (r < 1) { c.globalAlpha = 1 - r; ring(c, 0, -3, 4 + r * 10, 2 + r * 5, pal.eye); }
+      c.globalAlpha = Math.max(0, Math.min(1, (0.55 - d) / 0.25));
+      ring(c, 0, -4 + 2.7 * u, 4.5 + 1.5 * u, 3 - 1.7 * u, ink);
+      line(c, [[-3, -2 + 1.5 * u], [-4.5 - 3.5 * u, 0]], ink); line(c, [[3, -2 + 1.5 * u], [4.5 + 3.5 * u, 0]], ink);
     } else {
       for (var i = -1; i <= 1; i++) line(c, [[i * 3, -2.5], [i * 3.6 - 1 + (i ? w : -w), 0]], ink);
       ring(c, 0, -4, 4.5, 3, ink); line(c, [[0, -7], [0, -1]], ink);
       ring(c, -5.8, -3.8, 1.5, 1.5, ink);
       line(c, [[-6.6, -5.2], [-9, -8]], ink); line(c, [[-5.8, -5.3], [-7, -8.8]], ink);
+      if (o.h) { var f = 2.4 * (0.7 + 0.3 * w); ring(c, -2.2, -8 - f, 1.7, f, ink); ring(c, 2.2, -8 - f, 1.7, f, ink); } // a flier: two outline wings
     }
     c.restore();
   }
+  // an eye in flight: one teal ring with a short fading wake
+  function eye(a) {
+    var c = ctx, y = G - a.h + Math.sin(t * 9 + a.s) * 2, g = c.createLinearGradient(a.x - 20, 0, a.x - 4, 0);
+    g.addColorStop(0, pal.eye + "00"); g.addColorStop(1, pal.eye + "88");
+    seed = 13; c.globalAlpha = a.f ? Math.max(0, 1 - a.f / 0.2) : 1;
+    line(c, [[a.x - 20, y], [a.x - 4, y]], g); ring(c, a.x, y, 2.8, 2.8, pal.eye); c.globalAlpha = 1;
+  }
 
   // ---- loop ----
-  function px() { return Math.min(Math.max(72, W * 0.16), 200); }
+  function px() { var b = Math.min(Math.max(72, W * 0.16), 200); return b + off * (off > 0 ? W * 0.36 - b : b - W * 0.12); } // lean: 12%-36% of the width
   function frame() {
-    var c = ctx, sk = (dist * SKY) % L, gx = dist, q = Math.max(0, hit - HIT + 0.25) * 12;
+    var c = ctx, sk = (dist * SKY) % L, gx = dist;
     c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W * k, H);
-    if (q) c.translate((Math.random() - 0.5) * q, (Math.random() - 0.5) * q); // a 2-3px shake on impact
     c.scale(k, k);
     for (var x = -sk; x < W; x += L) c.drawImage(cache, x, 0, L, 200);
     seed = 99; var mx = W * 0.9, my = 26; // the sun or moon sits still while the city moves
@@ -180,41 +191,50 @@
     seed = 3; line(c, [[0, G], [W, G]], pal.line);
     for (var n = Math.floor(gx / 26); n * 26 - gx < W; n++) { var h = (n * 2654435761 >>> 7) % 13, tx = n * 26 - gx; if (h < 3) line(c, [[tx, G + 6 + h], [tx + 5 + h, G + 6 + h]], pal.line); }
     bugs.forEach(bug);
+    ags.forEach(eye);
     peacock(px(), py);
     fx.forEach(function (f) { c.globalAlpha = f.l / f.L; line(c, [[f.x, f.y], [f.x - f.vx * 0.05, f.y - f.vy * 0.05]], pal[f.c]); });
     c.globalAlpha = 1;
   }
-  function burst(x, y, n, a0, a1, cols, life) {
-    for (var i = 0; i < n; i++) { var a = a0 + (a1 - a0) * (i + Math.random() * 0.6) / n, s = 110 + Math.random() * 90; fx.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, l: life, L: life, c: cols[i % cols.length] }); }
+  function burst(x, y, n, a0, a1, cols, life, sp) {
+    for (var i = 0; i < n; i++) { var a = a0 + (a1 - a0) * (i + Math.random() * 0.6) / n, s = (110 + Math.random() * 90) * (sp || 1); fx.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, l: life, L: life, c: cols[i % cols.length] }); }
   }
   function step(dt) {
-    t += dt; phase += dt * (py > 0.5 ? 0 : 17); hit = Math.max(0, hit - dt);
-    var me = px(), auto = t - lastInput > 6, p = 1 - hit / HIT, v = SPEED * (hit ? 0.3 + 0.7 * p * p : 1); // the run slows on a hit, then recovers
-    dist += v * dt;
-    if ((nextBug -= dt) <= 0) { bugs.push({ x: W + 30, dead: 0, done: false }); nextBug = 1.1 + Math.random() * 2.2; }
+    t += dt; phase += dt * (py > 0.5 ? 0 : 17); hit = Math.max(0, hit - dt); glow = Math.max(0, glow - dt);
+    var lean = (held.r ? 1 : 0) - (held.l ? 1 : 0); off += (lean - off) * Math.min(1, dt * (lean ? 5 : 12));
+    var me = px(), p = 1 - hit / HIT, v = SPEED * (1 + off * (off > 0 ? 0.3 : 0.4)) * (hit ? 0.3 + 0.7 * p * p : 1);
+    auto = !used || t - lastInput > 8; dist += v * dt;
+    bl = bl.map(function (b) { return Math.min(1, b + dt / 1.1); });
+    if ((nextBug -= dt) <= 0) { bugs.push({ x: W + 30, dead: 0, done: false, h: Math.random() < 0.25 ? 32 : 0, ai: Math.random() < 0.6 }); nextBug = 1.1 + Math.random() * 2.2; }
+    ags = ags.filter(function (a) { a.x += 440 * dt; if (a.f) a.f += dt; else if (a.x - a.s > 170) a.f = 0.01; return a.f < 0.2; });
     bugs.forEach(function (o) {
       if (o.fly) { o.fly += dt; o.x += 260 * dt; o.y += o.vy * dt; o.vy -= 1100 * dt; return; }
-      if (o.dead) { o.dead += dt; o.x -= v * dt; return; }
+      if (o.dead) { if ((o.stop -= dt) < 0) { o.dead += dt; o.x -= v * dt; } return; } // ~35ms hitstop
       o.x -= (v + 18) * dt;
-      var d = o.x - me;
-      if (auto && py < 0.5 && d > 26 && d < 42) jump();
-      if (Math.abs(d) < 9 && py < 8) {
-        if (vy < 0 && py > 1) { o.dead = 0.01; vy = 340; burst(o.x, G - 3, 6, -2.8, -0.34, ["eye"], 0.3); if (!auto) tally(); }
-        else if (!o.done && !hit) {
-          hit = HIT; o.done = true; o.fly = 0.01; o.y = 0; o.vy = 640;
-          if (py < 0.5) { vy = 170; py = 0.6; }
-          burst(me - 8, G - py - 16, 6, -2.9, -0.5, ["eye", "dot", "ink"], 0.5);
-        }
+      var d = o.x - me, rel = py - o.h;
+      ags.forEach(function (a) { if (!o.dead && !a.f && Math.abs(o.x - a.x) < 9 && Math.abs(a.h - o.h - 4) < 12) { fix(o); a.f = 0.2; } });
+      if (o.dead) return;
+      if (auto && o.h) { if (o.ai && py < 0.5 && d > 100 && d < 130) jump(); if (py > 20 && d < 150 && !o.sent) o.sent = dispatch(); }
+      else if (auto) { if (o.ai && d > 70 && d < 110 && !o.sent) o.sent = dispatch(); if (py < 0.5 && d > 26 && d < 42) jump(); }
+      if (Math.abs(d) < 9 && vy < 0 && rel < 16 && rel > -2 && (rel > 1 || diving)) { fix(o); vy = 340; diving = false; bl[bl.indexOf(Math.min.apply(0, bl))] = 1; }
+      else if (Math.abs(d) < 9 && rel < 8 && rel > -24 && !o.done && !hit) {
+        hit = HIT; o.done = true; o.fly = 0.01; o.y = 0; o.vy = 640;
+        if (py < 0.5) { vy = 170; py = 0.6; }
+        burst(me - 8, G - py - 16, 6, -2.9, -0.5, ["eye", "dot", "ink"], 0.5);
       }
-      if (!o.done && d < -10) { o.done = true; if (!auto) tally(); }
+      if (d < -12) o.done = true;
     });
     bugs = bugs.filter(function (o) { return o.fly ? o.fly < 1.2 : o.x > -40 && o.dead < 0.7; });
     fx = fx.filter(function (f) { f.l -= dt; f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 420 * dt; return f.l > 0; });
-    if (py > 0 || vy > 0) { vy -= 1750 * dt; py = Math.max(0, py + vy * dt); if (!py) vy = 0; }
+    if (py > 0 || vy > 0) { vy -= 1750 * dt; py = Math.max(0, py + vy * dt); if (!py) vy = 0, diving = false; }
   }
-  function tally() { cleared++; count.textContent = cleared + (cleared === 1 ? " bug squashed" : " bugs squashed"); count.hidden = false;
+  function fix(o) { o.dead = 0.01; o.stop = 0.035; burst(o.x, G - o.h - 5, 4, -2.8, -0.35, ["ink"], 0.22, 0.45); if (!auto) tally(); }
+  function tally() { cleared++; count.textContent = cleared + (cleared === 1 ? " bug fixed" : " bugs fixed"); count.hidden = false; hint.hidden = true;
     if (count.animate) count.animate([{ transform: "scale(1.2)", transformOrigin: "0 50%", color: "var(--teal)" }, { transform: "none", transformOrigin: "0 50%" }], { duration: 300, easing: "ease-out" }); }
   function jump() { if (py < 0.5) { vy = 440; py = 0.6; } }
+  function dive() { if (py > 2) { vy = Math.min(vy, -900); diving = true; } }
+  // send the first full eye, middle out; it re-blooms in ~1.1s, so the tail shows what is left
+  function dispatch() { var i = [2, 1, 3, 0, 4].find(function (j) { return bl[j] >= 1; }); if (i == null) return; bl[i] = 0; glow = 0.3; ags.push({ x: px() - 2, s: px() - 2, h: py + 8, f: 0 }); return 1; }
   function loop(now) {
     var dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
     step(dt); frame(); raf = requestAnimationFrame(loop);
@@ -227,24 +247,38 @@
     W = r.width / nk; H = r.height;
     cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d);
     if (d !== dpr || nk !== k || !cache) { dpr = d; k = nk; build(); }
-    if (still && !bugs.length) bugs = [{ x: px() + 90, dead: 0, done: true }];
+    if (still && !bugs.length) bugs = [{ x: px() + 90, dead: 0, done: true, h: 0 }];
     ctx.setTransform(1, 0, 0, 1, 0, 0); dpr = d; frame();
   }
-  function user(e) {
+  function user(e, act) {
     if (still) return;
     if (e) e.preventDefault();
-    lastInput = t; jump();
-    if (!used) { used = true; hint.classList.add("gone"); }
+    used = true; lastInput = t; auto = false; act();
+    hint.classList.add("gone");
   }
 
+  // keys only while the strip is half on screen and focus is not in a control
+  var MOVE = { arrowleft: "l", a: "l", arrowright: "r", d: "r" };
   addEventListener("keydown", function (e) {
-    var a = document.activeElement, tag = a && a.tagName;
-    var space = e.code === "Space" || e.key === " ", mine = a === cv && (e.key === "Enter" || e.key === "ArrowUp");
-    if (!(space || mine) || e.repeat || e.altKey || e.ctrlKey || e.metaKey || still) return;
-    if (a !== cv && (!inView || /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(tag) || (a && a.isContentEditable))) return;
-    user(e);
+    var a = document.activeElement, tag = a && a.tagName, key = e.key.toLowerCase(), m = MOVE[key];
+    var act = key === " " || (a === cv && key === "enter") ? dispatch : key === "arrowup" || key === "w" ? jump : key === "arrowdown" || key === "s" ? dive : m && function () { held[m] = 1; };
+    if (!act || e.altKey || e.ctrlKey || e.metaKey || still) return;
+    if (a !== cv && (!inView || /^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(tag) || (a && a.isContentEditable))) return;
+    if (e.repeat) return m && e.preventDefault();
+    user(e, act);
   });
-  cv.addEventListener("pointerdown", function (e) { if (e.button === 0) user(); });
+  addEventListener("keyup", function (e) { var m = MOVE[e.key.toLowerCase()]; if (m) held[m] = 0; });
+  addEventListener("blur", function () { held = {}; });
+  cv.addEventListener("pointerdown", function (e) { if (e.pointerType !== "touch" && e.button === 0) user(0, dispatch); });
+  // touch: tap sends, swipe up jumps, swipe down dives mid-air (on the ground it scrolls)
+  var ty = 0, sw = 0;
+  cv.addEventListener("touchstart", function (e) { ty = e.touches[0].clientY; sw = 0; }, { passive: true });
+  cv.addEventListener("touchmove", function (e) {
+    var dy = e.touches[0].clientY - ty;
+    if (!sw && Math.abs(dy) > 4) sw = dy < 0 ? (user(0, jump), 1) : py > 2 ? (user(0, dive), 1) : 2;
+    if (sw === 1 && e.cancelable) e.preventDefault();
+  }, { passive: false });
+  cv.addEventListener("touchend", function () { if (!sw) user(0, dispatch); });
   new IntersectionObserver(function (es) {
     shown = es[0].isIntersecting; inView = es[0].intersectionRatio >= 0.5;
     shown ? play() : stop();
@@ -253,6 +287,6 @@
   new MutationObserver(function () { build(); frame(); }).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
   addEventListener("resize", size);
   if (still) { hint.hidden = true; cv.removeAttribute("tabindex"); cv.setAttribute("role", "img"); cv.setAttribute("aria-label", "A peacock on a road from Pune through Dubai, Singapore and Kuala Lumpur to San Francisco"); }
-  else if (matchMedia("(pointer: coarse)").matches) hint.textContent = "tap to jump";
+  else if (matchMedia("(pointer: coarse)").matches) hint.textContent = "tap to dispatch · swipe ↑ jump";
   size();
 })();
