@@ -8,7 +8,7 @@ I build agents that run companies.
 
 ## About
 
-I'm an AI engineer from Pune, building with language models since GPT-2 in 2019. Today I lead AI at Xsolla and run Aasra Inc., between Kuala Lumpur and Los Angeles.
+I'm an AI engineer from Pune, building with language models since GPT-2 in 2019. Today I lead AI at Xsolla and run Aasra Inc., between Kuala Lumpur and San Francisco.
 
 In 2023 I founded Aasra Inc., the outcome and attention company. [OutSight AI](https://www.outsight.in) delivers outcomes: forward-deployed engineers who build AI inside client teams. Xsolla acqui-hired our founding team in 2025. [VibeGrow](https://vibegrow.io) delivers attention: AI employees that run a company's work. Each one has a role, memory and its own computer, and takes work from Slack. I run everything I do on VibeGrow first.
 

@@ -66,6 +66,7 @@ Follow Rohan's voice file (`writing/voice.md` in his private notes), which is hi
 | Name | Rohan Balkondekar 🦚 |
 | Headline / bio line 1 | AI Lead at Xsolla · Founder of Aasra Inc. |
 | Bio line 2 | I build agents that run companies. |
+| Location | Kuala Lumpur · San Francisco |
 | Link | rohanbalkondekar.com |
 | Banner | `brand/linkedin-banner.png` (render from `brand/card.html#banner`) |
 | Old banner | `brand/archive/linkedin-banner-2024-accelerate-ai.jpg`, the "Accelerate AI" banner used from Feb 2024, kept for reference |
