@@ -86,6 +86,8 @@
   --heading: #E2E8F0;
   --body: #94A3B8;
   --faint: #64748B;
+  --muted: #91A1B9;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
   --card: rgba(30, 41, 59, 0.5);
   --teal: #5EEAD4;
   --teal-dim: rgba(45, 212, 191, 0.1);
@@ -100,6 +102,7 @@
   --heading: #0B1220;
   --body: #475569;
   --faint: #64748B;
+  --muted: #64748B;
   --card: #FFFFFF;
   --teal: #0F766E;
   --teal-dim: rgba(13, 148, 136, 0.09);
@@ -162,23 +165,16 @@ a:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; border-ra
     padding: 96px 0;
   }
 }
-.side h1 {
-  font-size: clamp(38px, 4.2vw, 54px);
-  font-weight: 680;
-  letter-spacing: -0.042em;
-  line-height: 1;
-  color: var(--heading);
-}
+/* name as a quiet lockup; the one line is the display type */
+.side h1 { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; line-height: 1; color: var(--heading); }
+.side h1 a { display: inline-flex; align-items: center; gap: 12px; transition: color 0.2s; }
 .side h1 a:hover { color: var(--teal); }
-.side h1 a { display: flex; align-items: center; gap: .26em; }
-.side h1 .nm { display: flex; flex-direction: column; gap: .24em; }
-.side h1 .nm span { text-box: trim-both cap alphabetic; }
-.side .mark { height: 1.36em; width: auto; flex: none; }
+.side .mark { height: 24px; width: auto; flex: none; }
+:root[data-theme="light"] .side .mark { content: url(/img/mark-light.svg?v=fan); }
+.side .tagline { margin-top: 40px; max-width: 11em; font-size: clamp(36px, 9.6vw, 48px); font-weight: 600; letter-spacing: -0.042em; line-height: 1.04; text-wrap: balance; color: var(--heading); }
 .plume { background: linear-gradient(90deg, #5EEAD4, #3B82F6); -webkit-background-clip: text; background-clip: text; color: transparent; }
 :root[data-theme="light"] .plume { background-image: linear-gradient(90deg, #0D9488, #1D4ED8); }
-:root[data-theme="light"] .side .mark { content: url(/img/mark-light.svg?v=fan); }
-.side .role { margin-top: 14px; font-size: 18px; font-weight: 500; line-height: 1.4; color: var(--heading); }
-.side .tagline { margin-top: 30px; font-size: 22px; font-weight: 620; letter-spacing: -0.02em; line-height: 1.2; color: var(--heading); }
+.side .role { margin-top: 20px; font-size: 16px; line-height: 1.5; color: var(--muted); }
 
 .in-page { display: none; }
 @media (min-width: 1024px) {
@@ -188,9 +184,10 @@ a:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; border-ra
     align-items: center;
     gap: 16px;
     padding: 12px 0;
-    font-size: 11.5px;
-    font-weight: 700;
-    letter-spacing: 0.17em;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--faint);
     transition: color 0.2s;
@@ -228,9 +225,10 @@ section { padding-bottom: 88px; scroll-margin-top: 96px; }
   z-index: 5;
   margin: 0 -24px 20px;
   padding: 14px 24px;
-  font-size: 12.5px;
-  font-weight: 700;
-  letter-spacing: 0.15em;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--heading);
   background: var(--label-bg);
@@ -248,9 +246,9 @@ section { padding-bottom: 88px; scroll-margin-top: 96px; }
   }
 }
 
-.prose p { max-width: 60ch; text-wrap: pretty; }
+.prose p { max-width: 62ch; text-wrap: pretty; }
 .prose p + p { margin-top: 16px; }
-.prose a { color: var(--heading); font-weight: 550; transition: color 0.2s; }
+.prose a { color: var(--heading); font-weight: 500; transition: color 0.2s; }
 .prose a:hover { color: var(--teal); }
 
 /* experience & project rows */
@@ -278,22 +276,21 @@ section { padding-bottom: 88px; scroll-margin-top: 96px; }
   }
 }
 .dates {
-  font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
   color: var(--faint);
-  padding-top: 4px;
+  padding-top: 3px;
   white-space: nowrap;
 }
-.row h4 { font-size: 16px; font-weight: 500; color: var(--heading); line-height: 1.45; }
-.row h4 .sub { display: block; font-size: 14px; color: var(--muted, #91A1B9); }
+.row h4 { font-size: 16px; font-weight: 500; letter-spacing: -0.006em; color: var(--heading); line-height: 1.4; }
+.row h4 .sub { display: block; margin-top: 2px; font-size: 14px; font-weight: 400; color: var(--muted); }
 .row h4 a { transition: color 0.2s; }
 .row h4 a::after { content: ""; position: absolute; inset: 0; border-radius: 12px; }
 .row:hover h4 a { color: var(--teal); }
 .row h4 .ext { display: inline-block; font-size: 12px; transition: transform 0.2s; }
 .row:hover h4 .ext { transform: translate(3px, -3px); }
-.row .desc { margin-top: 9px; font-size: 14px; line-height: 1.55; text-wrap: pretty; }
+.row .desc { margin-top: 8px; font-size: 14px; line-height: 1.6; text-wrap: pretty; }
 .xp.compact > li + li { margin-top: 0; }
 .xp.compact .row { padding-block: 13px; }
 .xp.compact .desc { margin-top: 4px; }
@@ -311,8 +308,8 @@ section { padding-bottom: 88px; scroll-margin-top: 96px; }
 .more-link {
   display: inline-block;
   margin-top: 26px;
-  font-size: 15.5px;
-  font-weight: 550;
+  font-size: 15px;
+  font-weight: 500;
   color: var(--heading);
   transition: color 0.2s;
 }
@@ -320,7 +317,7 @@ section { padding-bottom: 88px; scroll-margin-top: 96px; }
 .more-link:hover { color: var(--teal); }
 .more-link:hover .ext { transform: translate(3px, -3px); }
 
-footer { padding-bottom: 80px; font-size: 13.5px; color: var(--faint); max-width: 56ch; }
+footer { padding-bottom: 80px; font-size: 13px; line-height: 1.65; color: var(--faint); max-width: 56ch; }
 footer p + p { margin-top: 10px; }
 footer a { color: var(--body); font-weight: 500; }
 footer a:hover { color: var(--teal); }
@@ -334,7 +331,7 @@ footer a:hover { color: var(--teal); }
 
   <header class="side">
     <div>
-      <h1><a href="/"><img class="mark" src="/img/mark.svg?v=fan" alt="" width="88" height="55"><span class="nm"><span>Rohan</span><span>Balkondekar</span></span></a></h1>
+      <h1><a href="/"><img class="mark" src="/img/mark.svg?v=fan" alt="" width="39" height="24">Rohan Balkondekar</a></h1>
       <p class="tagline">I build agents that <span class="plume">run companies.</span></p>
       <p class="role">AI Lead at Xsolla &middot; Founder of Aasra Inc.</p>
       <nav class="in-page" aria-label="In-page navigation">
