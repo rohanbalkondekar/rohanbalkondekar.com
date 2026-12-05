@@ -163,14 +163,14 @@ a:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; border-ra
   }
 }
 .side h1 {
-  font-size: clamp(38px, 4vw, 48px);
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1.06;
+  font-size: clamp(46px, 5vw, 62px);
+  font-weight: 680;
+  letter-spacing: -0.042em;
+  line-height: 0.96;
   color: var(--heading);
 }
 .side h1 a:hover { color: var(--teal); }
-.side .mark { display: block; width: 76px; height: auto; margin-bottom: 18px; }
+.side .mark { height: .8em; width: auto; vertical-align: baseline; margin-right: .2em; }
 :root[data-theme="light"] .side .mark { content: url(/img/mark-light.svg?v=fan); }
 .side .role { margin-top: 14px; font-size: 18px; font-weight: 500; line-height: 1.4; color: var(--heading); }
 .side .tagline { margin-top: 16px; max-width: 34ch; color: var(--body); }
@@ -328,8 +328,7 @@ footer a:hover { color: var(--teal); }
 
   <header class="side">
     <div>
-      <a href="/" aria-label="Home"><img class="mark" src="/img/mark.svg?v=fan" alt="" width="76" height="47"></a>
-      <h1><a href="/">Rohan Balkondekar</a></h1>
+      <h1><a href="/"><img class="mark" src="/img/mark.svg?v=fan" alt="" width="80" height="50">Rohan<br>Balkondekar</a></h1>
       <p class="role">AI Lead at Xsolla &middot; Founder of OutSight AI</p>
       <p class="tagline">I build agents that run companies.</p>
       <nav class="in-page" aria-label="In-page navigation">
