@@ -68,6 +68,7 @@ Follow Rohan's voice file (`writing/voice.md` in his private notes), which is hi
 | Bio line 2 | I build agents that run companies. |
 | Link | rohanbalkondekar.com |
 | Banner | `brand/linkedin-banner.png` (render from `brand/card.html#banner`) |
+| Old banner | `brand/archive/linkedin-banner-2024-accelerate-ai.jpg`, the "Accelerate AI" banner used from Feb 2024, kept for reference |
 | Photo | the same photo everywhere; `brand/logo/icon.svg` where a logo goes instead (company pages, apps) |
 
 ## What makes this brand different
