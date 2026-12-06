@@ -1,77 +1,238 @@
 # Brand: Rohan Balkondekar
 
-Read this before you make anything public in Rohan's name: a page on this site, a post, a slide, a banner or a profile field. Everything should look and sound like it came from the same person.
+Read this before you make anything public in Rohan's name: a web page, poster, slide deck, social card, banner, infographic, thumbnail, or profile field. Everything should look and sound like it came from the same person.
 
-## The one line
+- **Canonical URL (GitHub):** `https://github.com/rohanbalkondekar/rohanbalkondekar.com/blob/main/brand/BRAND.md`
+- **Raw Markdown (for agents):** `https://raw.githubusercontent.com/rohanbalkondekar/rohanbalkondekar.com/main/brand/BRAND.md`
 
-**I build agents that run companies.**
+---
 
-This sentence goes everywhere: the site tagline, the link preview, the LinkedIn banner, and the first line of every bio. Change it only with Rohan's approval, and change it everywhere at once.
+## 1. Identity & Locked Copy
 
-The credential line under it: **AI Lead at Xsolla · Founder of Aasra Inc.**. Use exactly these words. No "AI @", no "Prev." lists.
+| Element | Exact text / rule |
+|---|---|
+| **The one line** | **I build agents that run companies.** |
+| **Credential line** | **AI Lead at Xsolla · Founder of Aasra Inc.** (exact wording; no `"AI @"`, no `"Prev."` lists) |
+| **Location** | **Kuala Lumpur · San Francisco** (`Kuala Lumpur and San Francisco` in prose) |
+| **Domain** | `rohanbalkondekar.com` |
+| **Contact** | `rohan.balkondekar@gmail.com` |
+| **Emoji substitute** | `🦚` (text-only fields where an SVG/image cannot go) |
 
-## The mark
+Change **The one line** only with Rohan's approval, and change it across every surface (site tagline, link previews, LinkedIn banner, bios) at once.
 
-**The five-spoke fan**: five open feather eyes in green-teal, five dots on the same spokes, and one blue pivot they all point back to. Eleven circles, one rule: every circle sits on a line out from the pivot. The peacock is the bird that shows its work, and Rohan builds in public.
+### Brand Separation
+
+| Brand | Canvas | Signature accent | Mark |
+|---|---|---|---|
+| **Rohan Balkondekar (personal)** | `#0F172A` navy-black / `#FBFCFD` light | Green-teal `#5EEAD4` & blue `#3B82F6` | Five-spoke peacock fan |
+| **OutSight AI** (company) | Warm black | Signal orange | OutSight wordmark |
+| **VibeGrow** (product) | `#191715` dark warm charcoal | Green `#8FCFA2` | Green sprout |
+
+Never bleed company accents onto Rohan's personal surfaces: no orange (OutSight), no VibeGrow sprout/palette, and no AI-purple.
+
+---
+
+## 2. The Mark — Five-Spoke Peacock Fan
+
+Eleven circles, one geometric rule: **five open feather eyes, five inner dots on the same spokes, and one blue pivot** at `(50, 73)` that every spoke points back to. The peacock is the bird that shows its work, and Rohan builds in public.
+
+### Exact Geometry & SVG (`viewBox="5 24 90 56"`)
+
+- **Outer eyes (`r="6.5"`, `fill="none"`, `stroke-width="4.7"`):**
+  `[15.02, 57.15]`, `[29.03, 40.31]`, `[50, 34]`, `[70.97, 40.31]`, `[84.98, 57.15]`
+- **Inner spoke dots (`r="4.25"`):**
+  `[29.75, 63.4]`, `[37.86, 53.65]`, `[50, 50]`, `[62.14, 53.65]`, `[70.25, 63.4]`
+- **Pivot (`r="5.1"`):**
+  `[50, 73]`
+
+| Variant | Eyes | Inner dots | Pivot |
+|---|---|---|---|
+| Dark (`mark-dark.svg`, `img/mark.svg`) | `#5EEAD4` | `#35B9D7` | `#3B82F6` |
+| Light (`mark-light.svg`, `img/mark-light.svg`) | `#0D9488` | `#087B9E` | `#1D4ED8` |
+| App icon (`icon.svg`, `100×100`, `rx="22"`, fill `#0F172A`) | `#5EEAD4` | `#35B9D7` | `#3B82F6` |
+
+### Files & Rules
 
 | File | Use |
 |---|---|
-| `brand/logo/mark-dark.svg`, `mark-light.svg` | the fan on dark or light backgrounds |
-| `img/mark.svg`, `img/mark-light.svg` | the same files, served by the site |
-| `brand/logo/icon.svg` | app icon, avatar, favicon (navy rounded square) |
+| `brand/logo/mark-dark.svg`, `brand/logo/mark-light.svg` | Master fan SVGs for dark or light backgrounds |
+| `img/mark.svg`, `img/mark-light.svg` | Identical files served by `rohanbalkondekar.com` |
+| `brand/logo/icon.svg` | App icon, avatar, and favicon (`#0F172A` rounded square, `scale(.86)`) |
 
-- Rebuild everything with `node brand/logo/build.mjs`.
-- The mark sits beside or above the name, never inside a sentence. One mark per surface.
-- Don't add dots, recolour it, outline it or animate it. The count is the design.
-- Where text is all you have (a profile name, a bio), use 🦚 instead.
-- Keep backgrounds plain. No dot grids or patterns behind the mark.
+- Rebuild all logo files with `node brand/logo/build.mjs` (never edit individual SVGs by hand).
+- **One mark per surface**, anchored beside or above the name/title — never inline inside a sentence.
+- **Sizing:** `24px` height (site header lockup), `96px` width (portrait poster), `150px` width (LinkedIn banner), `250px` width (OG social card).
+- **Plain backgrounds only:** no dot grids, textures, or busy patterns behind the mark.
+- **Do not mutate the static fan:** do not add/remove dots, recolor, add drop shadows/outlines, or animate it.
 
-## Colour
+---
 
-| Role | Dark background | Light background |
+## 3. Colour System, Gradients & Ambient Glows
+
+### Core Palette Tokens
+
+| Role | Dark mode (default / posters / banners) | Light mode (OG card / light web theme) |
 |---|---|---|
-| Canvas | `#0F172A` navy-black | `#FBFCFD` |
-| Glow (one, behind the subject) | `#122044` | none |
-| Text | `#E2E8F0` | `#0B1220` |
-| Muted text | `#91A1B9` | `#64748B` |
-| **Signature green-teal** | `#5EEAD4` | `#0D9488` |
+| **Canvas (`--bg`)** | `#0F172A` | `#FBFCFD` |
+| **Elevated surface / card (`--card`)** | `rgba(30, 41, 59, 0.5)` | `#FFFFFF` |
+| **Ambient glow** | `#122044` (see gradient below) | none |
+| **Primary heading (`--heading`)** | `#E2E8F0` | `#0B1220` |
+| **Body copy (`--body`)** | `#94A3B8` | `#475569` |
+| **Muted / URLs / subtitles (`--muted`)** | `#91A1B9` | `#64748B` |
+| **Faint / dates / eyebrows (`--faint`)** | `#64748B` | `#64748B` |
+| **Signature green-teal (`--teal`)** | `#5EEAD4` | `#0D9488` (mark & gradient) / `#0F766E` (UI text & tags) |
+| **Mid-spoke cyan (mark dots)** | `#35B9D7` | `#087B9E` |
 | **Signature blue** | `#3B82F6` | `#1D4ED8` |
+| **Tag pill background (`--teal-dim`)** | `rgba(45, 212, 191, 0.10)` | `rgba(13, 148, 136, 0.09)` |
+| **Selection (`::selection`)** | `#5EEAD4` bg / `#0F172A` text | `#0F766E` bg / `#FFFFFF` text |
+| **Card hairline / shadow (`--row-shadow`)** | `inset 0 1px 0 0 rgba(148, 163, 184, 0.1), 0 6px 24px rgba(2, 6, 23, 0.35)` | `0 0 0 1px rgba(15, 23, 42, 0.07), 0 8px 24px rgba(15, 23, 42, 0.07)` |
 
-- Green-teal is the colour people should remember. It carries links, tags, highlights and the outer ring of the mark.
-- The plume gradient (green-teal to blue, left to right) is used **once per surface**, on the few words that matter most.
-- No other accent colours. Orange belongs to OutSight, so it stays off Rohan's surfaces. Purple stays off too.
+### Gradients & Glows (Copyable CSS)
 
-## Type
+1. **The Plume Gradient (signature accent highlight — ONCE per surface):**
+   Apply left-to-right **only once** per poster, banner, hero, or slide on the few words or hero metric that carry the point:
+   ```css
+   /* Dark surfaces */
+   .plume {
+     background: linear-gradient(90deg, #5EEAD4, #3B82F6);
+     -webkit-background-clip: text;
+     background-clip: text;
+     color: transparent;
+   }
 
-- **Geist** for everything people read: headings 650 to 700 with tight tracking, body 400.
-- **Monospace** (`ui-monospace`) for URLs, handles, dates and labels.
-- The notebook pages (/writing, /live-log) keep their serif, because they are meant to read like a journal. The terminal page (/agent-log) keeps its monospace. What ties them to the rest is the mark in the header and the signature colours.
+   /* Light surfaces */
+   .plume-light {
+     background: linear-gradient(90deg, #0D9488, #1D4ED8);
+     -webkit-background-clip: text;
+     background-clip: text;
+     color: transparent;
+   }
+   ```
+2. **Single Ambient Glow (dark posters, banners, slides — behind the focal subject):**
+   ```css
+   background: radial-gradient(ellipse 60% 80% at 70% 50%, #122044 0%, transparent 70%);
+   ```
+   Light surfaces use no glow.
+3. **Interactive Page Cursor Glow (web):**
+   ```css
+   /* Dark: rgba(29, 78, 216, 0.12) · Light: rgba(37, 99, 235, 0.06) */
+   background: radial-gradient(600px at 50% 20%, rgba(29, 78, 216, 0.12), transparent 80%);
+   ```
 
-## Voice
+### Color Bans
 
-Follow Rohan's voice file (`writing/voice.md` in his private notes), which is his own list. In short: a short punchy opener, a number or something concrete first, in-jokes for people in the field, casual words, at most one emoji as a wink at the end of a line. No keynote three-part sentences and no corporate closers.
+- **No orange** (OutSight AI) and **no purple/violet** ("AI purple" mesh gradients, neon glows, rainbow ribbons).
+- **No off-palette brights or stock glassmorphism clutter.** Green-teal `#5EEAD4` / `#0D9488` is the single memorable accent; `#3B82F6` / `#1D4ED8` completes the plume gradient and pivot.
 
-## Every post
+---
 
-1. **Hook first.** The first line has to work on its own, because it's all most people will read.
+## 4. Typography System
+
+- **Primary Sans (`Geist`):** Variable font (`300–800`), self-hosted at `/fonts/geist.woff2`, fallback `system-ui, -apple-system, sans-serif`, `-webkit-font-smoothing: antialiased`.
+- **Monospace (`--mono`):** `ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace` with `font-variant-numeric: tabular-nums` for dates, counters, URLs, handles, and section labels.
+- **Journal Serif (`Vollkorn`):** Reserved solely for the notebook routes (`/writing`, `/live-log`). The terminal route (`/agent-log`) stays monospace. All sub-surfaces keep the peacock fan mark and signature colors.
+
+### Locked Type Scale
+
+| Surface / Role | Font | Size | Weight | Tracking | Line-height | Color |
+|---|---|---|---|---|---|---|
+| **Poster headline (`1080×1350`)** | Geist | `92px` | `700` | `-0.035em` | `1.04` | `#E2E8F0` (+ 1 `.plume`) |
+| **OG name (`1200×630`)** | Geist | `84px` | `650` | `-0.035em` | `1.05` | `#0B1220` |
+| **Banner headline (`1584×396`)** | Geist | `52px` | `650` | `-0.03em` | `1.08` | `#E2E8F0` (+ `.plume`) |
+| **Site hero tagline** | Geist | `clamp(36px, 9.6vw, 48px)` | `600` | `-0.042em` | `1.04` | `--heading` (+ `.plume`) |
+| **Poster footer name** | Geist | `28px` | `600` | `-0.01em` | `1.2` | `#E2E8F0` |
+| **Poster / banner URL** | `--mono` | `20px` | `500` | `0` | `1.3` | `#91A1B9` |
+| **Site nav / name lockup** | Geist | `16px` | `600` | `-0.01em` | `1` | `--heading` |
+| **Body prose** | Geist | `16px` | `400` | `0` | `1.6` | `--body` (`max-width: 62ch`) |
+| **Card / experience description** | Geist | `14px` | `400` | `0` | `1.6` | `--body` |
+| **Section labels & nav (`uppercase`)** | `--mono` | `12px` | `500` | `0.08em` | `1.2` | `--faint` / `--heading` |
+| **Dates & metrics** | `--mono` | `12px` | `400` | `0` | `1.4` | `--faint` (`tabular-nums`) |
+| **Pill tags** | Geist | `12px` | `500` | `0` | `1.4` | `--teal` on `--teal-dim` (`px 12`, `py 5`, `radius 999px`) |
+
+---
+
+## 5. Posters, Banners, Social Cards & Slides
+
+### A. Portrait Post Cover (`1080×1350`, 4:5)
+- **Canvas:** `#0F172A` with the single `#122044` radial glow (`radial-gradient(ellipse 60% 80% at 70% 50%, #122044 0%, transparent 70%)`).
+- **Margins:** `padding: 96px 88px`, vertical space-between column (`display: flex; flex-direction: column; justify-content: space-between;`).
+- **Top:** `mark-dark.svg` at `96px` wide, left-aligned.
+- **Middle:** `<h1>` at `92px / 700 / -0.035em / 1.04`, `max-width: 13ch`. Optional `.plume` on 1–3 key words only.
+- **Footer:** Left `Rohan Balkondekar` (`Geist`, `28px`, `600`), right `rohanbalkondekar.com` (`--mono`, `20px`, `500`, `#91A1B9`).
+- **Render from repo root:**
+  ```bash
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
+    --headless --hide-scrollbars --allow-file-access-from-files --virtual-time-budget=3000 \
+    --window-size=1080,1350 --screenshot=brand/post-cover.png \
+    "file://$PWD/brand/card.html#post?title=Your%20hook%20goes%20here"
+  ```
+
+### B. LinkedIn / X Header Banner (`1584×396`)
+- **Canvas:** `#0F172A` with the `#122044` radial glow (`at 70% 50%`).
+- **Composition:** Right-aligned (`justify-content: flex-end; align-items: center; gap: 44px; padding-right: 96px;`) because the circular profile photo covers the bottom-left.
+- **Content:** `mark-dark.svg` at `150px` wide beside `I build agents` / `that run companies.` (`run companies.` in `.plume`, `52px / 650 / -0.03em / 1.08`) and `rohanbalkondekar.com` (`margin-top: 18px`, `20px` `--mono`, `#91A1B9`).
+- **Render from repo root:**
+  ```bash
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
+    --headless --hide-scrollbars --allow-file-access-from-files --virtual-time-budget=3000 \
+    --window-size=1584,396 --screenshot=brand/linkedin-banner.png \
+    "file://$PWD/brand/card.html#banner"
+  ```
+
+### C. OpenGraph / Link Preview (`1200×630`)
+- **Canvas:** Light `#FBFCFD` (no glow).
+- **Composition:** Centered horizontal lockup (`gap: 40px`): `250px` `mark-light.svg` beside `Rohan Balkondekar` (`Geist`, `84px`, `650`, `-0.035em`, `#0B1220`).
+- **Render from repo root** (bump `og-vN.png` filename on updates to bust social preview caches):
+  ```bash
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
+    --headless --hide-scrollbars --allow-file-access-from-files --virtual-time-budget=3000 \
+    --window-size=1200,630 --screenshot=og-v5.png scripts/og.html
+  ```
+
+### D. Posters, Slides, YouTube Infographics & Explainer Visuals
+- **Dimensions:** `1920×1080` or `3200×1800` (16:9 Retina) for slides/video infographics; `1080×1350` (4:5) or `1080×1080` (1:1) for social posters.
+- **Space & density:** Keep at least **40% open `#0F172A` negative space**. **One idea per visual.** Generous padding (`80–96px` at 1080p scale).
+- **Visual craft:** Crisp geometric SVG charts, clean timelines, or real work screenshots with restrained `1px` `rgba(148, 163, 184, 0.12)` rules and `#5EEAD4` data highlights. Use `--mono` with `tabular-nums` for every axis tick, KPI, and annotation.
+- **Plume restraint:** At most **one** `.plume` phrase or hero metric per poster/slide, and **one** `mark-dark.svg` anchored quietly in a corner.
+- **Forbidden:** Emoji walls, multi-card grid dashboards, glowing glassmorphic cards, rainbow gradients, stock photos, or AI-generated art.
+
+---
+
+## 6. Voice & Editorial Rules
+
+Follow `writing/voice.md` in Rohan's private notes (`~/Personal/writing/voice.md`):
+- **Lead with a punch or a concrete number:** short, direct openers (`"Things just got real!"`, `"70% of Software Engineers..."`), arrow chains (`base -> instruct -> ...`), and in-jokes for builders.
+- **Plain, casual diction:** `kinda`, `gonna`, `banger`, `bro`, `folks`, dry one-word verdicts (`"Disappointing."`), concrete analogies (bread, bakeries, franchises).
+- **At most one emoji** at the end of a line as a wink (`🕹️`, `🔮`, `🚀`, `✨`, `🦚`).
+- **Avoid:** Keynote three-part sentences (`"one person, many agents, approvals where they matter"`), corporate closers (`"we can help you with that"`), em dashes, `"not X but Y"` antithesis cadence, hedging adverbs, and long throat-clearing intros.
+
+---
+
+## 7. Every Post Checklist
+
+1. **Hook first.** The first line must stand on its own, because it is all most people see before "See more".
 2. **One idea.** If you have two, write two posts.
-3. **On-brand visual.** Use `brand/card.html#post?title=...` (rendered at 1080×1350), a screenshot of real work, or a photo of Rohan doing the thing. No stock images, no AI art and no other palettes.
-4. **It ties back to the one line.** Agents, building companies with them, or building in public. Anything else is off-brand, however good it is.
-5. **Sign-off:** none in the text, because the card carries the name and the URL. Link to rohanbalkondekar.com when the post points somewhere.
+3. **On-brand visual.** Render via `brand/card.html#post?title=...` (`1080×1350`), a real screenshot of shipped work, or a real photo of Rohan. No stock images, no AI art, no off-palette graphics.
+4. **Tie back to the one line.** Agents, building companies with them, or building in public. Anything else is off-brand.
+5. **No text sign-off.** The card footer already carries `Rohan Balkondekar` and `rohanbalkondekar.com`. Link to `rohanbalkondekar.com` when the post points somewhere.
 
-## Profiles
+---
 
-| Field | Text |
+## 8. Profiles
+
+| Field | Value |
 |---|---|
-| Name | Rohan Balkondekar 🦚 |
-| Headline / bio line 1 | AI Lead at Xsolla · Founder of Aasra Inc. |
-| Bio line 2 | I build agents that run companies. |
-| Location | Kuala Lumpur · San Francisco |
-| Link | rohanbalkondekar.com |
-| Banner | `brand/linkedin-banner.png` (render from `brand/card.html#banner`) |
-| Old banner | `brand/archive/linkedin-banner-2024-accelerate-ai.jpg`, the "Accelerate AI" banner used from Feb 2024, kept for reference |
-| Photo | the same photo everywhere; `brand/logo/icon.svg` where a logo goes instead (company pages, apps) |
+| **Name** | `Rohan Balkondekar 🦚` |
+| **Headline / bio line 1** | `AI Lead at Xsolla · Founder of Aasra Inc.` |
+| **Bio line 2** | `I build agents that run companies.` |
+| **Location** | `Kuala Lumpur · San Francisco` |
+| **Link** | `https://rohanbalkondekar.com` |
+| **Banner** | `brand/linkedin-banner.png` (rendered from `brand/card.html#banner`) |
+| **Old banner** | `brand/archive/linkedin-banner-2024-accelerate-ai.jpg` ("Accelerate AI", Feb 2024, archived for reference) |
+| **Photo** | Consistent personal portrait everywhere; `brand/logo/icon.svg` where a brand logo goes instead (company pages, apps) |
 
-## What makes this brand different
+---
 
-Rohan's AI agents keep a public log of his goals and the work towards them (/agent-log). He also counts his rejections in public (/rejections). These are the things people will remember. Point to them, and keep them updated, because a stale log looks worse than having none.
+## 9. What Makes This Brand Different
+
+Rohan's AI agents maintain a public log of his goals and shipped work at `https://rohanbalkondekar.com/agent-log`, and he tracks his rejections in public at `https://rohanbalkondekar.com/rejections`. Point to them when relevant, and keep them fresh — a stale log looks worse than none.
