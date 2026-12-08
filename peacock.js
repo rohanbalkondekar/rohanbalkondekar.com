@@ -9,7 +9,7 @@
   for (var g = 0; g < CH.length; g++) G[CH[g]] = g;
   var BIRD = ["     o o o", "      \\|/", "      ##", "     ##e#>", "      ###", "     ###", "    ###", "    ###", "    ####", "   ######", "  ########", "  #########", "  #########", "  #########", "   #######", "    #####"];
   var GRAD = { light: ["#0D9488", "#087B9E", "#1D4ED8"], dark: ["#5EEAD4", "#35B9D7", "#3B82F6"] };
-  var W, H, C, A, cols, rows, dpr, atlas, hz, bx, by, R, rock;
+  var W, H, C, A, cols, rows, dpr, atlas, hz, bx, by, R, rock, right;
   var ch, co, al, pr, ox, oy, vx, vy;
   var t = 0, last = 0, raf = 0, inView = false, born = still ? -9 : -1, tap = -9, px = -1e4, py = -1e4, rip = [], lastRip = 0;
 
@@ -36,10 +36,11 @@
     var n = cols * rows; ch = new Uint8Array(n); co = new Uint8Array(n); pr = new Uint8Array(n); al = new Float32Array(n);
     ox = new Float32Array(n); oy = new Float32Array(n); vx = new Float32Array(n); vy = new Float32Array(n);
     hz = Math.round(rows * .66); R = (W < 640 ? 15 : 16) * C;
-    bx = R * EX + 4 * C; // tucked into the left corner
-    // a low stippled shore from the left edge, highest under the bird, sinking into the sea past it
+    var b0 = R * EX + 4 * C; right = cv.dataset.side === "right";
+    bx = right ? W - b0 : b0; // tucked into a corner: left by default, data-side="right" for the right
+    // a low stippled shore from the bird's edge, highest under the bird, sinking into the sea past it
     rock = [];
-    for (var i = 0; i < cols; i++) { var d = (i * C - bx) / (i * C < bx ? bx + 6 * C : 9 * C); rock[i] = d < 1 ? 4.2 * (1 - d * d) + Math.sin(i * .7) * .3 : 0; }
+    for (var i = 0; i < cols; i++) { var xe = right ? W - i * C : i * C, d = (xe - b0) / (xe < b0 ? b0 + 6 * C : 9 * C); rock[i] = d < 1 ? 4.2 * (1 - d * d) + Math.sin(i * .7) * .3 : 0; }
     by = (rows - Math.round(rock[bx / C | 0])) * C - 7 * C;
     build(); frame();
   }
@@ -87,8 +88,8 @@
         else if (hs(i, j) > .987) put(x, y, ".", 0, .2 + .2 * Math.sin(t * 2 + i), 1);
       }
     }
-    // a distant town on the horizon, far right
-    var town = "1213121142121", tx = Math.floor(Math.min(cols * .84, cols - town.length - 3));
+    // a distant town on the horizon, on the side away from the bird
+    var town = "1213121142121", tx = right ? Math.floor(cols * .06) : Math.floor(Math.min(cols * .84, cols - town.length - 3));
     for (i = 0; i < town.length; i++) for (var h = 0; h < +town[i]; h++) put((tx + i + .5) * C, (hz - 1 - h + .5) * C, h === +town[i] - 1 ? (town[i] > 3 ? "^" : "'") : "|", 0, .3, 1);
   }
 
