@@ -80,7 +80,7 @@ export function writingFooter() {
 <script src="/peacock.js" defer></script>
 </footer>`;
 }
-export function paper({ title, description = '', path, canonical = `https://rohanbalkondekar.com${path}`, body, footer = '', extraCss = '', script = '', markdown, type, jsonLd, image, noindex }) {
+export function paper({ title, description = '', path, canonical = `https://rohanbalkondekar.com${path}`, body, footer = '', extraCss = '', script = '', markdown, type, jsonLd, image, noindex, aside = '' }) {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -98,7 +98,7 @@ ${headMeta({ title, description, url: `${SITE}${path}`, type, markdown, jsonLd, 
 ${THEME_HEAD}
 <style>${css}${extraCss}</style>
 </head>
-<body>
+<body>${markdown ? `\n<script>if(location.hash.endsWith('.md'))location.replace('${escape(markdown)}')</script>` : ''}${aside}
 <div class="sheet"><div class="page">
 <header><a class="title" href="/"><img src="/img/mark-light.svg?v=fan" alt="" width="36" height="22">Rohan Balkondekar</a><nav>${[['/writing', 'Writing'], ['/live-log', 'Live log'], ['/agent-log', 'Agent log']].map(([href, label]) => `<a href="${href}"${String(path).startsWith(href) ? ' aria-current="page"' : ''}>${label}</a>`).join('')}${THEME_TOGGLE}</nav></header>
 ${body}
