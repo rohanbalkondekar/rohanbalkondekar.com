@@ -64,6 +64,12 @@ test('thoughts within an hour join the latest entry', { skip: !url && 'DATABASE_
   }
   assert.equal((await readEntries(sql)).some(entry => [id, oldId].includes(entry.id)), false);
 });
+test('founder notes: own title and API, indexed', () => {
+  const html = renderPage([], { log: 'founder' });
+  assert.match(html, /<h1>Founder notes<\/h1>/);
+  assert.match(html, /api='\/founder-notes\/api'/);
+  assert.doesNotMatch(html, /noindex/);
+});
 test('night log: own title and API, hidden from search engines and the nav', () => {
   const html = renderPage([], { log: 'night' });
   assert.match(html, /<h1>Night log<\/h1>/);

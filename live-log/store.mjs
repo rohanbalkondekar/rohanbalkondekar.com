@@ -10,8 +10,8 @@ async function withSchema(sql, run) {
 }
 const toEntry = row => ({ id: row.id, createdAt: new Date(row.created_at).toISOString(), updatedAt: new Date(row.updated_at).toISOString(), body: row.body,
   timeZone: row.time_zone ?? null, place: row.place ?? null, editedTimeZone: row.edited_time_zone ?? null, editedPlace: row.edited_place ?? null });
-// Two logs share the table: 'live' (/live-log) and 'night' (/night-log, written before sleep).
-export const LOGS = ['live', 'night'];
+// Logs sharing the table: 'live' (/live-log), 'night' (/night-log, written before sleep), 'founder' (/founder-notes, daily voice notes).
+export const LOGS = ['live', 'night', 'founder'];
 const COLUMNS = 'id::text, created_at, updated_at, body, time_zone, place, edited_time_zone, edited_place';
 // Where an entry was written: the device's IANA time zone and a short place name; invalid input becomes null.
 export function cleanWhere({ timeZone, place } = {}) {
