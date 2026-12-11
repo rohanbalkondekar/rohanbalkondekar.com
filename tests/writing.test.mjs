@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parsePost, renderPost } from '../blog/posts.mjs';
+import { parsePost, renderPost, renderIndex } from '../blog/posts.mjs';
 import { renderPage, logMarkdown } from '../live-log/render.mjs';
 import { cleanBody, cleanWhere, whereFrom } from '../live-log/store.mjs';
 test('blog frontmatter is required and parsed', () => {
@@ -64,12 +64,6 @@ test('thoughts within an hour join the latest entry', { skip: !url && 'DATABASE_
   }
   assert.equal((await readEntries(sql)).some(entry => [id, oldId].includes(entry.id)), false);
 });
-test('founder notes: own title and API, indexed', () => {
-  const html = renderPage([], { log: 'founder' });
-  assert.match(html, /<h1>Founder notes<\/h1>/);
-  assert.match(html, /api='\/founder-notes\/api'/);
-  assert.doesNotMatch(html, /noindex/);
-});
 test('night log: own title and API, hidden from search engines and the nav', () => {
   const html = renderPage([], { log: 'night' });
   assert.match(html, /<h1>Night log<\/h1>/);
@@ -77,4 +71,21 @@ test('night log: own title and API, hidden from search engines and the nav', () 
   assert.match(html, /<meta name="robots" content="noindex">/);
   assert.doesNotMatch(html, /href="\/night-log"/);
   assert.doesNotMatch(renderPage([]), /noindex/);
+});
+
+test('founder notes: titled days, safe links, Markdown version', async () => {
+  const { renderPage, notesMarkdown } = await import('../founder/render.mjs');
+  const note = { day: '2026-12-11', title: 'Day 2 <b>', body: '[ok](https://x.com) [bad](javascript:alert(1))' };
+  const html = renderPage([note]);
+  assert.match(html, /<h2><a href="#d2026-12-11">Day 2 &lt;b&gt;<\/a><\/h2>/);
+  assert.match(html, /<a href="https:\/\/x.com">ok<\/a>/);
+  assert.doesNotMatch(html, /href="javascript/i);
+  assert.match(notesMarkdown([note]), /## Day 2 <b> \(2026-12-11\)/);
+});
+test('live log: javascript: links render as plain text', () => {
+  assert.doesNotMatch(renderPage([{ id: '1', createdAt: '2026-12-11T00:00:00Z', updatedAt: '2026-12-11T00:00:00Z', body: '[x](javascript:alert(1))', timeZone: 'Asia/Kolkata' }]), /href="javascript/i);
+});
+test('writing index: founder notes section sits above stories', () => {
+  const html = renderIndex([{ slug: 'a', title: 'A', date: '2026-01-01', book: true, body: '' }]);
+  assert.ok(html.indexOf('id="founder"') < html.indexOf('Stories &amp; essays'));
 });

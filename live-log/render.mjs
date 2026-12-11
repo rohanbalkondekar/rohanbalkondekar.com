@@ -2,7 +2,9 @@ import { Marked } from 'marked';
 import { escape, paper } from '../writing/paper.mjs';
 import { cityOf } from './store.mjs';
 const fallbackZone = 'Asia/Kolkata'; // entries written before places were recorded
-const markdown = new Marked({ breaks: true, renderer: { html: ({ text }) => escape(text) } });
+// Links may only point to http(s), mailto, the site or the page: the owner key lives in this origin's storage, so a javascript: link must never render.
+export const SAFE_HREF = /^(https?:|mailto:|\/|#)/i;
+export const markdown = new Marked({ breaks: true, renderer: { html: ({ text }) => escape(text), link({ href, tokens }) { const text = this.parser.parseInline(tokens); return SAFE_HREF.test(href) ? `<a href="${escape(href)}">${text}</a>` : text; } } });
 const zoneOf = timeZone => { try { new Intl.DateTimeFormat('en-GB', { timeZone }); return timeZone; } catch { return fallbackZone; } };
 const day = (iso, timeZone = fallbackZone) => new Date(iso).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: zoneOf(timeZone) });
 const time = (iso, timeZone = fallbackZone) => new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: zoneOf(timeZone) });
@@ -18,7 +20,6 @@ const css = `.entry .text img{max-width:100%;height:auto;display:block}.intro{co
 export const PAGES = {
   live: { title: 'Live log', path: '/live-log', description: 'A living journal of thoughts as they happen.', intro: 'Thoughts as they happen, unedited. Each one carries the local time and place it was written.', placeholder: "What's on your mind?", about: 'Thoughts by Rohan Balkondekar as they happen, unedited.' },
   night: { title: 'Night log', path: '/night-log', description: 'Notes written before sleep.', intro: 'Written at night while winding down: how the day went and what comes next.', placeholder: 'Before you sleep…', about: 'Notes Rohan Balkondekar writes at night while winding down.', noindex: true },
-  founder: { title: 'Founder notes', path: '/founder-notes', description: 'Building a company, one voice note a day.', intro: 'One voice note a day about building the company, good days and bad ones. Transcribed and lightly tidied by my agent.', placeholder: 'How did today go?', about: 'Daily founder notes by Rohan Balkondekar, spoken as voice notes and lightly tidied by his agent.' },
 };
 const script = api => `(()=>{const K='live-log-token',d=document,api='${api}',hint=d.getElementById('hint');let token=localStorage.getItem(K);
 // Owner sign-in link: /live-log#key=<owner key>. The part after # never reaches the server; it is saved on this device and removed from the address bar.

@@ -8,6 +8,7 @@ const pages = [
   { html: "/writing", md: "/writing.md" },
   { html: "/writing/:slug([a-z0-9-]+)", md: "/writing/:slug.md" },
   { html: "/live-log", md: "/live-log.md" },
+  { html: "/founder-notes", md: "/founder-notes.md" },
   { html: "/agent-log", md: "/agent-log.md" },
   { html: "/rejections", md: "/rejections.md" },
 ];
