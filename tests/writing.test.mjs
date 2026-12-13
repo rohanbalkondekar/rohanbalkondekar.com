@@ -82,6 +82,16 @@ test('founder notes: titled days, safe links, Markdown version', async () => {
   assert.doesNotMatch(html, /href="javascript/i);
   assert.match(notesMarkdown([note]), /## Day 2 <b> \(2026-12-11\)/);
 });
+test('founder notes give each linked day its own sheet', async () => {
+  const { renderPage } = await import('../founder/render.mjs');
+  const days = ['2026-12-13', '2026-12-12'];
+  const html = renderPage(days.map(day => ({ day, title: day, body: 'Note' })));
+  assert.equal(html.match(/class="page"/g).length, days.length);
+  for (const day of days) {
+    assert.ok(html.includes(`<article class="note sheet" id="d${day}"><div class="page">`));
+    assert.ok(html.includes(`href="#d${day}"><small>`));
+  }
+});
 test('live log: javascript: links render as plain text', () => {
   assert.doesNotMatch(renderPage([{ id: '1', createdAt: '2026-12-11T00:00:00Z', updatedAt: '2026-12-11T00:00:00Z', body: '[x](javascript:alert(1))', timeZone: 'Asia/Kolkata' }]), /href="javascript/i);
 });
