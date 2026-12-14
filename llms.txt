@@ -7,7 +7,7 @@
 - [Home](https://rohanbalkondekar.com/): who Rohan is, experience, projects, writing. Markdown mirror at https://rohanbalkondekar.com/index.md
 - [Writing](https://rohanbalkondekar.com/writing.md): essays and notes as Markdown; add `.md` to any post URL. Atom feed: https://rohanbalkondekar.com/writing/feed.xml
 - [Live log](https://rohanbalkondekar.com/live-log.md): short thoughts as they happen, newest first
-- [Founder notes](https://rohanbalkondekar.com/founder-notes.md): one entry a day on building VibeGrow, spoken as voice notes, newest first
+- [Founder notes](https://rohanbalkondekar.com/founder-notes.md): one entry a day on building VibeGrow, spoken as voice notes, newest first. Each day has its own page at https://rohanbalkondekar.com/founder-notes/YYYY-MM-DD; add `.md` for Markdown
 - [Agent log](https://rohanbalkondekar.com/agent-log.md): his goals for the long term, month, week and day, and the work done towards them, logged by his AI agents
 - [Rejections](https://rohanbalkondekar.com/rejections.md): a public log of 1,000 asks in six months, with each outcome
 - [Resume (PDF)](https://rohanbalkondekar.com/resume.pdf): full work history

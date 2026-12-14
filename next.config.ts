@@ -9,6 +9,7 @@ const pages = [
   { html: "/writing/:slug([a-z0-9-]+)", md: "/writing/:slug.md" },
   { html: "/live-log", md: "/live-log.md" },
   { html: "/founder-notes", md: "/founder-notes.md" },
+  { html: "/founder-notes/:day(\\d{4}-\\d{2}-\\d{2})", md: "/founder-notes/:day.md" },
   { html: "/agent-log", md: "/agent-log.md" },
   { html: "/rejections", md: "/rejections.md" },
 ];

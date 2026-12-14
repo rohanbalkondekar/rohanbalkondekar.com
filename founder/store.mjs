@@ -18,6 +18,17 @@ export const today = zone => new Date().toLocaleDateString('en-CA', { timeZone: 
 export async function readNotes(sql, limit = 1000) {
   return (await withSchema(sql, () => sql.query(`SELECT ${COLUMNS} FROM founder_notes ORDER BY day DESC LIMIT $1`, [limit]))).map(toNote);
 }
+// Every day with its last change, without the note bodies, for the sitemap.
+export async function readNoteDates(sql) {
+  return (await withSchema(sql, () => sql.query('SELECT day::text, updated_at FROM founder_notes ORDER BY day DESC'))).map(row => ({ day: row.day, updatedAt: new Date(row.updated_at).toISOString() }));
+}
+const realDay = day => /^(?!0000)\d{4}-\d{2}-\d{2}$/.test(day) && !isNaN(Date.parse(day)) && new Date(day).toISOString().startsWith(day);
+// One day's note with the nearest saved days around it. `note` is undefined when that day has none.
+export async function readNote(sql, day) {
+  if (!realDay(day)) return {};
+  const notes = (await withSchema(sql, () => sql.query(`SELECT ${COLUMNS} FROM founder_notes WHERE day IN ($1::date, (SELECT max(day) FROM founder_notes WHERE day < $1::date), (SELECT min(day) FROM founder_notes WHERE day > $1::date))`, [day]))).map(toNote);
+  return { note: notes.find(note => note.day === day), newer: notes.find(note => note.day > day), older: notes.find(note => note.day < day) };
+}
 export async function saveNote(sql, { day, title, body, timeZone } = {}) {
   const zone = validZone(timeZone) ? timeZone : DEFAULT_ZONE, text = cleanBody(body);
   const name = typeof title === 'string' ? title.replace(/[\u0000-\u001f]+/g, ' ').trim() : '';
