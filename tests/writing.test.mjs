@@ -99,3 +99,17 @@ test('writing index: founder notes section sits above stories', () => {
   const html = renderIndex([{ slug: 'a', title: 'A', date: '2026-01-01', book: true, body: '' }]);
   assert.ok(html.indexOf('id="founder"') < html.indexOf('Stories &amp; essays'));
 });
+test('writing index: three founder notes, then a dots link only when there are more', async () => {
+  const script = renderIndex([]).match(/fetch\('\/founder-notes\/api\?limit=4'\)[\s\S]*?(?=<\/script>)/)[0];
+  const preview = async count => {
+    const list = {}, notes = Array.from({ length: count }, (_, i) => ({ day: `2026-12-1${i}`, title: '<b>"&' }));
+    await new Function('fetch', 'document', `return ${script}`)(async () => ({ json: async () => ({ notes }) }), { getElementById: () => list });
+    return list.innerHTML;
+  };
+  const three = await preview(3), four = await preview(4);
+  assert.doesNotMatch(three, /class="more"/);
+  assert.equal(four.match(/<time /g).length, 3);
+  assert.match(four, /<li class="more"><a href="\/founder-notes" aria-label="All founder notes" title="All founder notes">…<\/a><\/li>$/);
+  assert.doesNotMatch(four, /<b>/);
+  assert.ok(four.includes('&#60;b&#62;&#34;&#38;'));
+});

@@ -24,7 +24,7 @@ async function write(request: Request, allowed: string[], action: (body: Record<
     return reply({ error: "Database unavailable; nothing was changed." }, 503);
   }
 }
-// GET ?limit=3 serves the /writing preview; the CDN may cache it for a minute.
+// The CDN may cache the writing preview for a minute.
 export async function GET(request: Request) {
   const limit = Math.min(Math.max(Number(new URL(request.url).searchParams.get("limit")) || 1000, 1), 1000);
   try { return reply({ notes: await readNotes(database(), limit) }, 200, "public, s-maxage=60, stale-while-revalidate=600"); }

@@ -56,6 +56,7 @@ More on [GitHub](https://github.com/rohanbalkondekar).
 
 - [Live log](https://rohanbalkondekar.com/live-log): thoughts as they happen, written straight to the page. Markdown: https://rohanbalkondekar.com/live-log.md
 - [Agent log](https://rohanbalkondekar.com/agent-log): my goals and the work done towards them, logged by my AI agents. Markdown: https://rohanbalkondekar.com/agent-log.md
+- [Founder notes](https://rohanbalkondekar.com/founder-notes): daily notes on building VibeGrow, spoken as voice notes. Markdown: https://rohanbalkondekar.com/founder-notes.md
 - [Perspirational, Inspirational, Aspirational](https://rohanbalkondekar.com/writing/perspirational-inspirational-aspirational) (2026)
 - [LLMs Were Supposed to Hit a Wall](https://rohanbalkondekar.com/writing/llms-were-supposed-to-hit-a-wall) (2026)
 - [How to design your AI agents for success](https://rohanbalkondekar.com/writing/how-to-design-your-ai-agents-for-success-a-lesson-from-ai-coding-agents) (2025)
