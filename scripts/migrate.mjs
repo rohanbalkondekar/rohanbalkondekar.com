@@ -9,4 +9,5 @@ await sql`CREATE TABLE IF NOT EXISTS workout_drafts (owner text PRIMARY KEY, upd
 await ensureSchema(sql);
 await ensureLiveLog(sql);
 await ensureAuth(sql);
+await sql`CREATE TABLE IF NOT EXISTS log_hosted_keys (digest text PRIMARY KEY, revoked_at timestamptz)`;
 console.log("Workout, rejections and live-log database schema ready.");
