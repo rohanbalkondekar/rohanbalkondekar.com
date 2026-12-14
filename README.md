@@ -6,7 +6,15 @@
 
 Medium posts are copied in with `node scripts/import-medium.mjs`. With no argument it reads the Medium RSS feed, which only carries the 10 most recent posts. For everything, download the export (Medium → Settings → Security and apps → Download your information), unzip it, and run `node scripts/import-medium.mjs ~/Downloads/medium-export`. Drafts and short responses are skipped, and existing files are kept unless you pass `--force`. Imported posts keep the Medium URL as `source:`: the page stays canonical on this site and shows an "Originally published on Medium" link.
 
-`/live-log` is a journal stored in the `live_log_entries` table and rendered on each request. To write, click the faint ✎ at the bottom right of the page and paste the owner key (`LIVE_LOG_WRITE_TOKEN` in `.env.local`; the API accepts the key whose SHA-256 is in `app/live-log/api/route.ts`, or a `LIVE_LOG_WRITE_TOKEN` set in Vercel), or open `/live-log#key=<owner key>` once. The page saves it in that browser's localStorage and shows the composer. ⌘↵ posts. If the newest entry is less than an hour old, the new thought is appended to it, so timestamps are always at least an hour apart. Double-click an entry to edit it, and save an empty entry to delete it. The same writes are available at `POST /live-log/api {"body"}` and `PATCH /live-log/api {"id","body"}` with `Authorization: Bearer $LIVE_LOG_WRITE_TOKEN`.
+Anyone can read `/live-log`. Choose **Sign in** at the top to write. The browser can save the email and password, and a session lasts 30 days across Live Log and Night Log. **Sign out** revokes that browser’s session. Post with ⌘↵ or Ctrl+Enter. A thought within an hour of the latest entry joins it. Choose **Edit** or double-click the entry to change it. Saving an empty entry asks you to confirm deletion.
+
+To set or rotate the single owner account, run this in a Bash or Zsh subshell against the intended database. Enter the password at the hidden prompt. Only its salted scrypt hash is stored. Rotation revokes all browser sessions.
+
+```sh
+(IFS= read -rs pw && printf '%s' "$pw" | node --env-file=.env.local scripts/log-owner.mjs you@example.com)
+```
+
+Old owner links (`/live-log#key=<owner key>`) and saved browser keys are exchanged for an HttpOnly session. The key remains valid for API clients using `Authorization: Bearer $LIVE_LOG_WRITE_TOKEN` with `POST /live-log/api {"body"}` or `PATCH /live-log/api {"id","body"}`.
 
 `/agent-log` is a terminal-styled page written by AI agents, not by hand: goals for the day, week and month, and the work done towards them. Entries live in the `agent_log_entries` table.
 

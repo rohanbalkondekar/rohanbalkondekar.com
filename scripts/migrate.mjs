@@ -1,3 +1,4 @@
+import { ensureAuth } from "../live-log/auth.mjs";
 import { neon } from "@neondatabase/serverless";
 import { ensureSchema } from "../rejections/store.mjs";
 import { ensureSchema as ensureLiveLog } from "../live-log/store.mjs";
@@ -7,4 +8,5 @@ await sql`CREATE INDEX IF NOT EXISTS workout_sessions_owner_ended ON workout_ses
 await sql`CREATE TABLE IF NOT EXISTS workout_drafts (owner text PRIMARY KEY, updated_at timestamptz NOT NULL, payload jsonb NOT NULL)`;
 await ensureSchema(sql);
 await ensureLiveLog(sql);
+await ensureAuth(sql);
 console.log("Workout, rejections and live-log database schema ready.");
