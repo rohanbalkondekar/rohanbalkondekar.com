@@ -18,6 +18,17 @@ test('a note page carries its own canonical, share and BlogPosting metadata', ()
   // 17:00 UTC on the 13th is already the 14th in Kuala Lumpur.
   assert.deepEqual([data.datePublished, data.dateModified], ['2026-12-14', '2026-12-14']);
 });
+test('note and archive have a separate theme control and the note date stands on its own', () => {
+  const article = renderNote(note);
+  for (const html of [article, renderPage([note])]) {
+    const header = html.match(/<header>(.*?)<\/header>/s)[1];
+    const nav = header.match(/<nav[^>]*>(.*?)<\/nav>/s)[1];
+    assert.deepEqual([...nav.matchAll(/href="([^"]+)"/g)].map(match => match[1]), ['/writing', '/live-log', '/agent-log']);
+    assert.doesNotMatch(nav, /<button/);
+    assert.match(header, /<button class="theme"[^>]+aria-label=/);
+  }
+  assert.match(article, /rel="author">Rohan Balkondekar<\/a> · <\/span><time datetime="2026-12-14">Monday, 14 December 2026<\/time>/);
+});
 test('the share image is the thumbnail of the day\'s own episode, else the site image', () => {
   const fallback = 'https://rohanbalkondekar.com/og-v4.png', yesterday = 'See [yesterday’s video](https://youtu.be/lIF5h-MVU9M) and the [Day 4 video](https://youtu.be/lIF5h-MVU9M).';
   assert.equal(noteImage({ title: 'Day 5: Janitor', body: yesterday }), fallback);

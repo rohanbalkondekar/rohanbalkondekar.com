@@ -18,11 +18,26 @@ const css = `:root{color-scheme:light;--rule:28px;--margin:128px;--hole:11px;--h
 .page{position:relative;min-height:calc(100vh - var(--rule)*4);padding:calc(var(--rule)*2) 64px calc(var(--rule)*4) var(--margin);background:${grain},linear-gradient(90deg,transparent calc(var(--margin) - 18px),var(--red) calc(var(--margin) - 18px),var(--red) calc(var(--margin) - 17px),transparent calc(var(--margin) - 17px)),repeating-linear-gradient(transparent 0 calc(var(--rule) - 1px),var(--line) calc(var(--rule) - 1px) var(--rule)),var(--paper);-webkit-mask:${mask};mask:${mask}}
 .page:after{content:'';position:absolute;left:var(--hole-x);top:0;bottom:0;width:calc(var(--hole)*2 + 4px);pointer-events:none;background:radial-gradient(circle,var(--desk) 0 var(--hole),var(--ring) calc(var(--hole) + .5px) calc(var(--hole) + 1.5px),transparent calc(var(--hole) + 2px)) 0 calc(var(--rule)*2.5)/100% calc(var(--rule)*6) repeat-y}
 a{color:inherit;text-underline-offset:4px;text-decoration-color:color-mix(in srgb,currentColor 30%,transparent)}a:hover{text-decoration-color:currentColor}
-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:calc(var(--rule)*2);font-size:15px;color:var(--muted)}header .title{color:var(--ink);font-size:19px;text-decoration:none;font-style:italic;}header .title{display:inline-flex;align-items:center;gap:10px}header .title img{width:36px;height:auto}nav a{text-decoration:none;margin-left:16px}nav a:hover{text-decoration:underline}nav a[aria-current]{color:var(--ink)}
-button.theme{margin-left:16px;padding:0;border:0;background:none;color:inherit;font:inherit;line-height:1;cursor:pointer}button.theme:hover{color:var(--ink)}
+header{display:grid;grid-template-columns:1fr auto auto;align-items:center;column-gap:16px;margin-bottom:calc(var(--rule)*2);font-size:15px;color:var(--muted)}
+header .title{display:inline-flex;align-items:center;justify-self:start;min-width:0;overflow-wrap:anywhere;gap:10px;color:var(--ink);font-size:19px;text-decoration:none;font-style:italic}
+header .title img{flex:none;width:36px;height:auto}
+:is(.title,.wf-mark) .mark-dark,:root[data-theme=dark] :is(.title,.wf-mark) .mark-light{display:none}
+:root[data-theme=dark] :is(.title,.wf-mark) .mark-dark{display:block}
+header nav{display:flex;flex-wrap:wrap;column-gap:16px}
+header nav a{white-space:nowrap}
+nav a{text-decoration:none}nav a:hover{text-decoration:underline}nav a[aria-current]{color:var(--ink)}
+button.theme{padding:0;border:0;background:none;color:inherit;font:inherit;line-height:1;cursor:pointer}button.theme:hover{color:var(--ink)}
 .muted{color:var(--muted)}h1,h2,h3{font-weight:normal;margin:0}h1{font-size:32px;line-height:calc(var(--rule)*2)}h2{font-size:22px;line-height:var(--rule);margin-top:var(--rule)}h3{font-size:17px;font-style:italic;color:var(--muted);margin-top:var(--rule)}p,ul,ol,blockquote,pre{margin:0 0 var(--rule)}ul,ol{padding-left:22px}pre{background:rgba(120,100,60,.08);padding:0 12px;line-height:var(--rule);overflow:auto;font-size:14px}code{font-size:.85em}blockquote{padding-left:16px;border-left:2px solid rgba(120,100,60,.3);color:var(--soft);font-style:italic}img{max-width:100%}hr{border:0;height:var(--rule);margin:0 0 var(--rule)}main{overflow-wrap:break-word}main article{max-width:660px}
 ::selection{background:rgba(255,214,90,.5)}:root[data-theme=dark] ::selection{background:rgba(255,214,90,.28)}
-@media(max-width:640px){:root{--margin:46px;--hole:7px;--hole-x:5px}body{padding:var(--rule) 8px calc(var(--rule)*2);font-size:17px}.page{padding-right:22px;padding-top:var(--rule)}header{margin-bottom:var(--rule)}nav a,button.theme{margin-left:10px}}`;
+@media(max-width:640px){:root{--margin:46px;--hole:7px;--hole-x:5px}body{padding:var(--rule) 8px calc(var(--rule)*2);font-size:17px}.page{padding-right:22px;padding-top:var(--rule)}}
+@media(max-width:720px){
+  /* Two 44px tap rows plus 24px leave the next heading on the fourth rule. */
+  header{grid-template-columns:minmax(0,1fr) auto;column-gap:4px;margin-bottom:24px;color:var(--soft)}
+  header .title{font-size:clamp(17px,5vw,19px);min-height:44px}
+  header nav{grid-column:1/-1;grid-row:2;column-gap:clamp(16px,6vw,30px)}
+  header nav a{display:flex;align-items:center;min-height:44px}
+  header button.theme{grid-column:2;grid-row:1;width:44px;height:44px;margin-right:-12px;font-size:21px}
+}`;
 // Head tags that help crawlers and agents: Open Graph, structured data, and the Markdown and feed versions.
 export const SITE = 'https://rohanbalkondekar.com';
 export const SITE_IMAGE = `${SITE}/og-v4.png`;
@@ -41,9 +56,6 @@ body:has(> .writing-footer){padding-bottom:0}
 .wf-mark{display:inline-flex;align-items:center;gap:10px;color:var(--ink);font-size:19px;line-height:var(--rule);font-style:italic;text-decoration:none}
 .wf-mark:hover{text-decoration:none;opacity:.85}
 .wf-mark img{display:block;width:30px;height:19px}
-.wf-mark .mark-dark{display:none}
-:root[data-theme=dark] .wf-mark .mark-light{display:none}
-:root[data-theme=dark] .wf-mark .mark-dark{display:block}
 .wf-line{margin:calc(var(--rule)/2) 0 0;font-size:15.5px;line-height:var(--rule);color:var(--soft);max-width:30ch}
 .wf-copy{grid-column:1;grid-row:2;align-self:end;margin:0;font-size:12.5px;line-height:var(--rule);color:var(--muted);letter-spacing:.02em}
 .wf-cols{grid-column:2;grid-row:1 / span 2;display:grid;grid-template-columns:repeat(3,auto);gap:0 48px}
@@ -101,7 +113,7 @@ ${THEME_HEAD}
 </head>
 <body>${markdown ? `\n<script>if(location.hash.endsWith('.md'))location.replace('${escape(markdown)}')</script>` : ''}${aside}
 ${wrapSheet ? '<div class="sheet"><div class="page">' : ''}
-<header><a class="title" href="/"><img src="/img/mark-light.svg?v=fan" alt="" width="36" height="22">Rohan Balkondekar</a><nav>${[['/writing', 'Writing'], ['/live-log', 'Live log'], ['/agent-log', 'Agent log']].map(([href, label]) => `<a href="${href}"${String(path).startsWith(href) ? ' aria-current="page"' : ''}>${label}</a>`).join('')}${THEME_TOGGLE}</nav></header>
+<header><a class="title" href="/"><img class="mark-light" src="/img/mark-light.svg?v=fan" alt="" width="36" height="22"><img class="mark-dark" src="/img/mark.svg?v=fan" alt="" width="36" height="22">Rohan Balkondekar</a><nav aria-label="Main">${[['/writing', 'Writing'], ['/live-log', 'Live log'], ['/agent-log', 'Agent log']].map(([href, label]) => `<a href="${href}"${String(path).startsWith(href) ? ' aria-current="page"' : ''}>${label}</a>`).join('')}</nav>${THEME_TOGGLE}</header>
 ${body}
 ${wrapSheet ? '</div></div>' : ''}${footer ? `\n${footer}` : ''}${script ? `\n<script>${script}</script>` : ''}
 </body>

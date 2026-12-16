@@ -25,7 +25,7 @@ dialog::backdrop{background:rgba(20,16,12,.5)}dialog h2{margin:0 0 14px}dialog l
 dialog .actions{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
 dialog button[type=submit]{background:var(--ink);color:var(--paper);padding:6px 18px;text-decoration:none;border-radius:4px}dialog button[type=submit]:disabled{opacity:.5;cursor:default}
 #notice{color:var(--soft);font-size:15px;line-height:1.4;margin:0}#notice:empty{display:none}
-@media(max-width:640px){header{flex-direction:column;align-items:flex-start}header nav{display:flex;width:100%;flex-wrap:wrap;justify-content:space-between}header nav a,header nav button.theme{margin-left:0;white-space:nowrap}.entry time{position:static;display:block;width:auto;text-align:left;font-size:12px}}`;
+@media(max-width:640px){.entry time{position:static;display:block;width:auto;text-align:left;font-size:12px}}`;
 // Page text for each log; both use the same owner session.
 export const PAGES = {
   live: { title: 'Live log', path: '/live-log', description: 'A living journal of thoughts as they happen.', intro: 'Thoughts as they happen, unedited. Each one carries the local time and place it was written.', placeholder: "What's on your mind?", about: 'Thoughts by Rohan Balkondekar as they happen, unedited.' },

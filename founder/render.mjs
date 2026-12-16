@@ -6,8 +6,7 @@ const longDay = day => new Date(`${day}T00:00:00Z`).toLocaleDateString('en-GB', 
 const INTRO = 'One note a day on building VibeGrow, good days and bad ones. I say it as a voice note; my agent transcribes it and tidies it a little.';
 const css = `
 header,.preface{max-width:880px;margin:0 auto;padding:0 64px 0 var(--margin)}
-header{flex-wrap:wrap;column-gap:16px;margin-bottom:var(--rule)}
-header nav a:first-child,nav.toc a{margin-left:0}
+@media(min-width:721px){header{margin-bottom:var(--rule)}}
 .preface{margin-bottom:calc(var(--rule)*1.5)}
 .intro,.empty{color:var(--soft);font-size:16px;font-style:italic}
 article.note{max-width:880px;scroll-margin-top:24px}
@@ -75,13 +74,20 @@ export function noteImage({ title, body }) {
   const id = day && body.match(new RegExp(`\\[Day ${day} video\\]\\(https://youtu\\.be/([\\w-]{11})(?=[?)])`))?.[1];
   return id ? `https://i.ytimg.com/vi/${id}/maxresdefault.jpg` : SITE_IMAGE;
 }
+const noteCss = `
+article img{height:auto;display:block}
+@media(max-width:720px){
+  article h1{font-size:clamp(24px,6.8vw,26px);line-height:max(1.08em,var(--rule));text-wrap:balance}
+  .byline{font-size:15px;font-style:italic;color:var(--soft);text-wrap:balance}
+  .byline span{display:none}
+}`;
 export function renderNote(note, { newer, older } = {}) {
   const path = `/founder-notes/${note.day}`, description = noteDescription(note.body) || `Founder note by Rohan Balkondekar, ${longDay(note.day)}.`, image = noteImage(note);
   // Both dates are the owner's local dates, so a note saved after midnight UTC never looks modified before it was published.
   const jsonLd = { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: note.title, description, image, datePublished: note.day,
     dateModified: new Date(note.updatedAt).toLocaleDateString('en-CA', { timeZone: note.timeZone ?? DEFAULT_ZONE }), url: `${SITE}${path}`, author: AUTHOR, encodingFormat: 'text/html' };
   const link = (other, label, rel) => other ? `<br>${label}: <a href="/founder-notes/${other.day}" rel="${rel}">${escape(other.title)}</a>` : '';
-  return paper({ title: `${note.title} | Rohan Balkondekar`, description, path, markdown: `${path}.md`, type: 'article', jsonLd, image, extraCss: 'article img{height:auto;display:block}',
-    body: `<main><article><h1>${escape(note.title)}</h1><p class="muted">By <a href="/" rel="author">Rohan Balkondekar</a> · <time datetime="${note.day}">${longDay(note.day)}</time></p>\n${markdown.parse(note.body)}</article><hr><p class="muted"><a href="/founder-notes">← All founder notes</a>${link(newer, 'Next day', 'next')}${link(older, 'Previous day', 'prev')}</p></main>` });
+  return paper({ title: `${note.title} | Rohan Balkondekar`, description, path, markdown: `${path}.md`, type: 'article', jsonLd, image, extraCss: noteCss,
+    body: `<main><article><h1>${escape(note.title)}</h1><p class="muted byline"><span>By <a href="/" rel="author">Rohan Balkondekar</a> · </span><time datetime="${note.day}">${longDay(note.day)}</time></p>\n${markdown.parse(note.body)}</article><hr><p class="muted"><a href="/founder-notes">← All founder notes</a>${link(newer, 'Next day', 'next')}${link(older, 'Previous day', 'prev')}</p></main>` });
 }
 export const noteMarkdown = note => `# ${note.title}\n\n> Site index: https://rohanbalkondekar.com/llms.txt\n\n${note.day} · Founder note by Rohan Balkondekar. All notes: https://rohanbalkondekar.com/founder-notes.md\n\n${note.body.trim()}\n`;
