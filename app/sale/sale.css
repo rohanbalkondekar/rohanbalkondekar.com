@@ -138,7 +138,7 @@ article {
   padding: 15%;
   filter: drop-shadow(0 6px 5px rgb(0 0 0/0.08));
 }
-[data-photo="1052"] .stage img,
+[data-photo="markus"] .stage img,
 [data-photo="vacuum"] .stage img {
   padding: 11%;
 }
@@ -416,6 +416,11 @@ dialog p {
   .breakdown s {
     font-size: 11px;
   }
+}
+.comparisons {
+  display: flex;
+  gap: 4px 18px;
+  flex-wrap: wrap;
 }
 .ref,
 .upgrade {

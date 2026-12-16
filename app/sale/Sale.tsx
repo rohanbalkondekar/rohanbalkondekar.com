@@ -64,6 +64,7 @@ export default function Sale({
   const complete = selected.length === group.length;
   const partial = selected.length > 0 && !complete;
   const isSet = current.parts.length > 0;
+  const comparisons = current.parts.flatMap((part) => part.comparisons ?? []);
 
   function toggle(group: Choice[]) {
     setChosen((list) => toggleChoices(list, group));
@@ -233,14 +234,35 @@ export default function Sale({
           <Prices item={current} />
         )}
         <p>{current.note}</p>
-        <a className="ref" href={current.url} target="_blank" rel="noreferrer">
-          {isSet
-            ? "Compare"
-            : current.estimated
-              ? "Price reference"
-              : "List price"}{" "}
-          · {current.reference} ↗
-        </a>
+        {comparisons.length ? (
+          <div className="comparisons">
+            {comparisons.map((ref) => (
+              <a
+                className="ref"
+                key={ref.url}
+                href={ref.url}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {ref.label} · {price(ref.price)} ↗
+              </a>
+            ))}
+          </div>
+        ) : (
+          <a
+            className="ref"
+            href={current.url}
+            target="_blank"
+            rel="noreferrer"
+          >
+            {isSet
+              ? "Compare"
+              : current.estimated
+                ? "Price reference"
+                : "List price"}{" "}
+            · {current.reference} ↗
+          </a>
+        )}
         <div className="actions">
           <button
             className="primary"

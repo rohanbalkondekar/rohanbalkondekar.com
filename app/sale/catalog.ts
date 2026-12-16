@@ -4,7 +4,22 @@ export const photo = (id: Photo) => "/img/sale/" + id + ".webp";
 export const price = (amount: number) => "RM " + amount.toLocaleString("en-MY");
 export const bundle = 1000;
 export type Choice = { name: string; price: number; retail: number };
-type Part = Choice & { photo: Photo };
+type Part = Choice & {
+  photo: Photo;
+  comparisons?: { label: string; price: number; url: string }[];
+};
+const panComparisons = [
+  {
+    label: "28 cm",
+    price: 199,
+    url: ikea("sensuell-frying-pan-stainless-steel-grey-70324553"),
+  },
+  {
+    label: "24 cm",
+    price: 179,
+    url: ikea("sensuell-frying-pan-stainless-steel-grey-90324552"),
+  },
+];
 export const sum = (list: Choice[], field: "price" | "retail" = "price") =>
   list.reduce((total, i) => total + i[field], 0);
 
@@ -38,10 +53,10 @@ export const singles = [
     350,
     599,
     [
-      [1052, "Front"],
+      ["markus", "Front"],
       [1088, "Backrest"],
     ],
-    "Mesh back, headrest and extra lumbar cushion. There’s a mark on the seat and a small scuff on the back.",
+    "Mesh back, headrest and extra lumbar cushion. Small scuff on the back.",
     "IKEA",
     ikea("markus-office-chair-vissle-dark-grey-50261151"),
   ),
@@ -144,7 +159,13 @@ export const sets = [
   set(
     "IKEA pans & utensils",
     [
-      { name: "2 IKEA steel pans + lid", price: 65, retail: 160, photo: 1075 },
+      {
+        name: "2 IKEA steel pans + lid",
+        price: 65,
+        retail: panComparisons.reduce((sum, pan) => sum + pan.price, 0),
+        comparisons: panComparisons,
+        photo: 1075,
+      },
       { name: "Tefal wok + lid", price: 40, retail: 145, photo: "wok" },
       { name: "Saucepan + lid", price: 15, retail: 45, photo: "saucepan" },
       { name: "16 IKEA utensils", price: 30, retail: 50, photo: "utensils" },
@@ -161,9 +182,9 @@ export const sets = [
       ["sieve", "Mesh sieve"],
       ["masher", "Potato masher"],
     ],
-    "The stainless steel pans have heat marks and stains. The wok has scratches. Utensils include cutlery, two spatulas, a sieve, a strainer and a masher.",
-    "Similar IKEA stainless steel pans",
-    "https://www.ikea.com/my/en/cat/frying-pans-20630/f/stainless-steel-frying-pans-f-materials--32461/",
+    "Includes cutlery, two spatulas, two strainers and a masher. Heat stains on the pans and scratches on the wok. IKEA SENSUELL prices are for comparison. Actual pan models and sizes unconfirmed.",
+    "IKEA SENSUELL 28 cm",
+    panComparisons[0].url,
   ),
   set(
     "BMI scale & mirror",

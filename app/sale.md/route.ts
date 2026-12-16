@@ -31,18 +31,26 @@ export function GET() {
                     price(part.price) +
                     " (est. new " +
                     price(part.retail) +
-                    ")",
+                    ")" +
+                    (part.comparisons
+                      ?.map(
+                        (ref) =>
+                          ` · [${ref.label} ${price(ref.price)}](${ref.url})`,
+                      )
+                      .join("") ?? ""),
                 )
                 .join("\n") +
               "\n\n"
             : "") +
           (i.estimated ? "Estimated new price " : "List price ") +
           price(i.retail) +
-          (i.parts.length ? ". Sample item [" : ". [") +
-          i.reference +
-          "](" +
-          i.url +
-          ").",
+          (i.parts.some((part) => part.comparisons)
+            ? "."
+            : (i.parts.length ? ". Sample item [" : ". [") +
+              i.reference +
+              "](" +
+              i.url +
+              ")."),
       ),
     ].join("\n\n"),
     {

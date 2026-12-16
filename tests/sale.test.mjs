@@ -19,7 +19,23 @@ test("set components account for the whole price and link to a photo in the gall
     assert.equal(sum(set.parts, "retail"), set.retail);
   }
   assert.equal(sum(everything), 1440);
-  assert.equal(sum(everything, "retail"), 3130);
+  assert.equal(sum(everything, "retail"), 3348);
+});
+
+test("pan estimate counts each comparison once, without changing the asking price", () => {
+  const cookware = sets[1];
+  const pans = cookware.parts[0];
+  assert.deepEqual(
+    pans.comparisons.map(({ label, price }) => [label, price]),
+    [
+      ["28 cm", 199],
+      ["24 cm", 179],
+    ],
+  );
+  assert.equal(pans.retail, 378);
+  assert.equal(cookware.retail, 618);
+  assert.equal(quote([pans]).total, 65);
+  assert.equal(quote(cookware.parts).total, 150);
 });
 
 test("completing a partial set does not charge for existing picks twice", () => {
