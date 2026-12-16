@@ -14,11 +14,13 @@ I founded [OutSight AI](https://www.outsight.in) in 2023. Xsolla acqui-hired the
 
 Along the way I've worked with teams at Tesla, Microsoft, Tata Neu, Reliance, MIT, RWTH Aachen, UC San Diego, and YC-backed startups.
 
+🇮🇳 🇦🇪 🇲🇾 🇹🇼 🇺🇸  ·  🇬🇪 🇮🇩 🇸🇬 🇰🇭 🇻🇳 🇷🇺 🇰🇿 🇵🇭
+
 Quoted in [VentureBeat](https://venturebeat.com/technology/developers-say-openai-and-anthropic-safeguards-are-flagging-routine-work-and-costing-them-time) on AI coding-model safeguards.
 
 ## Experience
 
-### AI Lead · Xsolla (2025 - Present)
+### AI Lead · Xsolla (2025 - 2027)
 
 I lead AI strategy, adoption, and productization. Shipped a company-wide AI assistant, Shop Builder AI, and the Xsolla CLI, plus AI systems for the software lifecycle, from code review to sandboxed background agents.
 
