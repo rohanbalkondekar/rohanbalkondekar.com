@@ -6,9 +6,23 @@ function item(
   note: string,
   reference?: string,
   url?: string,
+  retail?: number,
 ) {
-  return { name, price, photos, note, reference, url };
+  return {
+    name,
+    price,
+    photos,
+    note,
+    reference: retail
+      ? reference + " · RM " + retail + " list price"
+      : reference,
+    url,
+    retail,
+  };
 }
+export const photo = (id: number) => "/img/sale/" + id + ".webp";
+export const cover = (id: number) =>
+  id === 1072 || id === 1075 ? "/img/sale/" + id + "-cover.webp" : photo(id);
 export const bundle = 1000;
 export const items = [
   item(
@@ -16,24 +30,27 @@ export const items = [
     350,
     [1052, 1088],
     "Mesh back and extra lumbar cushion. There’s a mark on the seat and a small scuff on the back.",
-    "IKEA · RM 599 new",
+    "IKEA",
     ikea("markus-office-chair-vissle-dark-grey-50261151"),
+    599,
   ),
   item(
     "IKEA GLADHÖJDEN desk",
     350,
     [1056, 1054],
     "100 × 60 cm sit/stand desk with a light top. Tripod and footrest excluded.",
-    "IKEA white version · RM 599 new",
+    "IKEA, white version",
     ikea("gladhoejden-desk-sit-stand-white-60493952"),
+    599,
   ),
   item(
     "PerySmith K2 Max",
     130,
     [1060],
     "Cordless stick vacuum with the extra nozzle pictured. Battery runtime and charger still to be confirmed.",
-    "Newer K2 Max II · RM 299",
-    "https://perysmith.com.my/product/perysmith-k2-max-vacuum-cleaner/",
+    "Superbuy, K2 Max",
+    "https://www.superbuy.my/shop/perysmith-cordless-stick-vacuum-cleaner-k2-max/p/454997",
+    399,
   ),
   item(
     "Digital scale",
@@ -46,16 +63,18 @@ export const items = [
     220,
     [1061, 1062],
     "Home Chef Smart, 6 L. Pressure cook, steam or slow cook. Some marks on the front.",
-    "CY601 · RM 529 new",
-    "https://my.priceme.com/Tefal-CY601/p-905076427.aspx",
+    "Lionmas, CY601D",
+    "https://www.lionmas.com.my/store/TEFAL-HOME-CHEF-SMART-MULTICOOKER-CY601D-p600011822",
+    499,
   ),
   item(
     "Lebensstil smart kettle",
     80,
     [1063],
     "Black 1.7 L kettle with touch controls. Visible wear along the lid.",
-    "LKAB-1701WX · RM 275 new",
+    "Maybank, LKAB-1701WX",
     "https://mytreats.maybank.com/my/lebensstil-kollektion-wifi-smart-jug-kettle-17l-lkab-1701wx/p/304615",
+    275,
   ),
   item(
     "Wok and saucepan",
@@ -120,7 +139,7 @@ export const items = [
   item(
     "Potato masher",
     4,
-    [1083],
+    [1084, 1083],
     "Metal handle and wire head.",
     "Similar IKEA KONCIS · RM 9",
     ikea("koncis-potato-masher-stainless-steel-90225953"),

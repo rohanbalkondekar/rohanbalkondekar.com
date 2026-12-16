@@ -1,10 +1,18 @@
 "use client";
 import { useRef, useState } from "react";
-import { items, bundle } from "./catalog";
+import { items, bundle, cover, photo } from "./catalog";
 import "./sale.css";
 
 const sum = (list: typeof items) => list.reduce((s, i) => s + i.price, 0);
-const photo = (id: number) => "/img/sale/" + id + ".webp";
+
+const price = (amount: number) => "RM " + amount.toLocaleString("en-MY");
+const retailItems = items.filter((i) => i.retail);
+const retailTotal = retailItems.reduce(
+  (total, i) => total + (i.retail ?? 0),
+  0,
+);
+const separate = sum(items);
+
 export default function Sale({
   phone,
   telegram,
@@ -24,14 +32,18 @@ export default function Sale({
       chosen.includes(i) ? chosen.filter((x) => x !== i) : [...chosen, i],
     );
   }
+  const selection = all
+    ? "all " + items.length + " listings in your KL moving sale"
+    : new Intl.ListFormat("en-MY").format(chosen.map((i) => i.name));
   const message = encodeURIComponent(
     "Hi Rohan! I’m interested in " +
-      (all
-        ? "all " + items.length + " listings in your KL moving sale"
-        : chosen.map((i) => i.name).join(", ")) +
-      " for RM " +
-      total +
-      ". Is everything available? When could I collect in KL?",
+      selection +
+      " for " +
+      price(total) +
+      (chosen.length === 1
+        ? ". Is it still available?"
+        : ". Is everything still available?") +
+      " When can I pick up in KL?",
   );
   return (
     <main>
@@ -41,40 +53,51 @@ export default function Sale({
       </header>
       <section>
         <button
+          aria-haspopup="dialog"
           onClick={() => {
             setChosen(items);
             cart.current?.showModal();
           }}
         >
           <strong>
-            All {items.length} · RM {bundle.toLocaleString("en-MY")}
+            All {items.length} · {price(bundle)}
           </strong>
           <span>Take everything →</span>
         </button>
         <small>
-          RM {sum(items).toLocaleString("en-MY")} separately · Save RM{" "}
-          {sum(items) - bundle}
+          <s>{price(separate)}</s> separately · Save RM {separate - bundle}
         </small>
       </section>
       <div className="grid">
         {items.map((i) => (
-          <article key={i.name}>
+          <article key={i.name} data-photo={i.photos[0]}>
             <button
               className="view"
+              aria-haspopup="dialog"
               onClick={() => {
                 setCurrent(i);
                 setFrame(0);
                 detail.current?.showModal();
               }}
             >
-              <img
-                src={photo(i.photos[0]).replace(".webp", "-cover.webp")}
-                alt=""
-              />
+              <img src={cover(i.photos[0])} alt="" />
               {i.name}
             </button>
             <div className="row">
-              <b>RM {i.price}</b>
+              <span className="prices">
+                {i.retail && (
+                  <a
+                    href={i.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    title={i.reference}
+                    aria-label={i.name + ", " + i.reference}
+                  >
+                    List <s>{price(i.retail)}</s>
+                  </a>
+                )}
+                <b>{price(i.price)}</b>
+              </span>
               <button
                 aria-label={(chosen.includes(i) ? "Remove " : "Add ") + i.name}
                 aria-pressed={chosen.includes(i)}
@@ -87,8 +110,13 @@ export default function Sale({
         ))}
       </div>
       {!!chosen.length && (
-        <button className="bar" onClick={() => cart.current?.showModal()}>
-          {chosen.length} selected · RM {total} <span>Contact me →</span>
+        <button
+          className="bar"
+          aria-haspopup="dialog"
+          onClick={() => cart.current?.showModal()}
+        >
+          {chosen.length} selected · {price(total)}{" "}
+          <span>Review & contact →</span>
         </button>
       )}
       <dialog ref={detail} aria-label={current.name}>
@@ -128,7 +156,7 @@ export default function Sale({
       </dialog>
       <dialog ref={cart} aria-label="Your selection">
         <div className="row">
-          <strong>Your selection</strong>
+          <strong>Your selection · {chosen.length}</strong>
           <button onClick={() => cart.current?.close()}>Back</button>
         </div>
         <div className="list">
@@ -147,26 +175,35 @@ export default function Sale({
             </div>
           ))}
         </div>
-        {all && <small>One pickup · Save RM {sum(items) - bundle}</small>}
-        <h2>Total RM {total.toLocaleString("en-MY")}</h2>
+        {all && (
+          <small>
+            <s>{price(separate)}</s> separately · Save{" "}
+            {price(separate - bundle)}
+          </small>
+        )}
+        {!all && total >= bundle && (
+          <button className="upgrade" onClick={() => setChosen(items)}>
+            Take all {items.length} for {price(bundle)}
+            {total > bundle ? " · Save RM " + (total - bundle) : ""}
+          </button>
+        )}
+        <h2>Total {price(total)}</h2>
         {all && (
           <details>
-            <summary>Five comparable items new · RM 2,301</summary>
-            {items
-              .filter((i) =>
-                [1052, 1056, 1061, 1063, 1060].includes(i.photos[0]),
-              )
-              .map((i) => (
-                <a
-                  className="ref"
-                  key={i.name}
-                  href={i.url}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  {i.name} · {i.reference} ↗
-                </a>
-              ))}
+            <summary>
+              Retail for {retailItems.length} items · {price(retailTotal)}
+            </summary>
+            {retailItems.map((i) => (
+              <a
+                className="ref"
+                key={i.name}
+                href={i.url}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {i.name} · {i.reference} ↗
+              </a>
+            ))}
           </details>
         )}
 
