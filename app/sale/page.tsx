@@ -13,7 +13,7 @@ export const metadata = {
     url: "https://rohanbalkondekar.com/sale",
     images: [
       {
-        url: "https://rohanbalkondekar.com/img/sale/share.png?v=5",
+        url: "https://rohanbalkondekar.com/img/sale/share.png?v=6",
         width: 1200,
         height: 630,
         alt: "KL moving sale with an IKEA desk, chair and Tefal multicooker",
