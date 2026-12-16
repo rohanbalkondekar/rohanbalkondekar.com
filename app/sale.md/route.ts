@@ -1,21 +1,32 @@
-import { items, bundle } from "../sale/catalog";
+import { items, bundle, price, separate, retailTotal } from "../sale/catalog";
 export function GET() {
   return new Response(
     [
       "# Kuala Lumpur moving sale",
       "> Site index [llms.txt](https://rohanbalkondekar.com/llms.txt)",
-      "Self-collection in Kuala Lumpur. All items together for RM " +
-        bundle +
+      "Pickup in Kuala Lumpur. Everything for **" +
+        price(bundle) +
+        "** or " +
+        price(separate) +
+        " separately. Estimated cost new is " +
+        price(retailTotal) +
         ". Contact Rohan through the [sale page](/sale).",
       ...items.map(
         (i) =>
           "## " +
           i.name +
-          " — RM " +
-          i.price +
+          " — " +
+          price(i.price) +
           "\n\n" +
           i.note +
-          (i.url ? " [" + i.reference + "](" + i.url + ")" : ""),
+          "\n\n" +
+          (i.estimated ? "Estimated new price " : "List price ") +
+          price(i.retail) +
+          ". [" +
+          i.reference +
+          "](" +
+          i.url +
+          ").",
       ),
     ].join("\n\n"),
     {

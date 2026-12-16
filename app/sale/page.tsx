@@ -1,11 +1,9 @@
-import { bundle, items } from "./catalog";
+import { bundle, price } from "./catalog";
 import Sale from "./Sale";
 const title = "KL moving sale · Rohan Balkondekar";
 const description =
-  items.length +
-  " listings. RM " +
-  bundle.toLocaleString("en-MY") +
-  " for everything, or choose individual items. Pickup in Kuala Lumpur.";
+  price(bundle) +
+  " for everything, or pick individual items and kitchen sets. Pickup in Kuala Lumpur.";
 export const metadata = {
   title,
   description,
@@ -15,7 +13,7 @@ export const metadata = {
     url: "https://rohanbalkondekar.com/sale",
     images: [
       {
-        url: "https://rohanbalkondekar.com/img/sale/share.png",
+        url: "https://rohanbalkondekar.com/img/sale/share.png?v=2",
         width: 1200,
         height: 630,
         alt: "KL moving sale with an IKEA desk, chair and Tefal multicooker",
