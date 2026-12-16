@@ -217,7 +217,7 @@ article {
   aspect-ratio: 5/4;
 }
 .sets .stage img {
-  padding: 13px 3% 0;
+  padding: 26px 3% 0;
 }
 .sets .select:not([aria-pressed="true"]) {
   background: rgb(251 252 253/0.93);
@@ -275,16 +275,27 @@ dialog .row button {
   max-width: 84%;
   max-height: 76%;
 }
-.large:is([data-photo="cookware"], [data-photo="1073"], [data-photo="1075"]) {
+.large:is(
+  [data-photo="cookware"],
+  [data-photo="pans-tools"],
+  [data-photo="kitchen"],
+  [data-photo="utensils"],
+  [data-photo="1073"],
+  [data-photo="1075"]
+) {
   padding: 0;
 }
 .thumbs {
   display: flex;
-  justify-content: center;
-  gap: 9px;
-  margin: 0 0 16px;
+  justify-content: safe center;
+  overflow-x: auto;
+  padding: 3px;
+  gap: 7px;
+  margin: 0 -3px 12px;
+  scrollbar-width: thin;
 }
 .thumbs button {
+  flex-shrink: 0;
   width: clamp(42px, 12vw, 54px);
   aspect-ratio: 1;
   padding: 4px;

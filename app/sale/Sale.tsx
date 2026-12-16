@@ -129,7 +129,7 @@ export default function Sale({
       </section>
       <div className="grid">{singles.map(card)}</div>
       <section className="sets">
-        <h2>Kitchen sets</h2>
+        <h2>Sets</h2>
         <div className="grid">{sets.map(card)}</div>
       </section>
       {!!chosen.length && (
@@ -172,7 +172,7 @@ export default function Sale({
         <p>{current.note}</p>
         <a className="ref" href={current.url} target="_blank" rel="noreferrer">
           {sets.includes(current)
-            ? "One item in the set"
+            ? "Compare"
             : current.estimated
               ? "Price reference"
               : "List price"}{" "}
