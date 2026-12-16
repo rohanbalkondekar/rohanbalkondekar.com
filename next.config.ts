@@ -4,6 +4,7 @@ const site = "https://rohanbalkondekar.com";
 const wantsMarkdown = [{ type: "header" as const, key: "accept", value: "(.*)text/markdown(.*)" }];
 // HTML page → its Markdown version. Slugs are lowercase words, so .md, .xml and other files never match.
 const pages = [
+  { html: "/sale", md: "/sale.md" },
   { html: "/", md: "/index.md" },
   { html: "/writing", md: "/writing.md" },
   { html: "/writing/:slug([a-z0-9-]+)", md: "/writing/:slug.md" },

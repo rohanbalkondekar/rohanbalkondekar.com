@@ -4,6 +4,8 @@
 
 ## Key pages
 
+- [KL moving sale](https://rohanbalkondekar.com/sale) ([Markdown](https://rohanbalkondekar.com/sale.md))
+
 - [Home](https://rohanbalkondekar.com/): who Rohan is, experience, projects, writing. Markdown mirror at https://rohanbalkondekar.com/index.md
 - [Writing](https://rohanbalkondekar.com/writing.md): essays and notes as Markdown; add `.md` to any post URL. Atom feed: https://rohanbalkondekar.com/writing/feed.xml
 - [Live log](https://rohanbalkondekar.com/live-log.md): short thoughts as they happen, newest first
