@@ -207,7 +207,7 @@ article {
   border-top: 1px solid #dcdedf;
   padding-top: 26px;
 }
-.sets h2 {
+.sets > .row {
   margin-bottom: 20px;
 }
 .sets .grid {
@@ -222,10 +222,16 @@ article {
 .sets .select:not([aria-pressed="true"]) {
   background: rgb(251 252 253/0.93);
 }
+.select[aria-pressed="mixed"] {
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px #0b1220;
+}
 @media (hover: hover) {
   .select:hover {
     box-shadow: 0 0 0 1px #bbb;
   }
+  .part:hover,
   .view:hover .stage {
     background: #efefec;
   }
@@ -261,6 +267,9 @@ dialog {
 dialog::backdrop {
   background: #0006;
 }
+dialog strong[tabindex] {
+  outline: none;
+}
 dialog .row button {
   white-space: nowrap;
   min-height: 42px;
@@ -292,7 +301,7 @@ dialog .row button {
   padding: 3px;
   gap: 7px;
   margin: 0 -3px 12px;
-  scrollbar-width: thin;
+  scrollbar-width: none;
 }
 .thumbs button {
   flex-shrink: 0;
@@ -314,6 +323,99 @@ dialog .prices span {
 dialog p {
   margin: 8px 0;
   font-size: 14px;
+}
+.set-detail .large {
+  height: clamp(142px, 23dvh, 265px);
+  margin: 4px 0 8px;
+}
+.set-detail .large:is([data-photo="wok"], [data-photo="saucepan"]) {
+  padding: 10px;
+}
+.set-detail .thumbs button {
+  width: 44px;
+}
+.set-detail p {
+  font-size: 13px;
+  margin-top: 4px;
+}
+.breakdown {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.breakdown > * {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 1fr 54px 52px 22px;
+  column-gap: 10px;
+  align-items: center;
+  text-align: right;
+}
+.breakdown > * > :first-child {
+  text-align: left;
+}
+.part-labels,
+.breakdown s {
+  color: #5b6067;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.part-labels {
+  margin-bottom: 5px;
+}
+.part,
+.set-total {
+  border-top: 1px solid #e6e8ea;
+  min-height: 44px;
+}
+.set-total {
+  border-color: #c9cdd1;
+  min-height: 38px;
+}
+.breakdown b {
+  white-space: nowrap;
+  font-weight: 620;
+}
+.tick {
+  display: grid;
+  place-content: center;
+  border-radius: 50%;
+  aspect-ratio: 1;
+  font-size: 19px;
+  line-height: 1;
+}
+.part[aria-pressed="true"] .tick {
+  background: #0b1220;
+  color: white;
+  font-size: 13px;
+}
+.actions {
+  display: flex;
+  gap: 8px;
+}
+.actions .primary:not(:only-child) {
+  font-size: 13px;
+  padding-inline: 5px;
+}
+.actions .primary:not(:last-child) {
+  background: white;
+  color: inherit;
+  flex: 1.15;
+}
+.actions .primary:not(:last-child):focus-visible {
+  outline-color: #0b1220;
+}
+@media (max-width: 425px) {
+  .breakdown {
+    font-size: 13px;
+  }
+  .breakdown > * {
+    grid-template-columns: 1fr 47px 48px 22px;
+    column-gap: 6px;
+  }
+  .part-labels,
+  .breakdown s {
+    font-size: 11px;
+  }
 }
 .ref,
 .upgrade {
@@ -422,8 +524,10 @@ footer {
     margin-top: 34px;
     padding-top: 22px;
   }
-  .sets h2 {
+  .sets > .row {
     margin-bottom: 16px;
+  }
+  .sets h2 {
     font-size: 22px;
   }
   .sets .select {

@@ -3,6 +3,11 @@ type Photo = number | string;
 export const photo = (id: Photo) => "/img/sale/" + id + ".webp";
 export const price = (amount: number) => "RM " + amount.toLocaleString("en-MY");
 export const bundle = 1000;
+export type Choice = { name: string; price: number; retail: number };
+type Part = Choice & { photo: Photo };
+export const sum = (list: Choice[], field: "price" | "retail" = "price") =>
+  list.reduce((total, i) => total + i[field], 0);
+
 function item(
   name: string,
   price: number,
@@ -12,12 +17,14 @@ function item(
   reference: string,
   url: string,
   estimated = false,
+  parts: Part[] = [],
 ) {
   return {
     name,
     price,
     retail,
     estimated,
+    parts,
     note,
     reference,
     url,
@@ -79,11 +86,45 @@ export const singles = [
     "https://www.superbuy.my/shop/perysmith-cordless-stick-vacuum-cleaner-k2-max/p/454997",
   ),
 ];
+function set(
+  name: string,
+  parts: Part[],
+  photos: [Photo, string][],
+  note: string,
+  reference: string,
+  url: string,
+) {
+  return item(
+    name,
+    sum(parts),
+    sum(parts, "retail"),
+    photos,
+    note,
+    reference,
+    url,
+    true,
+    parts,
+  );
+}
+
 export const sets = [
-  item(
+  set(
     "Kitchen starter set",
-    190,
-    495,
+    [
+      {
+        name: "Lebensstil 1.7 L kettle",
+        price: 80,
+        retail: 275,
+        photo: "kettle",
+      },
+      { name: "2-tier over-sink rack", price: 60, retail: 100, photo: 1068 },
+      {
+        name: "9-piece tableware set",
+        price: 50,
+        retail: 120,
+        photo: "tableware",
+      },
+    ],
     [
       ["kitchen", "Complete set"],
       ["kettle", "Lebensstil kettle"],
@@ -96,47 +137,86 @@ export const sets = [
       [1066, "Two-tier serving stand"],
       [1074, "IKEA KORKEN jar"],
     ],
-    "Lebensstil 1.7 L kettle, over-sink rack, three IKEA dishes, two dark plates, two glasses, serving stand and IKEA KORKEN jar. Wear on the kettle lid and small marks on the stand.",
+    "Tableware includes three IKEA dishes, two dark plates, two glasses, a serving stand and an IKEA KORKEN jar. The stand has small marks and the kettle lid shows wear.",
     "Lebensstil kettle",
     "https://mytreats.maybank.com/my/lebensstil-kollektion-wifi-smart-jug-kettle-17l-lkab-1701wx/p/304615",
-    true,
   ),
-  item(
+  set(
     "IKEA pans & utensils",
-    150,
-    400,
+    [
+      { name: "2 IKEA steel pans + lid", price: 65, retail: 160, photo: 1075 },
+      { name: "Tefal wok + lid", price: 40, retail: 145, photo: "wok" },
+      { name: "Saucepan + lid", price: 15, retail: 45, photo: "saucepan" },
+      { name: "16 IKEA utensils", price: 30, retail: 50, photo: "utensils" },
+    ],
     [
       ["pans-tools", "Cookware and utensils"],
       ["cookware", "Pans, wok, saucepan and lids"],
       [1075, "IKEA stainless steel pans and lid"],
+      ["wok", "Tefal wok and lid"],
+      ["saucepan", "Saucepan and lid"],
       [1073, "Tefal wok, saucepan and lids"],
       ["utensils", "All 16 utensils"],
       ["cutlery", "Cutlery and tools"],
       ["sieve", "Mesh sieve"],
       ["masher", "Potato masher"],
     ],
-    "Two IKEA stainless steel pans, a Tefal wok, a saucepan, three glass lids and 16 IKEA utensils including cutlery, a sieve and a masher. The pans have heat marks and staining. The wok has scratches.",
+    "The stainless steel pans have heat marks and stains. The wok has scratches. Utensils include cutlery, two spatulas, a sieve, a strainer and a masher.",
     "Similar IKEA stainless steel pans",
     "https://www.ikea.com/my/en/cat/frying-pans-20630/f/stainless-steel-frying-pans-f-materials--32461/",
-    true,
   ),
-  item(
+  set(
     "BMI scale & mirror",
-    50,
-    139,
+    [
+      { name: "Decathlon BMI scale", price: 40, retail: 99, photo: 1085 },
+      { name: "Framed mirror", price: 10, retail: 40, photo: 1065 },
+    ],
     [
       ["scale-mirror", "Scale and mirror"],
       [1085, "Decathlon scale"],
       [1065, "Mirror frame"],
     ],
-    "Decathlon body composition scale with BMI and a dark framed mirror. The reflection is masked for privacy.",
+    "The scale measures body composition and BMI. The mirror’s reflection is masked for privacy.",
     "Decathlon body composition scale",
     "https://shopee.com.my/Decathlon-Fitness-Weighing-Scale-%28Glass-with-Impedance-Meter%29-Newfeel-i.476554380.8180859922",
-    true,
   ),
 ];
 export const items = [...singles, ...sets];
-export const sum = (list: typeof items, field: "price" | "retail" = "price") =>
-  list.reduce((total, i) => total + i[field], 0);
 export const separate = sum(items);
 export const retailTotal = sum(items, "retail");
+
+export type Item = (typeof items)[number];
+export const choicesFor = (item: Item): Choice[] =>
+  item.parts.length ? item.parts : [item];
+export const everything = items.flatMap(choicesFor);
+
+export function toggleChoices(chosen: Choice[], group: Choice[]) {
+  const missing = group.filter((part) => !chosen.includes(part));
+  return missing.length
+    ? [...chosen, ...missing]
+    : chosen.filter((part) => !group.includes(part));
+}
+
+export function quote(chosen: Choice[]) {
+  const all = chosen.length === everything.length;
+  const total = all ? bundle : sum(chosen);
+  const selection = all
+    ? "the whole KL moving sale bundle"
+    : chosen.length === 1
+      ? chosen[0].name
+      : chosen
+          .map((part) => "• " + part.name + " · " + price(part.price))
+          .join("\n");
+  const message =
+    all || chosen.length === 1
+      ? "Hi Rohan! I’m interested in " +
+        selection +
+        " for " +
+        price(total) +
+        ". Is it still available? When can I pick up in KL?"
+      : "Hi Rohan! Are these available for pickup in KL?\n\n" +
+        selection +
+        "\n\nTotal " +
+        price(total);
+  return { all, total, message: encodeURIComponent(message) };
+}

@@ -20,9 +20,25 @@ export function GET() {
           "\n\n" +
           i.note +
           "\n\n" +
+          (i.parts.length
+            ? "Available separately\n\n" +
+              i.parts
+                .map(
+                  (part) =>
+                    "- " +
+                    part.name +
+                    " · " +
+                    price(part.price) +
+                    " (est. new " +
+                    price(part.retail) +
+                    ")",
+                )
+                .join("\n") +
+              "\n\n"
+            : "") +
           (i.estimated ? "Estimated new price " : "List price ") +
           price(i.retail) +
-          ". [" +
+          (i.parts.length ? ". Sample item [" : ". [") +
           i.reference +
           "](" +
           i.url +

@@ -2,6 +2,12 @@
 import { useRef, useState } from "react";
 import {
   items,
+  type Item,
+  type Choice,
+  choicesFor,
+  everything,
+  quote,
+  toggleChoices,
   singles,
   sets,
   bundle,
@@ -13,7 +19,6 @@ import {
 } from "./catalog";
 import "./sale.css";
 
-type Item = (typeof items)[number];
 function Prices({ item }: { item: Item }) {
   return (
     <span className="prices">
@@ -36,45 +41,38 @@ export default function Sale({
   phone: string;
   telegram: string;
 }) {
-  const [chosen, setChosen] = useState<Item[]>([]);
+  const [chosen, setChosen] = useState<Choice[]>([]);
   const [current, setCurrent] = useState(items[0]);
   const [frame, setFrame] = useState(0);
   const detail = useRef<HTMLDialogElement>(null);
   const cart = useRef<HTMLDialogElement>(null);
-  const previous = useRef<Item[] | null>(null);
+  const detailTitle = useRef<HTMLElement>(null);
+  const previous = useRef<Choice[] | null>(null);
   function showBundle() {
-    if (chosen.length < items.length) previous.current = chosen;
-    setChosen(items);
+    if (chosen.length < everything.length) previous.current = chosen;
+    setChosen(everything);
     if (!cart.current?.open) cart.current?.showModal();
   }
   function back() {
-    if (previous.current && chosen === items) setChosen(previous.current);
+    if (previous.current && chosen === everything) setChosen(previous.current);
     previous.current = null;
     cart.current?.close();
   }
-  const all = chosen.length === items.length;
-  const total = all ? bundle : sum(chosen);
-  function toggle(i: Item) {
-    setChosen((list) =>
-      list.includes(i) ? list.filter((x) => x !== i) : [...list, i],
-    );
+  const { all, total, message } = quote(chosen);
+  const group = choicesFor(current);
+  const selected = group.filter((part) => chosen.includes(part));
+  const complete = selected.length === group.length;
+  const partial = selected.length > 0 && !complete;
+  const isSet = current.parts.length > 0;
+
+  function toggle(group: Choice[]) {
+    setChosen((list) => toggleChoices(list, group));
   }
-  const selection = all
-    ? "the whole KL moving sale bundle"
-    : new Intl.ListFormat("en-MY").format(chosen.map((i) => i.name));
-  const message = encodeURIComponent(
-    "Hi Rohan! I’m interested in " +
-      selection +
-      " for " +
-      price(total) +
-      (all || chosen.length === 1
-        ? ". Is it still available?"
-        : ". Is everything still available?") +
-      " When can I pick up in KL?",
-  );
 
   function card(i: Item) {
-    const selected = chosen.includes(i);
+    const options = choicesFor(i);
+    const count = options.filter((option) => chosen.includes(option)).length;
+    const full = count === options.length;
     return (
       <article key={i.name} data-photo={i.photos[0]}>
         <button
@@ -90,6 +88,7 @@ export default function Sale({
             setCurrent(i);
             setFrame(0);
             detail.current?.showModal();
+            detailTitle.current?.focus();
           }}
         >
           <span className="stage">
@@ -100,11 +99,13 @@ export default function Sale({
         </button>
         <button
           className="select"
-          aria-label={(selected ? "Remove " : "Add ") + i.name}
-          aria-pressed={selected}
-          onClick={() => toggle(i)}
+          aria-label={
+            (full ? "Remove " : count ? "Complete " : "Add ") + i.name
+          }
+          aria-pressed={full || (count ? "mixed" : false)}
+          onClick={() => toggle(options)}
         >
-          {selected ? "✓" : "+"}
+          {full ? "✓" : count ? count + "/" + options.length : "+"}
         </button>
       </article>
     );
@@ -129,7 +130,10 @@ export default function Sale({
       </section>
       <div className="grid">{singles.map(card)}</div>
       <section className="sets">
-        <h2>Sets</h2>
+        <div className="row">
+          <h2>Sets</h2>
+          <small>Also sold individually</small>
+        </div>
         <div className="grid">{sets.map(card)}</div>
       </section>
       {!!chosen.length && (
@@ -142,9 +146,15 @@ export default function Sale({
           <span>Review & contact →</span>
         </button>
       )}
-      <dialog ref={detail} aria-label={current.name}>
+      <dialog
+        ref={detail}
+        aria-label={current.name}
+        className={isSet ? "set-detail" : undefined}
+      >
         <div className="row">
-          <strong>{current.name}</strong>
+          <strong tabIndex={-1} ref={detailTitle}>
+            {current.name}
+          </strong>
           <button onClick={() => detail.current?.close()}>Close</button>
         </div>
         <div className="large" data-photo={current.photos[frame]}>
@@ -168,25 +178,96 @@ export default function Sale({
             ))}
           </div>
         )}
-        <Prices item={current} />
+        {isSet ? (
+          <div
+            className="breakdown"
+            role="group"
+            aria-label="Select individual items"
+          >
+            <div className="part-labels">
+              <span>Pick individually</span>
+              <span>Est. new</span>
+              <span>Sale</span>
+            </div>
+            {current.parts.map((part) => {
+              const picked = chosen.includes(part);
+              return (
+                <button
+                  className="part"
+                  key={part.name}
+                  aria-pressed={picked}
+                  aria-label={(picked ? "Remove " : "Add ") + part.name}
+                  aria-description={
+                    price(part.price) +
+                    ", estimated new price " +
+                    price(part.retail)
+                  }
+                  onClick={() => {
+                    toggle([part]);
+                    if (!picked) {
+                      const index = current.photos.indexOf(part.photo);
+                      setFrame(index);
+                      detail.current
+                        ?.querySelectorAll(".thumbs button")
+                        [index]?.scrollIntoView({
+                          block: "nearest",
+                          inline: "nearest",
+                        });
+                    }
+                  }}
+                >
+                  <span>{part.name}</span>
+                  <s>{price(part.retail)}</s>
+                  <b>{price(part.price)}</b>
+                  <span className="tick">{picked ? "✓" : "+"}</span>
+                </button>
+              );
+            })}
+            <div className="set-total">
+              <strong>Whole set</strong>
+              <s>{price(current.retail)}</s>
+              <b>{price(current.price)}</b>
+            </div>
+          </div>
+        ) : (
+          <Prices item={current} />
+        )}
         <p>{current.note}</p>
         <a className="ref" href={current.url} target="_blank" rel="noreferrer">
-          {sets.includes(current)
+          {isSet
             ? "Compare"
             : current.estimated
               ? "Price reference"
               : "List price"}{" "}
           · {current.reference} ↗
         </a>
-        <button
-          className="primary"
-          onClick={() => {
-            toggle(current);
-            detail.current?.close();
-          }}
-        >
-          {chosen.includes(current) ? "Remove" : "Add"} · {price(current.price)}
-        </button>
+        <div className="actions">
+          <button
+            className="primary"
+            onClick={() => {
+              toggle(group);
+              detail.current?.close();
+            }}
+          >
+            {partial
+              ? "Complete set · +" + price(current.price - sum(selected))
+              : (complete ? "Remove" : "Add") +
+                (isSet ? " set" : "") +
+                " · " +
+                price(current.price)}
+          </button>
+          {isSet && selected.length > 0 && (
+            <button
+              className="primary"
+              onClick={() => {
+                detail.current?.close();
+                cart.current?.showModal();
+              }}
+            >
+              Review · {price(total)} →
+            </button>
+          )}
+        </div>
       </dialog>
       <dialog ref={cart} aria-label="Your selection" onCancel={back}>
         <div className="row">
@@ -208,7 +289,7 @@ export default function Sale({
               <button
                 aria-label={"Remove " + i.name}
                 onClick={() => {
-                  toggle(i);
+                  toggle([i]);
                   if (chosen.length === 1) cart.current?.close();
                 }}
               >

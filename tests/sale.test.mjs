@@ -1,0 +1,58 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  choicesFor,
+  everything,
+  items,
+  quote,
+  sets,
+  singles,
+  sum,
+  toggleChoices,
+} from "../app/sale/catalog.ts";
+
+test("set components account for the whole price and link to a photo in the gallery", () => {
+  for (const set of sets) {
+    for (const part of set.parts)
+      assert.ok(set.photos.includes(part.photo), part.name);
+    assert.equal(sum(set.parts), set.price);
+    assert.equal(sum(set.parts, "retail"), set.retail);
+  }
+  assert.equal(sum(everything), 1440);
+  assert.equal(sum(everything, "retail"), 3130);
+});
+
+test("completing a partial set does not charge for existing picks twice", () => {
+  const [kitchen] = sets;
+  const [kettle, rack] = kitchen.parts;
+  const [chair] = singles;
+  const complete = toggleChoices([chair, rack], choicesFor(kitchen));
+  assert.equal(quote(complete).total, 540);
+  assert.equal(complete.filter((item) => item === rack).length, 1);
+  assert.deepEqual(toggleChoices(complete, kitchen.parts), [chair]);
+  const partial = toggleChoices(complete, [kettle]);
+  const { total, message } = quote(partial);
+  assert.equal(total, 460);
+  assert.match(decodeURIComponent(message), /2-tier over-sink rack · RM 60/);
+  assert.match(decodeURIComponent(message), /Total RM 460/);
+  assert.doesNotMatch(
+    decodeURIComponent(message),
+    /kettle|Kitchen starter set/,
+  );
+  assert.match(
+    decodeURIComponent(quote([kettle]).message),
+    /Lebensstil 1.7 L kettle for RM 80/,
+  );
+});
+
+test("individual and set selections earn the same buy-all price", () => {
+  const picked = items.reduce(
+    (cart, item) => toggleChoices(cart, choicesFor(item)),
+    [],
+  );
+  assert.deepEqual(quote(picked), quote(everything));
+  assert.equal(quote(picked).total, 1000);
+  const withoutMirror = toggleChoices(picked, [sets[2].parts[1]]);
+  assert.equal(quote(withoutMirror).all, false);
+  assert.equal(quote(withoutMirror).total, 1430);
+});

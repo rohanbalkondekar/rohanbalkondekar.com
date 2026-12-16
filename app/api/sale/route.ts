@@ -14,6 +14,11 @@ export function GET() {
     items: items.map((item) => ({
       ...item,
       photos: item.photos.map(photo),
+      parts: item.parts.map((part) => ({
+        ...part,
+        photo: photo(part.photo),
+        estimated: true,
+      })),
     })),
   });
 }
