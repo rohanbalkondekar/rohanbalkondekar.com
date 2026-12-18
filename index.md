@@ -20,7 +20,7 @@ I’ve worked with teams at Microsoft, Reliance, Tata and Tesla, and at MIT, RWT
 
 ### Co-founder & CTO · VibeGrow (2025 – Present)
 
-Your team can hand off a month of recurring work in one conversation. VibeGrow’s agents carry it out across the tools you already use and check back when they need a decision.
+We built VibeGrow to run teams of AI agents in parallel on isolated cloud computers. You can hand off a month of recurring work in one conversation and close your laptop.
 
 ### AI Lead · Xsolla (Apr 2025 – Present)
 
@@ -42,7 +42,7 @@ Lyzr gets its name from “analyzer.” We built [DataAnalyzr](https://rohanbalk
 
 ### Expert AI Trainer · Scale AI (2023 – 2024)
 
-I evaluated frontier models on Rust, machine learning and data science problems. I reviewed the test prompts and traced failures to faulty reasoning or bugs in the generated code.
+I helped design evaluations for frontier models in Rust, machine learning and data science. I compared each model’s reasoning with its code to pinpoint where its solution broke down.
 
 ### Software / ML Engineer · Iauro Systems (2023)
 

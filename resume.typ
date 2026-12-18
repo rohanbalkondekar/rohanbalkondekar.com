@@ -32,7 +32,7 @@
 
 #section[Work Experience]
 #position(link("https://vibegrow.io")[VibeGrow], [San Francisco Bay Area / Remote], [Co-founder & CTO], [2025 – Present])
-- Built VibeGrow’s *shared workspace* for teams and *AI agents*. Agents run recurring work across connected apps, and teammates can switch models mid-conversation without losing context.
+- Built VibeGrow’s *shared workspace* for teams of *AI agents* that run in parallel on isolated cloud computers. Teammates can switch models mid-conversation without losing context.
 - Used our agents to find and contact grant programs, helping secure *over \$50,000 in compute credits*.
 - Shipped authentication, billing and a *Chrome extension* for scheduling and publishing Instagram posts.
 
@@ -53,7 +53,7 @@
 - Co-developed #link("https://rohanbalkondekar.com/writing/create-ai-data-science-agent-with-lyzr")[*DataAnalyzr*], Lyzr’s original flagship agent. Designed its SDK for querying structured data in plain English and built *one-click fine-tuning for 13 language and diffusion models*.
 
 #position([#link("https://scale.com")[Scale AI] / Independent Consulting], [Remote], [Expert AI Trainer, AI Consultant], [Sep 2023 – Apr 2024])
-- Evaluated *frontier language models* on *Rust, machine learning and data science* tasks. Reviewed test prompts, identified reasoning errors and checked generated code for correctness.
+- Helped design *evaluations for frontier models* in *Rust, machine learning and data science*. Compared model reasoning with generated code to isolate errors in the approach or implementation.
 - As an independent consultant, advised *YC-backed startups and Fortune 500 teams* on deploying AI.
 
 #position(link("https://iauro.com")[Iauro Systems], [Pune, India], [Software / Machine Learning Engineer], [Jan 2023 – Nov 2023])
