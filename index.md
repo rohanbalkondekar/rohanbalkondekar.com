@@ -8,48 +8,49 @@ I build agents that run companies.
 
 ## About
 
-I'm an AI engineer from Pune, building with language models since GPT-2 in 2019. Today I lead AI at Xsolla and run Aasra Inc., between Kuala Lumpur and San Francisco.
+I’m an AI engineer from Pune. I’ve been building with language models since GPT-2 came out in 2019. I run Aasra Inc. and split my time between Kuala Lumpur and San Francisco.
 
-I founded [OutSight AI](https://www.outsight.in) in 2023. Xsolla acqui-hired the founding team in 2025, and I kept building [VibeGrow](https://vibegrow.io): AI employees that run a company's work. Each one has a role, memory and its own computer, and takes work from Slack. I run everything on it first.
+I’m building [VibeGrow](https://vibegrow.io) for founders who need a researcher, a video editor and a sales rep long before they can hire all three.
 
-Along the way I've worked with teams at Tesla, Microsoft, Tata Neu, Reliance, MIT, RWTH Aachen, UC San Diego, and YC-backed startups.
+I’ve worked with teams at Microsoft, Reliance, Tata and Tesla, and at MIT, RWTH Aachen and UC San Diego. I’ve also advised Fortune 500 teams and multiple YC-backed startups.
 
 🇮🇳 🇦🇪 🇲🇾 🇹🇼 🇺🇸  ·  🇬🇪 🇮🇩 🇸🇬 🇰🇭 🇻🇳 🇷🇺 🇰🇿 🇵🇭
 
-Quoted in [VentureBeat](https://venturebeat.com/technology/developers-say-openai-and-anthropic-safeguards-are-flagging-routine-work-and-costing-them-time) on AI coding-model safeguards.
-
 ## Experience
 
-### AI Lead · Xsolla (2025 - 2027)
+### Co-founder & CTO · VibeGrow (2025 – Present)
 
-I lead AI strategy, adoption, and productization. Shipped a company-wide AI assistant, Shop Builder AI, and the Xsolla CLI, plus AI systems for the software lifecycle, from code review to sandboxed background agents.
+Our AI agents handle work small businesses often outsource, like video production and sales outreach. They helped us secure over $50,000 in compute credits by finding and contacting startup grant programs.
 
-### Founder · Aasra Inc.: OutSight AI, VibeGrow (2023 - Present)
+### AI Lead · Xsolla (Apr 2025 – Present)
 
-OutSight AI builds AI inside client teams; Xsolla acqui-hired its founding team in 2025. VibeGrow runs a company's work with teams of AI employees.
+I worked with our CTO to shape Xsolla’s AI adoption strategy and led the team behind Xsolla Code Review. It checked over 24,000 code changes in 30 days.
 
-### Generative AI Lead · Air Arabia (2024 - 2025)
+### Founder · Aasra Inc. (2023 – Present)
 
-Led four generative-AI projects across customer support, development, internal operations, and engineering. Built support automation covering 92,000+ questions a month at 99.9% resolution, lifting CSAT by 20 points. Owned LLM delivery from prototype to production.
+Aasra is the company behind [OutSight AI](https://www.outsight.in) and [VibeGrow](https://vibegrow.io). Xsolla acqui-hired OutSight’s founding team in 2025.
 
-### SDE-2, Generative AI · Lyzr AI (2023 - 2024)
+### Generative AI Lead · Air Arabia (2024 – 2025)
 
-Designed a conversational data-analytics agent SDK and a one-click fine-tuning pipeline covering 13 language and diffusion models.
+Led four AI projects across support, operations and engineering. Built a system that resolved 99.9% of 92,000+ customer questions a month. Customer satisfaction rose 20 points.
 
-### Expert AI Trainer · Scale AI (2023 - 2024)
+### SDE-2, Generative AI · Lyzr AI (2023 – 2024)
 
-Evaluated prompts, model outputs, reasoning traces, and code generation for ML workflows. Advised startups, YC companies, and Fortune 500 teams on applied AI delivery.
+Lyzr gets its name from “analyzer.” We built [DataAnalyzr](https://rohanbalkondekar.com/writing/create-ai-data-science-agent-with-lyzr), its original flagship agent, from scratch. The SDK I designed let developers build a chat app for CSV files in about 20 lines of Python.
+
+### Expert AI Trainer · Scale AI (2023 – 2024)
+
+I evaluated frontier models on Rust, machine learning and data science problems. I reviewed the test prompts and traced failures to faulty reasoning or bugs in the generated code.
 
 ### Software / ML Engineer · Iauro Systems (2023)
 
-Fine-tuned and deployed generative models for banking, fintech, and HR-tech clients, cutting delivery cost 80% and shipping 3.5× faster. Built Python, Rust, and JavaScript systems for LLM products and production ML tooling.
+Fine-tuned and deployed models for banking, fintech and HR products. The models ran 3.5× faster and cost 80% less to run.
 
 Full resume: https://rohanbalkondekar.com/resume.pdf
 
 ## Projects
 
-- [Vibegrow](https://vibegrow.io) (2025 - Present): Agents that run companies. You hire AI employees, each with a role, memory and its own computer. They research, write, create media and handle recurring work, and work together from Slack.
-- [Instagrow, Creator Toolkit](https://vibegrow.io) (2025 - Present): The Chrome-extension side of Vibegrow: creator workflow tools for Instagram drafts, downloads, DM exports, scheduling, and publishing.
+- [Instagrow, Creator Toolkit](https://vibegrow.io) (2025 – Present) — A Chrome extension for drafting, scheduling and publishing Instagram posts, downloading media and exporting DMs.
 - [agent-loop-patterns](https://github.com/rohanbalkondekar/agent-loop-patterns) (2026): A pattern catalog and reusable queue-loop template for coding agents.
 
 More on [GitHub](https://github.com/rohanbalkondekar).
@@ -63,13 +64,29 @@ More on [GitHub](https://github.com/rohanbalkondekar).
 - [LLMs Were Supposed to Hit a Wall](https://rohanbalkondekar.com/writing/llms-were-supposed-to-hit-a-wall) (2026)
 - [How to design your AI agents for success](https://rohanbalkondekar.com/writing/how-to-design-your-ai-agents-for-success-a-lesson-from-ai-coding-agents) (2025)
 - [Fuck You, Show Me The Prompt](https://rohanbalkondekar.com/writing/fuck-you-show-me-the-prompt-update) (2025)
-- [Our YC F24 Application](https://rohanbalkondekar.com/writing/our-yc-f24-application) (2024)
 - [Flow Engineering is All You Need](https://rohanbalkondekar.com/writing/flow-engineering-is-all-you-need) (2024)
+
+Our YC applications · [VibeGrow W27](https://rohanbalkondekar.com/writing/yc-w27-application) · [OutSight AI F24](https://rohanbalkondekar.com/writing/our-yc-f24-application)
 
 All writing: https://rohanbalkondekar.com/writing (Markdown index: https://rohanbalkondekar.com/writing.md; Atom feed: https://rohanbalkondekar.com/writing/feed.xml). Every post is also available as Markdown by adding `.md` to its URL.
 
+## Videos
+
+- [Why we’re building VibeGrow](https://www.youtube.com/watch?v=TNmE8g2bgLQ) (1:45)
+- [What if your whole company was one AI agent?](https://www.youtube.com/watch?v=lIF5h-MVU9M) (3:09)
+- [GPT-6.3 Astra, Claude and Gemini in one chat](https://www.youtube.com/watch?v=LPHxskOKWy0) (0:49)
+- [Why AI didn’t hit a wall](https://www.youtube.com/watch?v=c8o2wAILnX0) (10:02)
+- [Why faster AI doesn’t make your team faster](https://www.youtube.com/watch?v=Qq1rZyCn1lk) (6:17)
+
+[All videos on YouTube](https://www.youtube.com/@RohanBalkondekar/videos)
+
+I share what I’m building at VibeGrow on [YouTube](https://www.youtube.com/@RohanBalkondekar), [Instagram](https://www.instagram.com/curiouswithrohan/), [Threads](https://www.threads.com/@curiouswithrohan) and [TikTok](https://www.tiktok.com/@rohan.balkondekar).
+
+Also featured in [VentureBeat](https://venturebeat.com/technology/developers-say-openai-and-anthropic-safeguards-are-flagging-routine-work-and-costing-them-time) on AI coding-model safeguards.
+
 ## Contact
 
+- VibeGrow email: rohan@vibegrow.io
 - Email: rohan.balkondekar@gmail.com
 - GitHub: https://github.com/rohanbalkondekar
 - X: https://x.com/rohanbalkonde

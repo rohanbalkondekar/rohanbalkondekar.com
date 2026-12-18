@@ -113,3 +113,12 @@ test('writing index: three founder notes, then a dots link only when there are m
   assert.doesNotMatch(four, /<b>/);
   assert.ok(four.includes('&#60;b&#62;&#34;&#38;'));
 });
+
+test('a code note puts its original publication after the example and keeps the canonical byline metadata', () => {
+  const post = parsePost('sample', '---\ntitle: A code note\ndate: 2024-01-12\nlayout: code\nsource: https://medium.com/@author/original\n---\n```python\nprint(2)\n```');
+  const html = renderPost(post);
+  assert.match(html, /<h1>A code note<\/h1><p class="muted"><time datetime="2024-01-12">12 January 2024<\/time><\/p>/);
+  assert.match(html, /<code class="language-python">print\(2\)[\s\S]*Originally published on Medium/);
+  assert.match(html, /"isBasedOn":"https:\/\/medium.com\/@author\/original"/);
+  assert.match(html, /rel="canonical" href="https:\/\/rohanbalkondekar.com\/writing\/sample"/);
+});

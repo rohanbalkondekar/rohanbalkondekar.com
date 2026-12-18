@@ -9,7 +9,7 @@ export function parsePost(slug, source) {
   const [, head = '', body = source] = source.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/) ?? [];
   const meta = Object.fromEntries(head.split('\n').filter(Boolean).map(line => [line.slice(0, line.indexOf(':')).trim(), line.slice(line.indexOf(':') + 1).trim().replace(/^["']|["']$/g, '')]));
   if (!meta.title || !/^\d{4}-\d{2}-\d{2}$/.test(meta.date ?? '')) throw new Error(`blog/posts/${slug}.md needs "title" and "date: YYYY-MM-DD" frontmatter`);
-  return { slug, title: meta.title, date: meta.date, description: meta.description ?? '', source: /^https:\/\//.test(meta.source ?? '') ? meta.source : undefined, draft: meta.draft === 'true', book: meta.layout === 'book', image: body.match(/<img src="([^"]+)"/)?.[1], body };
+  return { slug, title: meta.title, date: meta.date, description: meta.description ?? '', source: /^https:\/\//.test(meta.source ?? '') ? meta.source : undefined, draft: meta.draft === 'true', book: meta.layout === 'book', code: meta.layout === 'code', image: body.match(/<img src="([^"]+)"/)?.[1], body };
 }
 export async function listPosts({ drafts = process.env.NODE_ENV !== 'production' } = {}) {
   const files = (await readdir(dir)).filter(file => file.endsWith('.md'));
@@ -33,11 +33,21 @@ export function renderIndex(posts) {
 }
 export function renderPost(post) {
   if (post.book) return renderBook(post);
+  const date = `<time datetime="${post.date}">${longDate(post.date)}</time>`;
+  const source = post.source ? `<a href="${escape(post.source)}">Originally published on Medium</a>` : '';
+  const byline = post.code ? date : `By <a href="/" rel="author">Rohan Balkondekar</a> · ${date}${source ? ' · ' + source : ''}`;
+  const credit = post.code && source ? `<p class="muted">${source}</p>` : '';
+  const codeStyle = post.code ? `
+    article h1{font-size:clamp(26px,8vw,32px)}
+    article .muted{font-size:15px;color:var(--soft)}
+    article pre{margin-inline:-8px;padding-inline:8px;white-space:pre-wrap;overflow-wrap:anywhere}
+    article pre code{font:clamp(12px,3.4vw,14px)/var(--rule) ui-monospace,Menlo,monospace}
+  ` : '';
   return paper({ title: `${post.title} | Rohan Balkondekar`, description: post.description, path: `/writing/${post.slug}`, markdown: `/writing/${post.slug}.md`, type: 'article', jsonLd: postJsonLd(post), image: shareImage(post),
-    extraCss: 'article img{display:block}article iframe{display:block;width:100%;aspect-ratio:16/9;border:0}' + WRITING_FOOTER_CSS,
+    extraCss: 'article img{display:block}article iframe{display:block;width:100%;aspect-ratio:16/9;border:0}' + codeStyle + WRITING_FOOTER_CSS,
     // Pad each image to a whole number of ruled lines so the text after it stays on the lines.
     script: "const snap=i=>{i.style.marginBottom=(28-i.getBoundingClientRect().height%28)%28+'px'};document.querySelectorAll('article img,article iframe').forEach(i=>{i.complete?snap(i):i.addEventListener('load',()=>snap(i))});addEventListener('resize',()=>document.querySelectorAll('article img,article iframe').forEach(snap))",
-    body: `<main><article><h1>${escape(post.title)}</h1><p class="muted">By <a href="/" rel="author">Rohan Balkondekar</a> · <time datetime="${post.date}">${longDate(post.date)}</time>${post.source ? ` · <a href="${escape(post.source)}">Originally published on Medium</a>` : ''}</p>\n${marked.parse(post.body)}</article><hr><p class="muted"><a href="/writing">← All writing</a></p></main>`,
+    body: `<main><article><h1>${escape(post.title)}</h1><p class="muted">${byline}</p>\n${marked.parse(post.body)}${credit}</article><hr><p class="muted"><a href="/writing">← All writing</a></p></main>`,
     footer: writingFooter() });
 }
 // A post's first picture is its share image; posts without one fall back to the site image.

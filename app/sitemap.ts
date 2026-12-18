@@ -10,7 +10,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const notes = await Promise.resolve().then(() => readNoteDates(database())).catch(error => { console.error("sitemap: founder notes unavailable", error); return []; });
   return [
     { url: `${site}/sale` },
-    { url: `${site}/`, lastModified: "2026-11-15" },
+    { url: `${site}/`, lastModified: "2026-12-18" },
     { url: `${site}/writing`, lastModified: posts[0]?.date },
     ...posts.map(post => ({ url: `${site}/writing/${post.slug}`, lastModified: post.date })),
     { url: `${site}/live-log` },

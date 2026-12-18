@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rohan Balkondekar | Founder &amp; AI Lead</title>
-<meta name="description" content="AI Lead at Xsolla and founder of Aasra Inc., the company behind OutSight AI and VibeGrow.">
+<title>Rohan Balkondekar | Co-founder of VibeGrow &amp; AI Lead at Xsolla</title>
+<meta name="description" content="I’m Rohan Balkondekar, co-founder and CTO of VibeGrow and AI Lead at Xsolla. I build AI agents for small businesses and write about how they work.">
 <link rel="canonical" href="https://rohanbalkondekar.com/">
 <link rel="alternate" type="text/markdown" href="/index.md">
 <link rel="alternate" type="application/atom+xml" title="Rohan Balkondekar: Writing" href="/writing/feed.xml">
@@ -18,7 +18,7 @@
 
 <meta property="og:type" content="profile">
 <meta property="og:title" content="I build agents that run companies.">
-<meta property="og:description" content="AI Lead at Xsolla. Founder of Aasra Inc.">
+<meta property="og:description" content="I’m Rohan Balkondekar, co-founder and CTO of VibeGrow and AI Lead at Xsolla. I build AI agents for small businesses and write about how they work.">
 <meta property="og:url" content="https://rohanbalkondekar.com/">
 <meta property="og:image" content="https://rohanbalkondekar.com/og-v4.png">
 <meta property="og:image:width" content="1200">
@@ -27,7 +27,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@rohanbalkonde">
 <meta name="twitter:title" content="I build agents that run companies.">
-<meta name="twitter:description" content="AI Lead at Xsolla. Founder of Aasra Inc.">
+<meta name="twitter:description" content="I’m Rohan Balkondekar, co-founder and CTO of VibeGrow and AI Lead at Xsolla. I build AI agents for small businesses and write about how they work.">
 <meta name="twitter:image" content="https://rohanbalkondekar.com/og-v4.png">
 
 <script type="application/ld+json">
@@ -40,13 +40,17 @@
   "@id": "https://rohanbalkondekar.com/#person",
   "name": "Rohan Balkondekar",
   "url": "https://rohanbalkondekar.com/",
-  "description": "Rohan Balkondekar is AI Lead at Xsolla and founder of Aasra Inc., which runs OutSight AI and VibeGrow. He founded OutSight AI in 2023; Xsolla acqui-hired its founding team in 2025.",
+  "description": "Rohan Balkondekar is co-founder and CTO of VibeGrow, AI Lead at Xsolla and founder of Aasra Inc. He co-built DataAnalyzr at Lyzr AI and evaluated frontier models on Rust, machine learning and data science tasks at Scale AI.",
   "award": [
     "Top 60 in India, INAE Mentorship Program",
     "Top 15 in India, iDEX"
   ],
-  "jobTitle": "AI Lead",
-  "worksFor": { "@type": "Organization", "name": "Xsolla", "url": "https://xsolla.com/" },
+  "jobTitle": ["AI Lead", "Co-founder and CTO"],
+  "worksFor": [
+    { "@type": "Organization", "name": "VibeGrow", "url": "https://vibegrow.io/" },
+    { "@type": "Organization", "name": "Xsolla", "url": "https://xsolla.com/" }
+  ],
+  "knowsAbout": ["AI agents", "Model evaluation", "Retrieval-augmented generation", "Fine-tuning"],
   "affiliation": { "@type": "Organization", "name": "Aasra Inc.", "subOrganization": [{ "@type": "Organization", "name": "OutSight AI", "url": "https://www.outsight.in/" }, { "@type": "Organization", "name": "VibeGrow", "url": "https://vibegrow.io/" }] },
   "email": "mailto:rohan.balkondekar@gmail.com",
   "sameAs": [
@@ -54,6 +58,10 @@
     "https://x.com/rohanbalkonde",
     "https://www.linkedin.com/in/rohanbalkondekar/",
     "https://www.instagram.com/rohanbalkondekar/",
+    "https://www.instagram.com/curiouswithrohan/",
+    "https://www.youtube.com/@RohanBalkondekar",
+    "https://www.threads.com/@curiouswithrohan",
+    "https://www.tiktok.com/@rohan.balkondekar",
     "https://hf.co/rohanbalkondekar",
     "https://medium.com/@rohanbalkondekar"
   ],
@@ -374,6 +382,133 @@ footer a:hover { color: var(--teal); }
 .run-hint { padding: 3px 0; transition: opacity 0.6s; }
 .run-hint.gone { opacity: 0; }
 .run-count { padding: 3px 0; }
+
+.socials .phone { position:relative }
+.socials .phone::after { content:""; position:absolute; inset:-10px }
+.socials .phone svg,.socials .email svg { fill:none; stroke:currentColor; stroke-width:1.9; stroke-linejoin:round; stroke-linecap:round }
+.socials .phone:hover, .socials:has(:popover-open) .phone { color:var(--teal) }
+#contact {
+  position:fixed; inset:auto; margin:0; padding:7px;
+  width:min(248px, calc(100vw - 24px)); max-height:calc(100dvh - 24px);
+  color:var(--heading); background:color-mix(in srgb,var(--bg),var(--heading) 5%);
+  border:1px solid color-mix(in srgb,var(--body) 25%,transparent);
+  border-radius:13px; box-shadow:0 12px 32px #02061726;
+  font-size:15px; line-height:1.4;
+}
+#contact :is(a,button) {
+  display:flex; align-items:center; min-height:42px; padding:0 10px;
+  gap:12px; border-radius:7px; color:inherit; transform:none;
+}
+#contact :is(a,button):is(:hover,:focus-visible) {color:var(--teal);background:color-mix(in srgb,var(--teal) 6%,transparent);outline-offset:-2px}
+#contact svg {width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#contact a span {margin-left:auto;color:var(--body);font-size:14px}
+#contact .number {display:flex;align-items:center;justify-content:space-between}
+#contact .number a {font-weight:550;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:.01em}
+#contact .number button {justify-content:center;min-width:42px;color:var(--body)}
+#contact .number button.done {color:var(--teal)}
+#contact .channels {padding-top:5px;margin:6px 0 0;border-top:1px solid color-mix(in srgb,var(--body) 19%,transparent)}
+@media (pointer:coarse){#contact :is(a,button){min-height:44px}}
+@media (max-width:1023px){
+  .socials {margin-top:26px; min-height:44px;gap:clamp(16px,5.8vw,22px)}
+  .socials>li>a,.socials>li>button{position:relative}
+  .socials>li>a::after,.socials>li>button::after{content:"";position:absolute;inset:-10px}
+}
+@media(min-width:1024px) and (max-height:750px){
+  .side {padding-block:clamp(32px,7vh,58px)}
+  .in-page {margin-top:32px}
+  main {padding-top:clamp(32px,7vh,58px)}
+}
+@media(min-width:1024px) and (max-height:565px){
+  .side {position:static;height:auto;align-self:start}
+  .socials {margin-top:30px}
+}
+.socials .phone { -webkit-tap-highlight-color:transparent }
+@media (max-width:1023px) {
+  .socials .phone { padding:11px; margin:-11px }
+  .socials>li>.phone::after { content:none }
+}
+@media (min-width:1024px) and (max-width:1119px) {
+  .side .tagline {font-size:clamp(40px,4.2vw,47px)}
+}
+@media(max-width:359px) {
+  .side .tagline {font-size:9.35vw}
+  .side .role {font-size:14px}
+}
+.socials .email:hover { color:var(--teal) }
+@media(max-width:380px){.socials{gap:0;justify-content:space-between;max-width:286px}}
+@media(max-width:340px){.socials>li>a::after,.socials>li>button::after{inset:-9px}}
+.applications {
+  margin-top:10px; padding-block:7px;
+  border-block:1px solid color-mix(in srgb,var(--body) 16%,transparent);
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; column-gap:24px;
+}
+.applications h4 {
+  display:flex; align-items:center; gap:10px; min-height:36px;
+  font-size:15px; font-weight:500; letter-spacing:-.015em; color:var(--heading);
+}
+.applications svg {width:16px; height:16px; flex:none}
+.applications nav {display:flex; flex-wrap:wrap; column-gap:22px}
+.applications a {
+  display:flex; align-items:center; gap:6px; min-height:44px;
+  font-size:14px; font-weight:500; color:var(--heading)
+}
+.applications span {font:12px var(--mono);color:var(--body);white-space:nowrap}
+.applications a:is(:hover,:focus-visible),.applications a:is(:hover,:focus-visible) span {color:var(--teal)}
+.aasra a,.desc .ref-link {color:var(--heading);font-weight:500}
+.row:has(.ref-link,.work-link) h4 a::after {content:none}
+.ref-link,.work-link {
+  color:inherit; -webkit-tap-highlight-color:transparent;
+  text-decoration:underline; text-underline-offset:3px;
+  text-decoration-color:color-mix(in srgb,currentColor 36%,transparent)
+}
+.desc .ref-link {padding-block:4px}
+.aasra a:hover,.ref-link:is(:hover,:focus-visible),.work-link:is(:hover,:focus-visible) {color:var(--teal);text-decoration-color:currentColor}
+.tags:has(a) {overflow:visible}
+.tags a {position:relative;display:inline-block}
+.tags a::before {content:"";position:absolute;inset:-11px -6px}
+.reference {
+  background:none; border:0; padding:0; margin:auto; max-width:none; max-height:none;
+  width:min(604px,calc(100vw - 32px)); overflow:visible; color:var(--heading)
+}
+.reference::backdrop {background:rgb(2 6 18 / 74%)}
+.reference form {display:flex;justify-content:flex-end}
+.reference button {display:grid;place-items:center;width:44px;height:44px;background:none;color:#fff;border:0;cursor:pointer;margin-right:-10px}
+.reference button:focus-visible {outline:1px solid currentColor;outline-offset:-5px;border-radius:10px}
+.reference .paper {border-radius:10px;overflow:auto;max-height:calc(100dvh - 88px);overscroll-behavior:contain}
+.reference picture, .reference img {display:block;width:100%;height:auto;background:#fff;color:#181818}
+.reference figure {background:var(--bg);padding:clamp(22px,5vw,36px);font-size:16px;line-height:1.65}
+.reference figcaption {color:var(--body);margin-top:18px;font-size:13px}
+html:has(.reference[open]) {overflow:hidden}
+footer {color:var(--body)}
+footer a {color:var(--heading)}
+
+#videos { scroll-margin-top: inherit; }
+.media-nav {
+  display: flex; align-items: center; gap: 22px; margin-bottom: 10px;
+  font: 500 12px var(--mono); letter-spacing: .08em; text-transform: uppercase;
+}
+.media-nav::after { content: ""; flex: 1; height: 1px; background: var(--heading); opacity: .16; }
+.media-nav a { -webkit-tap-highlight-color: transparent; display: flex; align-items: center; min-height: 44px; color: var(--body); }
+.media-nav a:hover { color: var(--teal); }
+#videos:not(:target) a[href="#writing"], #videos:target a[href="#videos"] {
+  color: var(--heading); text-decoration: underline; text-decoration-color: var(--teal);
+  text-underline-offset: 7px; text-decoration-thickness: 1px;
+}
+#videos:target #articles, #videos:not(:target) #films { display: none; }
+#films ul { list-style: none; }
+#films li a {
+  display: grid; grid-template-columns: 126px minmax(0,1fr); align-items: center;
+  column-gap: 16px; padding-block: 11px; color: var(--heading); font-size: 16px;
+  font-weight: 500; line-height: 1.4; letter-spacing: -.015em; text-wrap: pretty;
+}
+#films img { grid-row: 1 / 3; width: 100%; height: auto; border-radius: 5px; }
+#films li span { align-self: end; }
+#films time { align-self: start; margin-top: 6px; font: 12px var(--mono); letter-spacing: normal; color: var(--body); }
+#films li a:is(:hover,:focus-visible) { color: var(--teal); }
+@media (max-width: 560px) {
+  #films li a { grid-template-columns: clamp(86px,27vw,116px) minmax(0,1fr); column-gap: 14px; font-size: 15px; padding-block: 10px; }
+  #films time { margin-top: 4px; font-size: 11px; }
+}
 </style>
 </head>
 <body>
@@ -391,7 +526,7 @@ footer a:hover { color: var(--teal); }
         <a href="#about">About</a>
         <a href="#experience">Experience</a>
         <a href="#projects">Projects</a>
-        <a href="#writing">Writing</a>
+        <a href="#writing">Writing &amp; videos</a>
       </nav>
     </div>
     <ul class="socials">
@@ -399,6 +534,31 @@ footer a:hover { color: var(--teal); }
       <li><a href="https://x.com/rohanbalkonde" target="_blank" rel="noreferrer" aria-label="X" title="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"/></svg></a></li>
       <li><a href="https://www.linkedin.com/in/rohanbalkondekar/" target="_blank" rel="noreferrer" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 448 512" aria-hidden="true"><path d="M100.28 448H7.4V148.9h92.88zM53.79 108.1C24.09 108.1 0 83.5 0 53.8a53.79 53.79 0 0 1 107.58 0c0 29.7-24.1 54.3-53.79 54.3zM447.9 448h-92.68V302.4c0-34.7-.7-79.2-48.29-79.2-48.29 0-55.69 37.7-55.69 76.7V448h-92.78V148.9h89.08v40.8h1.3c12.4-23.5 42.69-48.3 87.88-48.3 94 0 111.28 61.9 111.28 141.3z"/></svg></a></li>
       <li><a href="https://www.instagram.com/rohanbalkondekar/" target="_blank" rel="noreferrer" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg></a></li>
+      <li>
+        <button type="button" class="phone" popovertarget="contact" title="Phone and messaging" aria-label="Phone and messaging">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.4 2.5H4.6a2 2 0 0 0-2 2.2 19 19 0 0 0 16.7 16.7 2 2 0 0 0 2.2-2v-2.8a2 2 0 0 0-1.6-2l-3.1-.8a2 2 0 0 0-1.9.5l-1.5 1.5a15 15 0 0 1-5.2-5.2l1.5-1.5a2 2 0 0 0 .5-1.9l-.8-3.1a2 2 0 0 0-2-1.6Z"/></svg>
+        </button>
+        <div popover id="contact" role="group" aria-label="Contact Rohan">
+          <div class="number">
+            <a id="call" aria-label="Call Rohan"></a>
+            <button type="button" id="copy" aria-label="Copy phone number" title="Copy phone number">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></svg>
+            </button>
+          </div>
+          <div class="channels">
+          <a id="whatsapp" href="https://wa.me/919604295874" target="_blank" rel="noreferrer">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17a9.6 9.6 0 1 1 3 3L2 21.5Z"/><path fill="currentColor" stroke="none" d="M8 6.7c.6-.2 1-.1 1.2.4l1.1 2.4c.2.5-.5 1.1-1 1.7.8 1.6 2 2.7 3.6 3.4l1.1-1.3q.2-.4.8-.1l2.3 1.1c.6.3.2 1.5-.1 2-1 1.5-3.2 1.2-5.5 0-2.3-1.2-4.9-4.1-5.1-6.4C6.2 8.4 7 7 8 6.7Z"/></svg>WhatsApp<span aria-hidden="true">↗</span>
+          </a>
+          <a href="https://t.me/+919604295874" target="_blank" rel="noreferrer">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 11 19-8-4 18-7-6 6-7-9 6Z"/></svg>Telegram<span aria-hidden="true">↗</span>
+          </a>
+          <a href="https://www.instagram.com/rohanbalkondekar/" target="_blank" rel="noreferrer">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5"/><circle cx="12" cy="12" r="4.4"/><circle cx="17.6" cy="6.5" r=".6"/></svg>Instagram<span aria-hidden="true">↗</span>
+          </a>
+          </div>
+        </div>
+      </li>
+      <li><a class="email" href="mailto:rohan@vibegrow.io" title="rohan@vibegrow.io" aria-label="Email Rohan at VibeGrow"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4.5" width="20" height="15" rx="2.5"/><path d="m3 6 9 7 9-7"/></svg></a></li>
       <li><button type="button" aria-label="Switch between light and dark" title="Light / dark" onclick="var d=document.documentElement,t=d.dataset.theme==='dark'?'light':'dark';d.dataset.theme=t;try{localStorage.setItem('theme',t)}catch(e){}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22zm0 2.2v17.6a8.8 8.8 0 0 1 0-17.6z"/></svg></button></li>
     </ul>
   </header>
@@ -407,9 +567,9 @@ footer a:hover { color: var(--teal); }
 
     <section id="about" class="prose">
       <h3 class="label">About</h3>
-      <p>I&rsquo;m an AI engineer from Pune, building with language models since GPT-2 in 2019. Today I lead AI at Xsolla and run Aasra Inc., between Kuala Lumpur and San Francisco.</p>
-      <p>I founded <a href="https://www.outsight.in" target="_blank" rel="noreferrer">OutSight AI</a> in 2023. Xsolla acqui-hired the founding team in 2025, and I kept building <a href="https://vibegrow.io" target="_blank" rel="noreferrer">VibeGrow</a>: AI employees that run a company&rsquo;s work. Each one has a role, memory and its own computer, and takes work from Slack. I run everything on it first.</p>
-      <p>Along the way I&rsquo;ve worked with teams at Tesla, Microsoft, Tata Neu, Reliance, MIT, RWTH Aachen, UC San Diego, and YC-backed startups.</p>
+      <p>I’m an AI engineer from Pune. I’ve been building with language models since GPT&#8209;2 came out in 2019. I run Aasra&nbsp;Inc. and split my time between Kuala Lumpur and San Francisco.</p>
+      <p>I’m building <a href="https://vibegrow.io" target="_blank" rel="noreferrer">VibeGrow</a> for founders who need a researcher, a video editor and a sales rep long before they can hire all three.</p>
+      <p>I’ve worked with teams at Microsoft, Reliance, Tata and Tesla, and at MIT, RWTH&nbsp;Aachen and UC&nbsp;San&nbsp;Diego. I’ve also advised Fortune&nbsp;500 teams and multiple YC&#8209;backed startups.</p>
       <ul class="places" aria-label="Places I’ve lived in or visited" role="list">
         <li><span role="img" aria-label="India" title="India">🇮🇳</span></li>
         <li><span role="img" aria-label="United Arab Emirates" title="United Arab Emirates">🇦🇪</span></li>
@@ -432,21 +592,28 @@ footer a:hover { color: var(--teal); }
       <ul class="xp">
         <li>
           <div class="row">
-            <div class="dates">2025 &ndash; 2027</div>
+            <div class="dates">2025 – Present</div>
             <div>
-              <h4><a href="https://xsolla.com" target="_blank" rel="noreferrer">AI Lead &middot; Xsolla <span class="ext">&#8599;</span></a></h4>
-              <p class="desc">I lead AI strategy, adoption, and productization. Shipped a company-wide AI assistant, Shop Builder AI, and the Xsolla CLI, plus AI systems for the software lifecycle, from code review to sandboxed background agents.</p>
-              <ul class="tags"><li>LLM agents</li><li>MCP</li><li>Python</li><li>TypeScript</li></ul>
+              <h4><a href="https://vibegrow.io" target="_blank" rel="noreferrer">Co-founder &amp; CTO · VibeGrow <span class="ext">↗</span></a></h4>
+              <p class="desc">Our AI agents handle work small businesses often outsource, like video production and sales outreach. They helped us secure over $50,000 in compute credits by finding and contacting startup grant programs.</p>
             </div>
           </div>
         </li>
         <li>
           <div class="row">
-            <div class="dates">2023 &ndash; Present</div>
+            <div class="dates">Apr 2025 – Present</div>
             <div>
-              <h4>Founder &middot; Aasra Inc. <span class="sub">OutSight AI &middot; VibeGrow</span></h4>
-              <p class="desc">OutSight AI builds AI inside client teams; Xsolla acqui-hired its founding team in 2025. VibeGrow runs a company&rsquo;s work with teams of AI employees.</p>
-              <ul class="tags"><li>AI agents</li><li>SaaS</li><li>Growth</li></ul>
+              <h4><a href="https://xsolla.com" target="_blank" rel="noreferrer">AI Lead · Xsolla <span class="ext">↗</span></a></h4>
+              <p class="desc">I worked with our <a class="ref-link" href="#xsolla-cto" aria-controls="xsolla-cto" aria-haspopup="dialog" aria-label="CTO, read a note from Moin Moinuddin">CTO</a> to shape Xsolla’s AI adoption strategy and led the team behind Xsolla Code Review. It checked over 24,000 code changes in 30 days.</p>
+            </div>
+          </div>
+        </li>
+        <li>
+          <div class="row aasra">
+            <div class="dates">2023 – Present</div>
+            <div>
+              <h4>Founder · Aasra Inc.</h4>
+              <p class="desc">Aasra is the company behind <a href="https://www.outsight.in" target="_blank" rel="noreferrer">OutSight&nbsp;AI</a> and <a href="https://vibegrow.io" target="_blank" rel="noreferrer">VibeGrow</a>. Xsolla acqui-hired OutSight’s founding team in 2025.</p>
             </div>
           </div>
         </li>
@@ -455,8 +622,8 @@ footer a:hover { color: var(--teal); }
             <div class="dates">2024 &ndash; 2025</div>
             <div>
               <h4><a href="https://www.airarabia.com" target="_blank" rel="noreferrer">Generative AI Lead &middot; Air Arabia <span class="ext">&#8599;</span></a></h4>
-              <p class="desc">Led four generative-AI projects across customer support, development, internal operations, and engineering. Built support automation covering 92,000+ questions a month at 99.9% resolution, lifting CSAT by 20 points. Owned LLM delivery from prototype to production.</p>
-              <ul class="tags"><li>RAG</li><li>AI agents</li><li>Azure</li><li>Python</li></ul>
+              <p class="desc">Led four AI projects across support, operations and engineering. Built a system that resolved 99.9% of 92,000+ customer questions a month. Customer satisfaction rose 20 points.</p>
+              <ul class="tags"><li>RAG</li><li><a class="ref-link" href="#air-arabia-team" aria-controls="air-arabia-team" aria-haspopup="dialog" aria-label="AI agents, read a note from Shubham Arya">AI agents</a></li><li>Azure</li><li>Python</li></ul>
             </div>
           </div>
         </li>
@@ -465,8 +632,8 @@ footer a:hover { color: var(--teal); }
             <div class="dates">2023 &ndash; 2024</div>
             <div>
               <h4><a href="https://www.lyzr.ai" target="_blank" rel="noreferrer">SDE-2, Generative AI &middot; Lyzr AI <span class="ext">&#8599;</span></a></h4>
-              <p class="desc">Designed a conversational data-analytics agent SDK and a one-click fine-tuning pipeline covering 13 language and diffusion models.</p>
-              <ul class="tags"><li>SDK design</li><li>Fine-tuning</li><li>PyTorch</li></ul>
+              <p class="desc">Lyzr gets its name from “analyzer.” We built DataAnalyzr, its original flagship agent, from scratch. The SDK I designed let developers build a chat app for CSV files in about 20 lines of Python.</p>
+              <ul class="tags"><li><a class="work-link" href="/writing/create-ai-data-science-agent-with-lyzr" aria-label="SDK design, read how DataAnalyzr worked">SDK design</a></li><li>RAG on tables</li><li>Fine-tuning</li></ul>
             </div>
           </div>
         </li>
@@ -475,8 +642,8 @@ footer a:hover { color: var(--teal); }
             <div class="dates">2023 &ndash; 2024</div>
             <div>
               <h4><a href="https://scale.com" target="_blank" rel="noreferrer">Expert AI Trainer &middot; Scale AI <span class="ext">&#8599;</span></a></h4>
-              <p class="desc">Evaluated prompts, model outputs, reasoning traces, and code generation for ML workflows. Advised startups, YC companies, and Fortune 500 teams on applied AI delivery.</p>
-              <ul class="tags"><li>Evals</li><li>AI consulting</li></ul>
+              <p class="desc">I evaluated frontier models on Rust, machine learning and data science problems. I reviewed the test prompts and traced failures to faulty reasoning or bugs in the generated code.</p>
+              <ul class="tags"><li>Model evaluation</li><li>Rust</li><li>Code generation</li></ul>
             </div>
           </div>
         </li>
@@ -485,8 +652,8 @@ footer a:hover { color: var(--teal); }
             <div class="dates">2023</div>
             <div>
               <h4><a href="https://iauro.com" target="_blank" rel="noreferrer">Software / ML Engineer &middot; Iauro Systems <span class="ext">&#8599;</span></a></h4>
-              <p class="desc">Fine-tuned and deployed generative models for banking, fintech, and HR-tech clients, cutting delivery cost 80% and shipping 3.5&times; faster. Built Python, Rust, and JavaScript systems for LLM products and production ML tooling.</p>
-              <ul class="tags"><li>PyTorch</li><li>Rust</li><li>MLOps</li></ul>
+              <p class="desc">Fine-tuned and deployed models for banking, fintech and HR products. The models ran 3.5× faster and cost 80% less to run.</p>
+              <ul class="tags"><li><a class="ref-link" href="#iauro-team" aria-controls="iauro-team" aria-haspopup="dialog" aria-label="Generative AI, read a note from Rohit Wagh">Generative AI</a></li><li>Rust</li><li>MLOps</li></ul>
             </div>
           </div>
         </li>
@@ -501,18 +668,8 @@ footer a:hover { color: var(--teal); }
         <div class="row">
           <div class="dates">2025 &ndash; Present</div>
           <div>
-            <h4><a href="https://vibegrow.io" target="_blank" rel="noreferrer">Vibegrow <span class="ext">&#8599;</span></a></h4>
-            <p class="desc">Agents that run companies. You hire AI employees, each with a role, memory and its own computer. They research, write, create media and handle recurring work, and work together from Slack.</p>
-            <ul class="tags"><li>AI agents</li><li>Slack</li><li>SaaS</li></ul>
-          </div>
-        </div>
-      </li>
-      <li>
-        <div class="row">
-          <div class="dates">2025 &ndash; Present</div>
-          <div>
             <h4><a href="https://vibegrow.io" target="_blank" rel="noreferrer">Instagrow, Creator Toolkit <span class="ext">&#8599;</span></a></h4>
-            <p class="desc">The Chrome-extension side of Vibegrow: creator workflow tools for Instagram drafts, downloads, DM exports, scheduling, and publishing.</p>
+            <p class="desc">A Chrome extension for drafting, scheduling and publishing Instagram posts, downloading media and exporting DMs.</p>
             <ul class="tags"><li>Chrome extension</li><li>Instagram</li></ul>
           </div>
         </div>
@@ -532,69 +689,118 @@ footer a:hover { color: var(--teal); }
     </section>
 
     <section id="writing">
-    <h3 class="label">Writing</h3>
-    <ul class="xp compact">
-      <li>
-        <div class="row">
-          <div class="dates">Live</div>
-          <div><h4><a href="/live-log">Live log</a></h4></div>
+    <div id="videos">
+      <nav class="media-nav" aria-label="Writing and videos">
+        <a href="#writing" aria-controls="articles">Writing</a>
+        <a href="#videos" aria-controls="films">Videos</a>
+      </nav>
+      <div id="articles">
+        <ul class="xp compact">
+          <li>
+            <div class="row">
+              <div class="dates">Live</div>
+              <div><h4><a href="/live-log">Live log</a></h4></div>
+            </div>
+          </li>
+          <li>
+            <div class="row">
+              <div class="dates">Live</div>
+              <div><h4><a href="/agent-log">Agent log</a></h4></div>
+            </div>
+          </li>
+          <li>
+            <div class="row">
+              <div class="dates">Daily</div>
+              <div><h4><a href="/founder-notes">Founder notes</a></h4></div>
+            </div>
+          </li>
+          <li>
+            <div class="row">
+              <div class="dates">2026</div>
+              <div><h4><a href="/writing/perspirational-inspirational-aspirational">Perspirational, Inspirational, Aspirational</a></h4></div>
+            </div>
+          </li>
+          <li>
+            <div class="row">
+              <div class="dates">2026</div>
+              <div><h4><a href="/writing/llms-were-supposed-to-hit-a-wall">LLMs Were Supposed to Hit a Wall</a></h4></div>
+            </div>
+          </li>
+          <li>
+            <div class="row">
+              <div class="dates">2025</div>
+              <div><h4><a href="/writing/how-to-design-your-ai-agents-for-success-a-lesson-from-ai-coding-agents">How to design your AI agents for success</a></h4></div>
+            </div>
+          </li>
+          <li>
+            <div class="row">
+              <div class="dates">2025</div>
+              <div><h4><a href="/writing/fuck-you-show-me-the-prompt-update">Fuck You, Show Me The Prompt</a></h4></div>
+            </div>
+          </li>
+          <li>
+            <div class="row">
+              <div class="dates">2024</div>
+              <div><h4><a href="/writing/flow-engineering-is-all-you-need">Flow Engineering is All You Need</a></h4></div>
+            </div>
+          </li>
+        </ul>
+        <div class="applications">
+          <h4 id="yc-applications"><svg width="14" height="14" aria-hidden="true" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M47.9985 47.9994H0V8.61853e-07H47.9985V47.9994Z" fill="#FF6600"/><path d="M13.9012 11.7843H17.6595L22.4961 21.5325C23.203 22.9836 23.7984 24.3976 23.7984 24.3976C23.7984 24.3976 24.4313 23.021 25.175 21.5325L30.0868 11.7843H33.5843L25.2865 27.3746V37.309H22.1244V27.1884L13.9012 11.7843Z" fill="white"/></svg>Our YC applications</h4>
+          <nav aria-labelledby="yc-applications">
+            <a href="/writing/yc-w27-application" aria-label="VibeGrow, YC Winter 2027 application">VibeGrow <span>W27 ↗</span></a>
+            <a href="/writing/our-yc-f24-application" aria-label="OutSight AI, YC Fall 2024 application">OutSight AI <span>F24 ↗</span></a>
+          </nav>
         </div>
-      </li>
-      <li>
-        <div class="row">
-          <div class="dates">Live</div>
-          <div><h4><a href="/agent-log">Agent log</a></h4></div>
-        </div>
-      </li>
-      <li>
-        <div class="row">
-          <div class="dates">Daily</div>
-          <div><h4><a href="/founder-notes">Founder notes</a></h4></div>
-        </div>
-      </li>
-      <li>
-        <div class="row">
-          <div class="dates">2026</div>
-          <div><h4><a href="/writing/perspirational-inspirational-aspirational">Perspirational, Inspirational, Aspirational</a></h4></div>
-        </div>
-      </li>
-      <li>
-        <div class="row">
-          <div class="dates">2026</div>
-          <div><h4><a href="/writing/llms-were-supposed-to-hit-a-wall">LLMs Were Supposed to Hit a Wall</a></h4></div>
-        </div>
-      </li>
-      <li>
-        <div class="row">
-          <div class="dates">2025</div>
-          <div><h4><a href="/writing/how-to-design-your-ai-agents-for-success-a-lesson-from-ai-coding-agents">How to design your AI agents for success</a></h4></div>
-        </div>
-      </li>
-      <li>
-        <div class="row">
-          <div class="dates">2025</div>
-          <div><h4><a href="/writing/fuck-you-show-me-the-prompt-update">Fuck You, Show Me The Prompt</a></h4></div>
-        </div>
-      </li>
-      <li>
-        <div class="row">
-          <div class="dates">2024</div>
-          <div><h4><a href="/writing/our-yc-f24-application">Our YC F24 Application</a></h4></div>
-        </div>
-      </li>
-      <li>
-        <div class="row">
-          <div class="dates">2024</div>
-          <div><h4><a href="/writing/flow-engineering-is-all-you-need">Flow Engineering is All You Need</a></h4></div>
-        </div>
-      </li>
-    </ul>
-    <a class="more-link" href="/writing">All writing &#8594;</a>
+        <a class="more-link" href="/writing">All writing &#8594;</a>
+      </div>
+      <div id="films">
+        <ul>
+          <li>
+            <a href="https://www.youtube.com/watch?v=TNmE8g2bgLQ" target="_blank" rel="noreferrer">
+              <img src="/img/videos/TNmE8g2bgLQ.jpg" width="480" height="270" loading="lazy" decoding="async" alt="">
+              <span>Why we’re building VibeGrow</span>
+              <time datetime="PT1M45S">1:45</time>
+            </a>
+          </li>
+          <li>
+            <a href="https://www.youtube.com/watch?v=lIF5h-MVU9M" target="_blank" rel="noreferrer">
+              <img src="/img/videos/lIF5h-MVU9M.jpg" width="320" height="180" loading="lazy" decoding="async" alt="">
+              <span>What if your whole company was one AI agent?</span>
+              <time datetime="PT3M9S">3:09</time>
+            </a>
+          </li>
+          <li>
+            <a href="https://www.youtube.com/watch?v=LPHxskOKWy0" target="_blank" rel="noreferrer">
+              <img src="/img/videos/LPHxskOKWy0.jpg" width="320" height="180" loading="lazy" decoding="async" alt="">
+              <span>GPT-6.3 Astra, Claude and Gemini in one chat</span>
+              <time datetime="PT0M49S">0:49</time>
+            </a>
+          </li>
+          <li>
+            <a href="https://www.youtube.com/watch?v=c8o2wAILnX0" target="_blank" rel="noreferrer">
+              <img src="/img/videos/c8o2wAILnX0.jpg" width="320" height="180" loading="lazy" decoding="async" alt="">
+              <span>Why AI didn’t hit a wall</span>
+              <time datetime="PT10M2S">10:02</time>
+            </a>
+          </li>
+          <li>
+            <a href="https://www.youtube.com/watch?v=Qq1rZyCn1lk" target="_blank" rel="noreferrer">
+              <img src="/img/videos/Qq1rZyCn1lk.jpg" width="320" height="180" loading="lazy" decoding="async" alt="">
+              <span>Why faster AI doesn’t make your team faster</span>
+              <time datetime="PT6M17S">6:17</time>
+            </a>
+          </li>
+        </ul>
+        <a class="more-link" href="https://www.youtube.com/@RohanBalkondekar/videos" target="_blank" rel="noreferrer">All videos on YouTube <span class="ext">↗</span></a>
+      </div>
+    </div>
     </section>
 
     <footer>
-      <p>Also on <a href="https://hf.co/rohanbalkondekar" target="_blank" rel="noreferrer">Hugging Face</a> and <a href="https://medium.com/@rohanbalkondekar" target="_blank" rel="noreferrer">Medium</a>. Reach me at <a href="mailto:rohan.balkondekar@gmail.com">rohan.balkondekar@gmail.com</a>. Quoted in <a href="https://venturebeat.com/technology/developers-say-openai-and-anthropic-safeguards-are-flagging-routine-work-and-costing-them-time" target="_blank" rel="noreferrer">VentureBeat</a> on AI coding-model safeguards.</p>
-      <p>Hand-built with plain HTML, CSS, and a few lines of JavaScript. Design inspired by <a href="https://brittanychiang.com" target="_blank" rel="noreferrer">Brittany Chiang</a>.</p>
+      <p>I share what I’m building at VibeGrow on <a href="https://www.youtube.com/@RohanBalkondekar">YouTube</a>, <a href="https://www.instagram.com/curiouswithrohan/">Instagram</a>, <a href="https://www.threads.com/@curiouswithrohan">Threads</a> and <a href="https://www.tiktok.com/@rohan.balkondekar">TikTok</a>.</p>
+      <p>Also featured in <a href="https://venturebeat.com/technology/developers-say-openai-and-anthropic-safeguards-are-flagging-routine-work-and-costing-them-time" target="_blank" rel="noreferrer">VentureBeat ↗</a></p>
+      <!-- Design inspired by Brittany Chiang, https://brittanychiang.com/ -->
       <p>&copy; 2026 Rohan Balkondekar. Company names mark past engagements; trademarks belong to their owners.</p>
     </footer>
 
@@ -627,6 +833,133 @@ footer a:hover { color: var(--teal); }
     }, { rootMargin: "-20% 0px -70% 0px" });
     document.querySelectorAll("main section[id]").forEach(function (s) { spy.observe(s); });
   }
+})();
+</script>
+
+<dialog id="xsolla-cto" class="reference" aria-label="Note from Moin Moinuddin" closedby="any">
+  <form method="dialog"><button aria-label="Close" autofocus><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.6"/></svg></button></form>
+  <div class="paper">
+    <figure>
+      <blockquote>“Rohan has been a valuable member of the Xsolla AI team. In fact he was one of the first AI engineers and helped establish the AI roadmap at Xsolla. I am grateful for his contributions to Xsolla and wherever he joins he will be an asset to the company.”</blockquote>
+      <figcaption>Moin Moinuddin · CTO, Xsolla<br><time datetime="2026-12-16">16 December 2026</time> · Excerpt</figcaption>
+    </figure>
+  </div>
+</dialog>
+<dialog id="air-arabia-team" class="reference" aria-label="LinkedIn recommendation from Shubham Arya" closedby="any">
+  <form method="dialog"><button aria-label="Close" autofocus><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.6"/></svg></button></form>
+  <div class="paper">
+    <picture>
+      <source media="(max-width: 530px)" srcset="/img/notes/air-arabia-360.png">
+      <img src="/img/notes/air-arabia-604.png" alt="Shubham Arya, teammate, 21 May 2025. I had the pleasure of working closely with Rohan at Air Arabia on several AI-based solutions. What truly stood out was not just his solid technical expertise, but his remarkable ability to stay constantly updated with the fast-evolving AI landscape. In a domain where innovation moves at breakneck speed, Rohan’s awareness of emerging trends and tools significantly influenced both our work and approach.&#10;&#10;Beyond his technical depth, Rohan brings an ideal mix of curiosity, dedication, and a thoughtful balance between hard work and smart work. Collaborating with him was not only intellectually enriching but also a real pleasure on a personal level.&#10;&#10;Rohan is someone I’d gladly work with again, and I wholeheartedly recommend him to any team aiming to innovate and lead in the AI and emerging tech space." loading="lazy" decoding="async">
+    </picture>
+  </div>
+</dialog>
+<dialog id="iauro-team" class="reference" aria-label="LinkedIn recommendation from Rohit Wagh" closedby="any">
+  <form method="dialog"><button aria-label="Close" autofocus><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.6"/></svg></button></form>
+  <div class="paper">
+    <picture>
+      <source media="(max-width: 530px)" srcset="/img/notes/iauro-360.png">
+      <img src="/img/notes/iauro-604.png" alt="Rohit Wagh, teammate, 16 July 2024. Rohan has a versatile mindset with a wide angle of knowledge on GenAI. His proficiency in GenAI is at a high level. He has worked with many organisations in GenAI and he has been impactful for them.&#10;&#10;I always recommend working with Rohan for GenAI which is the future of Technology." loading="lazy" decoding="async">
+    </picture>
+  </div>
+</dialog>
+<script>
+(() => {
+  const panel = document.querySelector('#contact');
+  const phone = document.querySelector('.phone');
+  const number = document.querySelector('#whatsapp').pathname.slice(1);
+  const call = document.querySelector('#call');
+  call.href = 'tel:+' + number;
+  call.textContent = '+' + number.replace(/^(91)(\d{5})(\d{5})$/, '$1 $2 $3');
+  call.setAttribute('aria-label', 'Call ' + call.textContent);
+
+  function position() {
+    const rect = phone.getBoundingClientRect();
+    if (rect.bottom < 0 || rect.top > innerHeight) return panel.hidePopover();
+    const mobile = matchMedia('(max-width:1023px)').matches;
+    const left = mobile ? rect.left + rect.width/2 - panel.offsetWidth/2 :
+      Math.min(rect.left - 8, document.querySelector('main').getBoundingClientRect().left - panel.offsetWidth - 12);
+    const above = rect.top - panel.offsetHeight - 14;
+    const below = rect.bottom + 14;
+    const fitsBelow = below + panel.offsetHeight <= innerHeight - 12;
+    const top = fitsBelow && (mobile || above < 12) ? below : above >= 12 ? above :
+      (innerHeight - panel.offsetHeight) / 2;
+    panel.style.left = Math.max(12, Math.min(left, document.documentElement.clientWidth - panel.offsetWidth - 12)) + 'px';
+    panel.style.top = Math.max(12, Math.min(top, innerHeight - panel.offsetHeight - 12)) + 'px';
+  }
+  panel.addEventListener('beforetoggle', event => {
+    if (event.newState === 'open') {
+      requestAnimationFrame(() => { if (panel.matches(':popover-open')) position() });
+      addEventListener('resize', position);
+      addEventListener('scroll', position, { passive:true });
+    } else {
+      resetCopy();
+      removeEventListener('resize', position);
+      removeEventListener('scroll', position);
+    }
+  });
+  const copy = document.querySelector('#copy');
+  const original = copy.innerHTML;
+  let timeout;
+  function resetCopy() {
+    clearTimeout(timeout);
+    copy.innerHTML = original;
+    copy.classList.remove('done');
+    copy.setAttribute('aria-label','Copy phone number');
+  }
+  copy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText('+' + number);
+      copy.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>';
+      copy.classList.add('done');
+      copy.setAttribute('aria-label','Number copied');
+      clearTimeout(timeout);
+      timeout = setTimeout(resetCopy, 1800);
+    } catch {
+      getSelection().selectAllChildren(call);
+    }
+  });
+})();
+(() => {
+  const links = [...document.querySelectorAll('.ref-link')];
+  function openNote(link) {
+    const note = document.getElementById(link.getAttribute('aria-controls'));
+    if (!note.open) note.showModal();
+  }
+  for (const link of links) {
+    const note = document.getElementById(link.getAttribute('aria-controls'));
+    link.addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button) return;
+      event.preventDefault();
+      openNote(link);
+    });
+    note.addEventListener('click', event => {
+      if (event.target === note) note.close();
+    });
+    note.addEventListener('close', () => {
+      if (location.hash === link.hash) history.replaceState(null, '', location.pathname + location.search);
+    });
+  }
+  function followHash() {
+    const matched = links.find(link => link.hash === location.hash);
+    const shown = document.querySelector('.reference[open]');
+    if (shown && shown.id !== location.hash.slice(1)) shown.close();
+    if (matched) openNote(matched);
+  }
+  window.addEventListener('hashchange', followHash);
+  followHash();
+})();
+(() => {
+  const links = document.querySelectorAll('.media-nav a');
+  function selectMedia() {
+    const active = location.hash === '#videos' ? '#videos' : '#writing';
+    for (const link of links) {
+      if (link.hash === active) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    }
+  }
+  addEventListener('hashchange', selectMedia);
+  selectMedia();
 })();
 </script>
 
