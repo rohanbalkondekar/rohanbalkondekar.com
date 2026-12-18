@@ -77,11 +77,10 @@ Also featured in [VentureBeat](https://venturebeat.com/technology/developers-say
 
 ## Contact
 
-- VibeGrow email: rohan@vibegrow.io
-- Email: rohan.balkondekar@gmail.com
+- Email: rohan@vibegrow.io
 - GitHub: https://github.com/rohanbalkondekar
 - X: https://x.com/rohanbalkonde
 - LinkedIn: https://www.linkedin.com/in/rohanbalkondekar/
-- Instagram: https://www.instagram.com/rohanbalkondekar/
-- Hugging Face: https://hf.co/rohanbalkondekar
+- Personal Instagram: https://www.instagram.com/rohanbalkondekar/
+- Hugging Face: https://huggingface.co/rohanbalkondekar
 - Medium: https://medium.com/@rohanbalkondekar

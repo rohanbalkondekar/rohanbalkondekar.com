@@ -23,7 +23,7 @@
   #block(below: 6.5pt)[#text(size: 22pt, weight: "bold")[Rohan Balkondekar]]
   #set text(size: 9pt)
   #set par(leading: 3.6pt)
-  #link("mailto:rohan.balkondekar@gmail.com")[rohan.balkondekar\@gmail.com] |
+  #link("mailto:rohan@vibegrow.io")[rohan\@vibegrow.io] |
   #link("tel:+919604295874")[\+91 96042 95874] |
   #link("https://linkedin.com/in/rohanbalkondekar")[linkedin.com/in/rohanbalkondekar] |
   #link("https://github.com/rohanbalkondekar")[github.com/rohanbalkondekar] \

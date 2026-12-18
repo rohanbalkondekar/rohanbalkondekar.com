@@ -15,7 +15,7 @@ Read this before you make anything public in Rohan's name: a web page, poster, s
 | **Credential line** | **AI Lead at Xsolla · Founder of Aasra Inc.** (exact wording; no `"AI @"`, no `"Prev."` lists) |
 | **Location** | **Kuala Lumpur · San Francisco** (`Kuala Lumpur and San Francisco` in prose) |
 | **Domain** | `rohanbalkondekar.com` |
-| **Contact** | `rohan.balkondekar@gmail.com` |
+| **Contact** | `rohan@vibegrow.io` |
 | **Emoji substitute** | `🦚` (text-only fields where an SVG/image cannot go) |
 
 Change **The one line** only with Rohan's approval, and change it across every surface (site tagline, link previews, LinkedIn banner, bios) at once.

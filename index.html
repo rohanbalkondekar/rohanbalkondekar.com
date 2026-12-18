@@ -52,7 +52,7 @@
   ],
   "knowsAbout": ["AI agents", "Model evaluation", "Retrieval-augmented generation", "Fine-tuning"],
   "affiliation": { "@type": "Organization", "name": "Aasra Inc.", "subOrganization": [{ "@type": "Organization", "name": "OutSight AI", "url": "https://www.outsight.in/" }, { "@type": "Organization", "name": "VibeGrow", "url": "https://vibegrow.io/" }] },
-  "email": "mailto:rohan.balkondekar@gmail.com",
+  "email": "mailto:rohan@vibegrow.io",
   "sameAs": [
     "https://github.com/rohanbalkondekar",
     "https://x.com/rohanbalkonde",
@@ -62,7 +62,7 @@
     "https://www.youtube.com/@RohanBalkondekar",
     "https://www.threads.com/@curiouswithrohan",
     "https://www.tiktok.com/@rohan.balkondekar",
-    "https://hf.co/rohanbalkondekar",
+    "https://huggingface.co/rohanbalkondekar",
     "https://medium.com/@rohanbalkondekar"
   ],
   "subjectOf": { "@type": "NewsArticle", "headline": "Developers say OpenAI and Anthropic safeguards are flagging routine work and costing them time", "url": "https://venturebeat.com/technology/developers-say-openai-and-anthropic-safeguards-are-flagging-routine-work-and-costing-them-time", "datePublished": "2026-09-30", "publisher": { "@type": "Organization", "name": "VentureBeat" } }
@@ -150,7 +150,7 @@ a:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; border-ra
   padding: 0 clamp(24px, 5vw, 96px);
 }
 @media (min-width: 1024px) {
-  .layout { display: grid; grid-template-columns: 1fr 1.18fr; gap: clamp(32px, 4vw, 64px); }
+  .layout { --column-inset: 96px; display: grid; grid-template-columns: 1fr 1.18fr; gap: clamp(32px, 4vw, 64px); }
 }
 
 /* left column */
@@ -160,15 +160,18 @@ a:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; border-ra
     position: sticky;
     top: 0;
     height: 100vh;
+    height: 100dvh;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    padding: 96px 0;
+    padding: var(--column-inset) 0;
   }
 }
 /* name as a quiet lockup; the one line is the display type */
+.identity { display: flex; align-items: center; justify-content: space-between; max-width: 376px; }
+.theme { display: grid; place-items: center; width: 44px; height: 44px; margin: -10px -12px -10px 0; }
 .side h1 { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; line-height: 1; color: var(--heading); }
-.side h1 a { display: inline-flex; align-items: center; gap: 12px; transition: color 0.2s; }
+.side h1 a { display: flex; align-items: center; gap: 12px; transition: color 0.2s; }
 .side h1 a:hover { color: var(--teal); }
 .side .mark { height: 24px; width: auto; flex: none; }
 :root[data-theme="light"] .side .mark { content: url(/img/mark-light.svg?v=fan); }
@@ -204,18 +207,36 @@ a:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; border-ra
   .in-page a:hover::before, .in-page a.active::before { width: 64px; background: var(--heading); }
 }
 
-.socials { display: flex; align-items: center; gap: 22px; margin-top: 40px; list-style: none; }
-@media (min-width: 1024px) { .socials { margin-top: 0; } }
-.socials a { display: block; color: var(--body); transition: color 0.2s, transform 0.2s; }
-.socials a:hover { color: var(--heading); transform: translateY(-2px); }
-.socials svg { width: 22px; height: 22px; fill: currentColor; display: block; }
-.socials button { display: block; padding: 0; border: 0; background: none; color: var(--body); cursor: pointer; transition: color 0.2s, transform 0.2s; }
-.socials button:hover { color: var(--heading); transform: translateY(-2px); }
-.socials button:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; border-radius: 3px; }
+.socials { display: flex; align-items: center; margin: 26px 0 0 -12px; list-style: none; }
+.socials .messaging { position: relative; margin-left: 20px; }
+.socials .messaging::before {
+  content: ""; position: absolute; left: -10px; top: 13px; height: 18px;
+  border-left: 1px solid color-mix(in srgb, var(--body) 32%, transparent);
+}
+.side button { padding: 0; border: 0; background: none; color: var(--body); cursor: pointer; }
+.side button:focus-visible { outline: 2px solid var(--teal); outline-offset: -3px; border-radius: 6px; }
+.socials > li > :is(a, button) {
+  display: grid; place-items: center; width: 44px; height: 44px;
+  color: var(--body); outline-offset: -3px; border-radius: 6px; -webkit-tap-highlight-color: transparent;
+}
+.side :is(button, a) svg { width: 20px; height: 20px; fill: currentColor; display: block; }
+.socials [popovertarget] svg { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round; stroke-linecap: round; }
+@media (hover: hover) {
+  .theme:hover, .socials > li > :is(a, button):hover { color: var(--heading); }
+  .socials > li > [popovertarget]:hover { color: var(--teal); }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .socials > li > :is(a, button) > svg { transition: color .2s, transform .2s; }
+  .socials > li > :is(a, button):hover > svg { transform: translateY(-2px); }
+}
+@media (min-width: 1024px) {
+  /* Center the 44px controls on the footer’s 20px copyright line. */
+  .socials { margin-block: 0 -12px; }
+}
 
 /* right column */
 main { padding: 24px 0 40px; }
-@media (min-width: 1024px) { main { padding: 96px 0; } }
+@media (min-width: 1024px) { main { padding: var(--column-inset) 0; } }
 
 section { padding-bottom: 64px; scroll-margin-top: 36px; }
 @media (min-width: 1024px) { section { padding-bottom: 104px; scroll-margin-top: 96px; } }
@@ -364,10 +385,17 @@ section { padding-bottom: 64px; scroll-margin-top: 36px; }
 .more-link:hover { color: var(--teal); }
 .more-link:hover .ext { transform: translate(3px, -3px); }
 
-footer { padding-bottom: 80px; font-size: 13px; line-height: 1.65; color: var(--faint); max-width: 56ch; }
-footer p + p { margin-top: 10px; }
-footer a { color: var(--body); font-weight: 500; }
+footer { container-type: inline-size; font-size: 13px; line-height: 1.7; color: var(--body); }
+footer p:first-child { text-wrap: balance; }
+footer .feature { display: block; }
+@container (min-width: 38em) {
+  footer .feature { display: inline; }
+  footer .feature::before { content: "· "; }
+}
+footer p + p { margin-top: 5px; }
+footer a { color: var(--heading); font-weight: 500; white-space: nowrap; }
 footer a:hover { color: var(--teal); }
+footer .copyright { font-size: 12px; line-height: 20px; margin-top: 24px; color: var(--muted); }
 /* footer strip: the glyph peacock (peacock.js) */
 :root { --ink: #94A3B8; }
 :root[data-theme="light"] { --ink: #475569; }
@@ -383,11 +411,8 @@ footer a:hover { color: var(--teal); }
 .run-hint.gone { opacity: 0; }
 .run-count { padding: 3px 0; }
 
-.socials .phone { position:relative }
-.socials .phone::after { content:""; position:absolute; inset:-10px }
-.socials .phone svg,.socials .email svg { fill:none; stroke:currentColor; stroke-width:1.9; stroke-linejoin:round; stroke-linecap:round }
-.socials .phone:hover, .socials:has(:popover-open) .phone { color:var(--teal) }
-#contact {
+.socials > li > [popovertarget]:is(:focus-visible, :has(+ :popover-open)) { color: var(--teal); }
+.socials .contact-panel {
   position:fixed; inset:auto; margin:0; padding:7px;
   width:min(248px, calc(100vw - 24px)); max-height:calc(100dvh - 24px);
   color:var(--heading); background:color-mix(in srgb,var(--bg),var(--heading) 5%);
@@ -395,37 +420,29 @@ footer a:hover { color: var(--teal); }
   border-radius:13px; box-shadow:0 12px 32px #02061726;
   font-size:15px; line-height:1.4;
 }
-#contact :is(a,button) {
+.socials .contact-panel :is(a,button) {
   display:flex; align-items:center; min-height:42px; padding:0 10px;
   gap:12px; border-radius:7px; color:inherit; transform:none;
 }
-#contact :is(a,button):is(:hover,:focus-visible) {color:var(--teal);background:color-mix(in srgb,var(--teal) 6%,transparent);outline-offset:-2px}
-#contact svg {width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-#contact a span {margin-left:auto;color:var(--body);font-size:14px}
-#contact .number {display:flex;align-items:center;justify-content:space-between}
-#contact .number a {font-weight:550;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:.01em}
-#contact .number button {justify-content:center;min-width:42px;color:var(--body)}
-#contact .number button.done {color:var(--teal)}
-#contact .channels {padding-top:5px;margin:6px 0 0;border-top:1px solid color-mix(in srgb,var(--body) 19%,transparent)}
-@media (pointer:coarse){#contact :is(a,button){min-height:44px}}
-@media (max-width:1023px){
-  .socials {margin-top:26px; min-height:44px;gap:clamp(16px,5.8vw,22px)}
-  .socials>li>a,.socials>li>button{position:relative}
-  .socials>li>a::after,.socials>li>button::after{content:"";position:absolute;inset:-10px}
+.socials .contact-panel :is(a,button):is(:hover,:focus-visible) {color:var(--teal);background:color-mix(in srgb,var(--teal) 6%,transparent);outline-offset:-2px}
+.socials .contact-panel svg {width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.socials .contact-panel a span {margin-left:auto;color:var(--body);font-size:14px}
+.socials .contact-panel .contact-value {display:flex;align-items:center;justify-content:space-between}
+.socials .contact-panel .contact-value :is(a,span) {font-weight:550;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:.01em}
+.socials .contact-panel .contact-value button {justify-content:center;min-width:42px;color:var(--body)}
+.socials .contact-panel .contact-value button.done {color:var(--teal)}
+#email-address { padding-left:10px; user-select:all; -webkit-user-select:all; }
+#email-panel .channels {display:flex; justify-content:space-between}
+#email-panel .channels a {gap:6px; font-size:14px}
+.socials .contact-panel .channels {padding-top:5px;margin:6px 0 0;border-top:1px solid color-mix(in srgb,var(--body) 19%,transparent)}
+@media (pointer:coarse){.socials .contact-panel :is(a,button){min-height:44px}}
+@media (min-width:1024px) and (max-height:750px) {
+  .layout { --column-inset: clamp(32px, 7vh, 58px); }
+  .in-page { margin-top: 32px; }
 }
-@media(min-width:1024px) and (max-height:750px){
-  .side {padding-block:clamp(32px,7vh,58px)}
-  .in-page {margin-top:32px}
-  main {padding-top:clamp(32px,7vh,58px)}
-}
-@media(min-width:1024px) and (max-height:565px){
-  .side {position:static;height:auto;align-self:start}
-  .socials {margin-top:30px}
-}
-.socials .phone { -webkit-tap-highlight-color:transparent }
-@media (max-width:1023px) {
-  .socials .phone { padding:11px; margin:-11px }
-  .socials>li>.phone::after { content:none }
+@media (min-width:1024px) and (max-height:565px) {
+  .side { position: static; height: auto; justify-content: flex-start; }
+  .socials { position: sticky; top: calc(100dvh - var(--column-inset) - 32px); margin-top: 30px; }
 }
 @media (min-width:1024px) and (max-width:1119px) {
   .side .tagline {font-size:clamp(40px,4.2vw,47px)}
@@ -434,9 +451,6 @@ footer a:hover { color: var(--teal); }
   .side .tagline {font-size:9.35vw}
   .side .role {font-size:14px}
 }
-.socials .email:hover { color:var(--teal) }
-@media(max-width:380px){.socials{gap:0;justify-content:space-between;max-width:286px}}
-@media(max-width:340px){.socials>li>a::after,.socials>li>button::after{inset:-9px}}
 #articles li[id] { scroll-margin-top: 20vh; }
 .journals { display: flex; flex-wrap: wrap; column-gap: clamp(14px, 5vw, 24px); margin-top: 10px; }
 .journals a { display: flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 500; }
@@ -467,8 +481,6 @@ footer a:hover { color: var(--teal); }
 .reference figure {background:var(--bg);padding:clamp(22px,5vw,36px);font-size:16px;line-height:1.65}
 .reference figcaption {color:var(--body);margin-top:18px;font-size:13px}
 html:has(.reference[open]) {overflow:hidden}
-footer {color:var(--body)}
-footer a {color:var(--heading)}
 
 #videos { scroll-margin-top: inherit; }
 .media-nav {
@@ -515,7 +527,10 @@ footer a {color:var(--heading)}
 
   <header class="side">
     <div>
-      <h1><a href="/"><img class="mark" src="/img/mark.svg?v=fan" alt="" width="39" height="24">Rohan Balkondekar</a></h1>
+      <div class="identity">
+        <h1><a href="/"><img class="mark" src="/img/mark.svg?v=fan" alt="" width="39" height="24">Rohan Balkondekar</a></h1>
+        <button class="theme" type="button" aria-label="Switch between light and dark" title="Light / dark" onclick="var d=document.documentElement,t=d.dataset.theme==='dark'?'light':'dark';d.dataset.theme=t;try{localStorage.setItem('theme',t)}catch(e){}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22zm0 2.2v17.6a8.8 8.8 0 0 1 0-17.6z"/></svg></button>
+      </div>
       <p class="tagline">I build agents that <span class="plume">run companies.</span></p>
       <p class="role">AI Lead at Xsolla &middot; Founder of Aasra Inc.</p>
       <nav class="in-page" aria-label="In-page navigation">
@@ -528,13 +543,13 @@ footer a {color:var(--heading)}
       <li><a href="https://github.com/rohanbalkondekar" target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a></li>
       <li><a href="https://x.com/rohanbalkonde" target="_blank" rel="noreferrer" aria-label="X" title="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"/></svg></a></li>
       <li><a href="https://www.linkedin.com/in/rohanbalkondekar/" target="_blank" rel="noreferrer" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 448 512" aria-hidden="true"><path d="M100.28 448H7.4V148.9h92.88zM53.79 108.1C24.09 108.1 0 83.5 0 53.8a53.79 53.79 0 0 1 107.58 0c0 29.7-24.1 54.3-53.79 54.3zM447.9 448h-92.68V302.4c0-34.7-.7-79.2-48.29-79.2-48.29 0-55.69 37.7-55.69 76.7V448h-92.78V148.9h89.08v40.8h1.3c12.4-23.5 42.69-48.3 87.88-48.3 94 0 111.28 61.9 111.28 141.3z"/></svg></a></li>
-      <li><a href="https://www.instagram.com/rohanbalkondekar/" target="_blank" rel="noreferrer" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg></a></li>
-      <li>
+      <li><a href="https://www.instagram.com/rohanbalkondekar/" target="_blank" rel="noreferrer" aria-label="Instagram, @rohanbalkondekar" title="Instagram · @rohanbalkondekar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg></a></li>
+      <li class="messaging">
         <button type="button" class="phone" popovertarget="contact" title="Phone and messaging" aria-label="Phone and messaging">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.4 2.5H4.6a2 2 0 0 0-2 2.2 19 19 0 0 0 16.7 16.7 2 2 0 0 0 2.2-2v-2.8a2 2 0 0 0-1.6-2l-3.1-.8a2 2 0 0 0-1.9.5l-1.5 1.5a15 15 0 0 1-5.2-5.2l1.5-1.5a2 2 0 0 0 .5-1.9l-.8-3.1a2 2 0 0 0-2-1.6Z"/></svg>
         </button>
-        <div popover id="contact" role="group" aria-label="Contact Rohan">
-          <div class="number">
+        <div popover id="contact" class="contact-panel" role="group" aria-label="Phone and messaging">
+          <div class="contact-value">
             <a id="call" aria-label="Call Rohan"></a>
             <button type="button" id="copy" aria-label="Copy phone number" title="Copy phone number">
               <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></svg>
@@ -547,14 +562,26 @@ footer a {color:var(--heading)}
           <a href="https://t.me/+919604295874" target="_blank" rel="noreferrer">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 11 19-8-4 18-7-6 6-7-9 6Z"/></svg>Telegram<span aria-hidden="true">↗</span>
           </a>
-          <a href="https://www.instagram.com/rohanbalkondekar/" target="_blank" rel="noreferrer">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5"/><circle cx="12" cy="12" r="4.4"/><circle cx="17.6" cy="6.5" r=".6"/></svg>Instagram<span aria-hidden="true">↗</span>
-          </a>
           </div>
         </div>
       </li>
-      <li><a class="email" href="mailto:rohan@vibegrow.io" title="rohan@vibegrow.io" aria-label="Email Rohan at VibeGrow"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4.5" width="20" height="15" rx="2.5"/><path d="m3 6 9 7 9-7"/></svg></a></li>
-      <li><button type="button" aria-label="Switch between light and dark" title="Light / dark" onclick="var d=document.documentElement,t=d.dataset.theme==='dark'?'light':'dark';d.dataset.theme=t;try{localStorage.setItem('theme',t)}catch(e){}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22zm0 2.2v17.6a8.8 8.8 0 0 1 0-17.6z"/></svg></button></li>
+      <li>
+        <button type="button" class="email" popovertarget="email-panel" title="Email" aria-label="Email Rohan">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4.5" width="20" height="15" rx="2.5"/><path d="m3 6 9 7 9-7"/></svg>
+        </button>
+        <div popover id="email-panel" class="contact-panel" role="group" aria-label="Email Rohan">
+          <div class="contact-value">
+            <span id="email-address">rohan@vibegrow.io</span>
+            <button type="button" aria-label="Copy email address" title="Copy email address">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></svg>
+            </button>
+          </div>
+          <div class="channels">
+            <a href="mailto:rohan@vibegrow.io">Mail app<span aria-hidden="true">↗</span></a>
+            <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=rohan%40vibegrow.io" target="_blank" rel="noreferrer">Gmail<span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+      </li>
     </ul>
   </header>
 
@@ -739,10 +766,10 @@ footer a {color:var(--heading)}
     </section>
 
     <footer>
-      <p>I share what I’m building at VibeGrow on <a href="https://www.youtube.com/@RohanBalkondekar">YouTube</a>, <a href="https://www.instagram.com/curiouswithrohan/">Instagram</a>, <a href="https://www.threads.com/@curiouswithrohan">Threads</a> and <a href="https://www.tiktok.com/@rohan.balkondekar">TikTok</a>.</p>
-      <p>Also featured in <a href="https://venturebeat.com/technology/developers-say-openai-and-anthropic-safeguards-are-flagging-routine-work-and-costing-them-time" target="_blank" rel="noreferrer">VentureBeat ↗</a></p>
+      <p>I share what I’m building at VibeGrow on <a href="https://www.youtube.com/@RohanBalkondekar">YouTube</a>, <a href="https://www.instagram.com/curiouswithrohan/" aria-label="Instagram, @curiouswithrohan" title="@curiouswithrohan">Instagram</a>, <a href="https://www.threads.com/@curiouswithrohan">Threads</a> and <a href="https://www.tiktok.com/@rohan.balkondekar">TikTok</a>.</p>
+      <p>Models on <a href="https://huggingface.co/rohanbalkondekar" target="_blank" rel="noreferrer">Hugging Face</a> · Essays on <a href="https://medium.com/@rohanbalkondekar" target="_blank" rel="noreferrer">Medium</a> <span class="feature">Also featured in <a href="https://venturebeat.com/technology/developers-say-openai-and-anthropic-safeguards-are-flagging-routine-work-and-costing-them-time" target="_blank" rel="noreferrer">VentureBeat ↗</a></span></p>
       <!-- Design inspired by Brittany Chiang, https://brittanychiang.com/ -->
-      <p>&copy; 2026 Rohan Balkondekar. Company names mark past engagements; trademarks belong to their owners.</p>
+      <p class="copyright">&copy; 2026 Rohan Balkondekar</p>
     </footer>
 
   </main>
@@ -812,60 +839,65 @@ footer a {color:var(--heading)}
 </dialog>
 <script>
 (() => {
-  const panel = document.querySelector('#contact');
-  const phone = document.querySelector('.phone');
   const number = document.querySelector('#whatsapp').pathname.slice(1);
   const call = document.querySelector('#call');
   call.href = 'tel:+' + number;
   call.textContent = '+' + number.replace(/^(91)(\d{5})(\d{5})$/, '$1 $2 $3');
   call.setAttribute('aria-label', 'Call ' + call.textContent);
 
-  function position() {
-    const rect = phone.getBoundingClientRect();
-    if (rect.bottom < 0 || rect.top > innerHeight) return panel.hidePopover();
-    const mobile = matchMedia('(max-width:1023px)').matches;
-    const left = mobile ? rect.left + rect.width/2 - panel.offsetWidth/2 :
-      Math.min(rect.left - 8, document.querySelector('main').getBoundingClientRect().left - panel.offsetWidth - 12);
-    const above = rect.top - panel.offsetHeight - 14;
-    const below = rect.bottom + 14;
-    const fitsBelow = below + panel.offsetHeight <= innerHeight - 12;
-    const top = fitsBelow && (mobile || above < 12) ? below : above >= 12 ? above :
-      (innerHeight - panel.offsetHeight) / 2;
-    panel.style.left = Math.max(12, Math.min(left, document.documentElement.clientWidth - panel.offsetWidth - 12)) + 'px';
-    panel.style.top = Math.max(12, Math.min(top, innerHeight - panel.offsetHeight - 12)) + 'px';
-  }
-  panel.addEventListener('beforetoggle', event => {
-    if (event.newState === 'open') {
-      requestAnimationFrame(() => { if (panel.matches(':popover-open')) position() });
-      addEventListener('resize', position);
-      addEventListener('scroll', position, { passive:true });
-    } else {
-      resetCopy();
-      removeEventListener('resize', position);
-      removeEventListener('scroll', position);
+  for (const trigger of document.querySelectorAll('.socials [popovertarget]')) {
+    const panel = document.getElementById(trigger.getAttribute('popovertarget'));
+    function position() {
+      const rect = trigger.getBoundingClientRect();
+      if (rect.bottom < 0 || rect.top > innerHeight) return panel.hidePopover();
+      const mobile = matchMedia('(max-width:1023px)').matches;
+      const left = mobile ? rect.left + rect.width/2 - panel.offsetWidth/2 :
+        Math.min(rect.left - 8, document.querySelector('main').getBoundingClientRect().left - panel.offsetWidth - 12);
+      const above = rect.top - panel.offsetHeight - 14;
+      const below = rect.bottom + 14;
+      const fitsBelow = below + panel.offsetHeight <= innerHeight - 12;
+      const top = fitsBelow && (mobile || above < 12) ? below : above >= 12 ? above :
+        (innerHeight - panel.offsetHeight) / 2;
+      panel.style.left = Math.max(12, Math.min(left, document.documentElement.clientWidth - panel.offsetWidth - 12)) + 'px';
+      panel.style.top = Math.max(12, Math.min(top, innerHeight - panel.offsetHeight - 12)) + 'px';
     }
-  });
-  const copy = document.querySelector('#copy');
-  const original = copy.innerHTML;
-  let timeout;
-  function resetCopy() {
-    clearTimeout(timeout);
-    copy.innerHTML = original;
-    copy.classList.remove('done');
-    copy.setAttribute('aria-label','Copy phone number');
-  }
-  copy.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText('+' + number);
-      copy.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>';
-      copy.classList.add('done');
-      copy.setAttribute('aria-label','Number copied');
+    panel.addEventListener('beforetoggle', event => {
+      if (event.newState === 'open') {
+        requestAnimationFrame(() => { if (panel.matches(':popover-open')) position() });
+        addEventListener('resize', position);
+        addEventListener('scroll', position, { passive:true });
+      } else {
+        resetCopy();
+        removeEventListener('resize', position);
+        removeEventListener('scroll', position);
+      }
+    });
+    const copy = panel.querySelector('.contact-value button');
+    const label = copy.getAttribute('aria-label');
+    const value = panel.querySelector('#call, #email-address');
+    const original = copy.innerHTML;
+    let timeout;
+    function resetCopy() {
       clearTimeout(timeout);
-      timeout = setTimeout(resetCopy, 1800);
-    } catch {
-      getSelection().selectAllChildren(call);
+      copy.innerHTML = original;
+      copy.classList.remove('done');
+      copy.setAttribute('aria-label', label);
+      copy.title = label;
     }
-  });
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(value === call ? '+' + number : value.textContent);
+        copy.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>';
+        copy.classList.add('done');
+        copy.setAttribute('aria-label', 'Copied');
+        copy.title = 'Copied';
+        clearTimeout(timeout);
+        timeout = setTimeout(resetCopy, 1800);
+      } catch {
+        getSelection().selectAllChildren(value);
+      }
+    });
+  }
 })();
 (() => {
   const links = [...document.querySelectorAll('.ref-link')];
