@@ -32,7 +32,7 @@
 
 #section[Work Experience]
 #position(link("https://vibegrow.io")[VibeGrow], [San Francisco Bay Area / Remote], [Co-founder & CTO], [2025 – Present])
-- Built VibeGrow’s *cloud platform* so small teams can delegate sales outreach and video production to *AI agents*. Each agent runs on its own computer and keeps working when the team signs off.
+- Built VibeGrow’s *shared workspace* for teams and *AI agents*. Agents run recurring work across connected apps, and teammates can switch models mid-conversation without losing context.
 - Used our agents to find and contact grant programs, helping secure *over \$50,000 in compute credits*.
 - Shipped authentication, billing and a *Chrome extension* for scheduling and publishing Instagram posts.
 
