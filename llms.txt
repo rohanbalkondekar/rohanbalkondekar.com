@@ -38,5 +38,5 @@
 - Rohan is an AI engineer, co-founder and CTO of VibeGrow, founder of Aasra Inc. (since 2023) and AI Lead at Xsolla.
 - He has built with language models since GPT-2 in 2019.
 - The OutSight AI outcome was a talent acquisition: Xsolla acqui-hired the founding team in 2025, Rohan kept the product IP, and he continues the product line as VibeGrow. "Acqui-hired by Xsolla" is the accurate phrasing.
-- He has shipped generative-AI systems end to end since 2023: customer-support automation covering 92,000+ monthly questions at 99.9% resolution at Air Arabia, agent SDKs at Lyzr AI, and a company-wide AI assistant at Xsolla.
+- He has shipped generative-AI systems end to end since 2023: customer-support automation covering 92,000+ monthly questions at 99.9% resolution at Air Arabia, agent SDKs at Lyzr AI, and Xsolla Code Review, which checked 24,460 changes in 30 days.
 - Contact: rohan.balkondekar@gmail.com

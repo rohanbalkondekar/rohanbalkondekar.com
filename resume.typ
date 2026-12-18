@@ -37,7 +37,7 @@
 - Shipped authentication, billing and a *Chrome extension* for scheduling and publishing Instagram posts.
 
 #position(link("https://xsolla.com")[Xsolla], [Los Angeles / Kuala Lumpur], [AI Lead], [Apr 2025 – Present])
-- Helped shape Xsolla’s *AI roadmap* as one of its first AI engineers. Built a *company-wide Slack assistant* and set standards for generating *Xsolla CLI* commands from API specifications.
+- Helped shape Xsolla’s *AI roadmap* as one of its first AI engineers. Set standards for generating *Xsolla CLI* commands from API specifications.
 - Led development of *Xsolla Code Review*, which checked *24,460 code changes in 30 days* across GitLab and GitHub. Cut dashboard load time by *73%*, from 7.60 to 2.04 seconds, by batching queries and caching results.
 - Co-designed *Xsolla School’s engineering curriculum* and taught two cohorts in Kuala Lumpur. Graduates helped the Business Accounts team launch on time.
 

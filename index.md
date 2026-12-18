@@ -24,9 +24,9 @@ Your team can hand off a month of recurring work in one conversation. VibeGrow�
 
 ### AI Lead · Xsolla (Apr 2025 – Present)
 
-I led AI adoption across Xsolla to help teams ship faster and catch bugs before release. I shaped the roadmap with our CTO, built a company-wide Slack assistant and led development of Xsolla Code Review, which checked 24,460 changes in 30 days.
+I shaped AI strategy with our CTO and led adoption across Xsolla to help teams ship faster and safer.
 
-I also co-designed and taught Xsolla School’s engineering curriculum in Kuala Lumpur. Our graduates helped launch Business Accounts on time.
+I led Xsolla Code Review to catch bugs before release, set CLI standards, co-designed Xsolla School’s curriculum and helped lead AI-First internships across APAC.
 
 ### Founder · Aasra Inc. (2023 – Present)
 
