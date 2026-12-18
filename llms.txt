@@ -19,7 +19,7 @@
 ## Elsewhere
 
 - [VibeGrow](https://vibegrow.io) — a shared workspace where people and AI agents run a business together
-- [Videos](https://rohanbalkondekar.com/#videos) — selected talks and demos on [YouTube](https://www.youtube.com/@RohanBalkondekar/videos)
+- [Videos](https://rohanbalkondekar.com/#videos) — latest and selected videos from [YouTube](https://www.youtube.com/@RohanBalkondekar/videos) · [JSON](https://rohanbalkondekar.com/api/videos)
 - [OutSight AI](https://www.outsight.in): the outcomes arm of Aasra Inc., the company he founded in 2023
 - [GitHub](https://github.com/rohanbalkondekar)
 - [X](https://x.com/rohanbalkonde)

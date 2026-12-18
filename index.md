@@ -67,13 +67,7 @@ All writing: https://rohanbalkondekar.com/writing (Markdown index: https://rohan
 
 ## Videos
 
-- [Why we’re building VibeGrow](https://www.youtube.com/watch?v=TNmE8g2bgLQ) (1:45)
-- [What if your whole company was one AI agent?](https://www.youtube.com/watch?v=lIF5h-MVU9M) (3:09)
-- [GPT-6.3 Astra, Claude and Gemini in one chat](https://www.youtube.com/watch?v=LPHxskOKWy0) (0:49)
-- [Why AI didn’t hit a wall](https://www.youtube.com/watch?v=c8o2wAILnX0) (10:02)
-- [Why faster AI doesn’t make your team faster](https://www.youtube.com/watch?v=Qq1rZyCn1lk) (6:17)
-
-[All videos on YouTube](https://www.youtube.com/@RohanBalkondekar/videos)
+[Latest and selected videos](https://rohanbalkondekar.com/#videos) · [Video feed (JSON)](https://rohanbalkondekar.com/api/videos) · [All videos on YouTube](https://www.youtube.com/@RohanBalkondekar/videos)
 
 I share what I’m building at VibeGrow on [YouTube](https://www.youtube.com/@RohanBalkondekar), [Instagram](https://www.instagram.com/curiouswithrohan/), [Threads](https://www.threads.com/@curiouswithrohan) and [TikTok](https://www.tiktok.com/@rohan.balkondekar).
 

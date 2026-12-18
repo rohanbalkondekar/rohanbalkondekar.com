@@ -484,18 +484,26 @@ footer a {color:var(--heading)}
 }
 #videos:target #articles, #videos:not(:target) #films { display: none; }
 #films ul { list-style: none; }
+#films [role="status"]:not(:empty) { padding-top: 12px; font-size: 14px; }
+#films[aria-busy="true"] { min-height: 490px; }
 #films li a {
   display: grid; grid-template-columns: 126px minmax(0,1fr); align-items: center;
   column-gap: 16px; padding-block: 11px; color: var(--heading); font-size: 16px;
   font-weight: 500; line-height: 1.4; letter-spacing: -.015em; text-wrap: pretty;
 }
-#films img { grid-row: 1 / 3; width: 100%; height: auto; border-radius: 5px; }
-#films li span { align-self: end; }
-#films time { align-self: start; margin-top: 6px; font: 12px var(--mono); letter-spacing: normal; color: var(--body); }
+#films img { grid-row: 1 / 3; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 5px; }
+#films li span { align-self: end; overflow-wrap: anywhere; }
+#films small { align-self: start; margin-top: 6px; font: 12px var(--mono); letter-spacing: normal; color: var(--body); }
+#films small::before { content: ""; display: inline-block; border: 4px solid transparent; border-left: 6px solid currentColor; margin-right: 3px; }
 #films li a:is(:hover,:focus-visible) { color: var(--teal); }
+#player { width: min(900px, calc(100vw - 32px), calc((100dvh - 76px) * 16 / 9)); }
+#player form { justify-content: space-between; align-items: center; }
+#player a { font-size: 14px; color: white; line-height: 44px; }
+#player a:hover { text-decoration: underline; }
+#player iframe { display: block; width: 100%; aspect-ratio: 16 / 9; min-height: 200px; border: 0; border-radius: 8px; background: black; }
 @media (max-width: 560px) {
   #films li a { grid-template-columns: clamp(86px,27vw,116px) minmax(0,1fr); column-gap: 14px; font-size: 15px; padding-block: 10px; }
-  #films time { margin-top: 4px; font-size: 11px; }
+  #films small { margin-top: 4px; font-size: 11px; }
 }
 </style>
 </head>
@@ -713,43 +721,17 @@ footer a {color:var(--heading)}
         <a class="more-link" href="/writing">All writing &#8594;</a>
       </div>
       <div id="films">
-        <ul>
+        <p role="status"></p>
+        <ul></ul>
+        <template>
           <li>
-            <a href="https://www.youtube.com/watch?v=TNmE8g2bgLQ" target="_blank" rel="noreferrer">
-              <img src="/img/videos/TNmE8g2bgLQ.jpg" width="480" height="270" loading="lazy" decoding="async" alt="">
-              <span>Why we’re building VibeGrow</span>
-              <time datetime="PT1M45S">1:45</time>
+            <a target="_blank" rel="noreferrer" aria-haspopup="dialog" aria-controls="player">
+              <img width="320" height="180" loading="lazy" decoding="async" alt="">
+              <span></span>
+              <small></small>
             </a>
           </li>
-          <li>
-            <a href="https://www.youtube.com/watch?v=lIF5h-MVU9M" target="_blank" rel="noreferrer">
-              <img src="/img/videos/lIF5h-MVU9M.jpg" width="320" height="180" loading="lazy" decoding="async" alt="">
-              <span>What if your whole company was one AI agent?</span>
-              <time datetime="PT3M9S">3:09</time>
-            </a>
-          </li>
-          <li>
-            <a href="https://www.youtube.com/watch?v=LPHxskOKWy0" target="_blank" rel="noreferrer">
-              <img src="/img/videos/LPHxskOKWy0.jpg" width="320" height="180" loading="lazy" decoding="async" alt="">
-              <span>GPT-6.3 Astra, Claude and Gemini in one chat</span>
-              <time datetime="PT0M49S">0:49</time>
-            </a>
-          </li>
-          <li>
-            <a href="https://www.youtube.com/watch?v=c8o2wAILnX0" target="_blank" rel="noreferrer">
-              <img src="/img/videos/c8o2wAILnX0.jpg" width="320" height="180" loading="lazy" decoding="async" alt="">
-              <span>Why AI didn’t hit a wall</span>
-              <time datetime="PT10M2S">10:02</time>
-            </a>
-          </li>
-          <li>
-            <a href="https://www.youtube.com/watch?v=Qq1rZyCn1lk" target="_blank" rel="noreferrer">
-              <img src="/img/videos/Qq1rZyCn1lk.jpg" width="320" height="180" loading="lazy" decoding="async" alt="">
-              <span>Why faster AI doesn’t make your team faster</span>
-              <time datetime="PT6M17S">6:17</time>
-            </a>
-          </li>
-        </ul>
+        </template>
         <a class="more-link" href="https://www.youtube.com/@RohanBalkondekar/videos" target="_blank" rel="noreferrer">All videos on YouTube <span class="ext">↗</span></a>
       </div>
     </div>
@@ -794,6 +776,12 @@ footer a {color:var(--heading)}
 })();
 </script>
 
+<dialog id="player" class="reference" aria-label="Video player">
+  <form method="dialog">
+    <a target="_blank" rel="noreferrer">Watch on YouTube <span aria-hidden="true">↗</span></a>
+    <button aria-label="Close video" autofocus><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.6"/></svg></button>
+  </form>
+</dialog>
 <dialog id="xsolla-cto" class="reference" aria-label="Note from Moin Moinuddin">
   <form method="dialog"><button aria-label="Close" autofocus><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.6"/></svg></button></form>
   <div class="paper">
@@ -909,8 +897,66 @@ footer a {color:var(--heading)}
 })();
 (() => {
   const links = document.querySelectorAll('.media-nav a');
+  const films = document.getElementById('films');
+  const list = films.querySelector('ul');
+  const status = films.querySelector('[role="status"]');
+  const player = document.getElementById('player');
+  const dates = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kuala_Lumpur' });
+  let refreshed = 0;
+
+  function play(video) {
+    const frame = document.createElement('iframe');
+    frame.title = video.title;
+    frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    frame.allowFullscreen = true;
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    frame.src = 'https://www.youtube-nocookie.com/embed/' + video.id + '?autoplay=1&playsinline=1&rel=0';
+    player.querySelector('a').href = video.url;
+    player.append(frame);
+    player.showModal();
+  }
+  player.addEventListener('click', event => {
+    if (event.target === player) player.close();
+  });
+  player.addEventListener('close', () => player.querySelector('iframe')?.remove());
+
+  function videoRow(video) {
+    const row = films.querySelector('template').content.cloneNode(true);
+    const link = row.querySelector('a');
+    link.href = video.url;
+    link.querySelector('img').src = video.thumbnail;
+    link.querySelector('span').textContent = video.title;
+    link.querySelector('small').textContent = video.published ? dates.format(new Date(video.published)) : 'Selected';
+    link.addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button || !player.showModal) return;
+      event.preventDefault();
+      play(video);
+    });
+    return row;
+  }
+
+  async function loadVideos() {
+    if (films.hasAttribute('aria-busy') || Date.now() - refreshed < 600000) return;
+    films.setAttribute('aria-busy', 'true');
+    if (!list.children.length) status.textContent = 'Loading videos…';
+    try {
+      const response = await fetch('/api/videos');
+      if (!response.ok) throw new Error();
+      const { videos } = await response.json();
+      if (!videos.length) throw new Error();
+      list.replaceChildren(...videos.map(videoRow));
+      status.textContent = '';
+      refreshed = Date.now();
+    } catch {
+      if (!list.children.length) status.textContent = 'The video list is temporarily unavailable.';
+    } finally {
+      films.removeAttribute('aria-busy');
+    }
+  }
+
   function selectMedia() {
     const active = location.hash === '#videos' ? '#videos' : '#writing';
+    if (active === '#videos') loadVideos();
     for (const link of links) {
       if (link.hash === active) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
