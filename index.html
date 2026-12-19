@@ -273,7 +273,9 @@ section { padding-bottom: 64px; scroll-margin-top: 36px; }
 /* Five personal ties, then the other places in travel order. */
 .places {
   container-type: inline-size;
-  margin-top: 22px;
+  position: relative;
+  margin-top: 14px;
+  padding-top: 8px;
   max-width: 386px;
   display: grid;
   grid-template-columns: repeat(5, 1fr) .65fr repeat(8, 1fr);
@@ -284,6 +286,7 @@ section { padding-bottom: 64px; scroll-margin-top: 36px; }
 .places::before {
   content: "";
   grid-area: 1 / 6;
+  transform: translateX(var(--split, 0));
   width: 1px;
   height: 16px;
   background: currentColor;
@@ -295,14 +298,30 @@ section { padding-bottom: 64px; scroll-margin-top: 36px; }
   font-size: min(21px, 5.45cqi);
   line-height: 1.25;
 }
-
-.places span { display: block; }
+.places span { display: block; pointer-events: none; transform-origin: 50% 83%; }
+.places::after {
+  content: attr(data-country) / "";
+  position: absolute;
+  pointer-events: none;
+  top: calc(100% + 6px);
+  left: 0;
+  width: max-content;
+  translate: clamp(-12px, calc(var(--label-x, 0px) - 50%), calc(100cqi - 100% + 12px)) 0;
+  color: var(--heading);
+  background: color-mix(in srgb, var(--bg) 90%, var(--body));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--heading) 10%, transparent), 0 4px 12px #0206171a;
+  border-radius: 7px;
+  padding: 4px 9px;
+  font-size: 12px;
+  line-height: 1.4;
+  font-weight: 500;
+  opacity: 0;
+}
+.places[data-country]::after { opacity: 1; }
 @media (prefers-reduced-motion: no-preference) {
-  .places span { transition: transform 180ms cubic-bezier(.2, .8, .3, 1.2); }
-  .places li:active span { transform: scale(1.16); }
-  @media (hover: hover) {
-    .places li:hover span { transform: translateY(-3px) rotate(-6deg) scale(1.15); }
-  }
+  .places span, .places::before { transition: transform 180ms cubic-bezier(.22,.7,.3,1); }
+  .places.tracking span, .places.tracking::before { transition-duration: 95ms; }
+  .places[data-country]::after { transition: opacity 100ms ease-out; }
 }
 
 /* experience & project rows */
@@ -372,6 +391,52 @@ section { padding-bottom: 64px; scroll-margin-top: 36px; }
 .xp.compact .row { padding-block: 13px; }
 .xp.compact h4 { font-size: 16px; font-weight: 500; text-wrap: pretty; }
 .xp.compact .desc { margin-top: 4px; }
+
+#experience {
+  --glass: rgba(30, 41, 59, .5);
+  --edge: inset 0 1px 0 rgba(148, 163, 184, .12), 0 6px 24px rgba(2, 6, 23, .25);
+  --bleed: -22px;
+  --dim: .82;
+}
+:root[data-theme="light"] #experience {
+  --dim: .86;
+  --glass: rgba(255, 255, 255, .78);
+  --edge: 0 0 0 1px rgba(15, 23, 42, .07), 0 8px 24px rgba(15, 23, 42, .07);
+}
+@media (max-width: 600px) {
+  #experience { --bleed: -12px; }
+}
+#experience .row { isolation: isolate; }
+#experience .row::before {
+  content: "";
+  position: absolute;
+  inset: -18px var(--bleed);
+  z-index: -1;
+  border-radius: 7px;
+  background: var(--glass);
+  box-shadow: var(--edge);
+  opacity: 0;
+}
+#experience .row h4 a::after { inset: -18px var(--bleed); }
+#experience .row:has(:focus-visible), #experience .row:active {
+  &::before { opacity: 1; }
+  & h4, & .ext { color: var(--teal); }
+}
+#experience .xp:has(:focus-visible, .row:active) > li { border-color: transparent; }
+@media (hover: hover) {
+  #experience .xp:not(:has(:focus-visible)):has(.row:hover) {
+    & > li { border-color: transparent; }
+    & .row:hover::before { opacity: 1; }
+    & .row:hover :is(h4, .ext) { color: var(--teal); }
+    & .row:not(:hover) { opacity: var(--dim); }
+    & .row:not(:hover) h4 { color: var(--body); }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #experience .xp > li { transition: border-color .18s; }
+  #experience .row, #experience .row::before { transition: opacity .18s; }
+  #experience h4, #experience .ext { transition: color .18s, transform .18s; }
+}
 
 .more-link {
   display: inline-block;
@@ -780,6 +845,70 @@ html:has(.reference[open]) {overflow:hidden}
 <script src="/peacock.js" defer></script>
 
 <script>
+(() => {
+  const strip = document.querySelector('.places');
+  const flags = [...strip.querySelectorAll('span')];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  for (const flag of flags) flag.removeAttribute('title');
+  let centers, left, selected, timer;
+
+  function reset() {
+    clearTimeout(timer);
+    centers = selected = undefined;
+    delete strip.dataset.country;
+    strip.classList.remove('tracking');
+    strip.style.removeProperty('--split');
+    strip.style.removeProperty('--label-x');
+    for (const flag of flags) flag.style.removeProperty('transform');
+  }
+
+  function wave(event) {
+    // Measure the stationary grid once per pass so scaled glyphs never move the targets.
+    if (!centers) {
+      left = strip.getBoundingClientRect().left;
+      centers = flags.map(flag => {
+        const cell = flag.parentElement.getBoundingClientRect();
+        return cell.left - left + cell.width / 2;
+      });
+    }
+    const x = Math.max(centers[0], Math.min(centers.at(-1), event.clientX - left));
+    const step = centers[1] - centers[0];
+    const radius = 2.5 * step;
+    const nearest = centers.reduce((best, c, i) => Math.abs(c - x) < Math.abs(centers[best] - x) ? i : best, 0);
+    const index = Math.abs(centers[nearest] - x) < step * .65 ? nearest : -1;
+
+    if (!reduce.matches) {
+      // The integrated cosine makes room for each flag as it grows, including at the divider.
+      const phase = c => Math.PI * Math.max(-1, Math.min(1, (c - x) / radius));
+      const shift = t => .55 * radius * (t + Math.sin(t)) / (2 * Math.PI);
+      strip.classList.add('tracking');
+      strip.style.setProperty('--split', shift(phase((centers[4] + centers[5]) / 2)) + 'px');
+      flags.forEach((flag, i) => {
+        const t = phase(centers[i]);
+        const size = 1 + .36 * (1 + Math.cos(t));
+        flag.style.transform = 'translateX(' + shift(t) + 'px) scale(' + size + ')';
+      });
+    }
+    if (selected === index) return;
+    selected = index;
+    clearTimeout(timer);
+    delete strip.dataset.country;
+    if (index >= 0) timer = setTimeout(() => {
+      strip.style.setProperty('--label-x', centers[index] + 'px');
+      strip.dataset.country = flags[index].getAttribute('aria-label');
+    }, 160);
+  }
+
+  strip.addEventListener('pointerenter', wave);
+  strip.addEventListener('pointermove', wave);
+  strip.addEventListener('pointerleave', reset);
+  strip.addEventListener('pointercancel', reset);
+  reduce.addEventListener('change', reset);
+  window.addEventListener('blur', reset);
+  window.addEventListener('resize', reset);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') reset(); });
+})();
+
 (function () {
   var glow = document.querySelector(".cursor-glow");
   if (matchMedia("(hover: hover)").matches) {
