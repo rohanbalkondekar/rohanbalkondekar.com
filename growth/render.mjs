@@ -23,6 +23,7 @@ const notes = [
   "I count a video once, on the first day I post it. Each place I share it adds a post. YouTube includes full videos and Shorts. One LinkedIn post was a chart.",
   "The total at the top counts plays on videos in this series. Each platform counts views differently. I leave out impressions, X post views and any count I can’t verify.",
   "Daily views and follows cover my whole account on each platform, including older posts. I use the reporting dates the platforms give me. A dash means there’s no reading. The time under each total is in Kuala Lumpur.",
+  "For net change, I use each platform’s report or subtract yesterday’s follower count from today’s. I skip gaps between readings.",
   "The same person can watch twice or follow me in several places. Follower totals include subscribers and people who followed me before I started. A new follow can come from any post or from a profile visit.",
 ];
 const signed = (n) => (n > 0 ? "+" + count(n) : count(n));
@@ -93,7 +94,7 @@ function trends(d) {
         metric === "views"
           ? "These platforms report daily plays across all my videos. The total at the top covers this series."
           : metric === "net"
-            ? "Net change includes only dates with a reported balance or both gains and losses."
+            ? "Net change comes from platform reports or the difference between consecutive daily follower counts."
             : "This counts new followers and subscribers. Net change also accounts for unfollows.";
       const lastComplete = data.findLastIndex((p) => !p.partial);
       variants.push({
@@ -278,7 +279,7 @@ function growthRows(d) {
 function changeTable(rows) {
   if (!rows.length) return "";
   return `<section id="follows"><h2>Follower growth</h2>
- <p>New follows and unfollows across each account. I can only show net growth where I have both counts or the platform reports it directly.</p>
+ <p>Some platforms report new follows but leave out unfollows. I show net change when I can verify it from a report or compare follower totals on consecutive days.</p>
  <table><thead><tr><th>Platform</th><th>New</th><th>Lost</th><th>Net</th></tr></thead>
  <tbody>${rows.map((r) => `<tr><th scope="row">${r.name}<small>${r.dates}</small></th><td>${count(r.gained)}</td><td>${count(r.lost)}</td><td>${signed(r.net)}</td></tr>`).join("")}</tbody></table></section>`;
 }
