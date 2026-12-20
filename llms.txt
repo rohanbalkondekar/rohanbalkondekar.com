@@ -10,6 +10,7 @@
 - [Writing](https://rohanbalkondekar.com/writing.md): essays and notes as Markdown; add `.md` to any post URL. Atom feed: https://rohanbalkondekar.com/writing/feed.xml
 - [Chat with a CSV](https://rohanbalkondekar.com/writing/create-ai-data-science-agent-with-lyzr.md) — how DataAnalyzr worked at Lyzr.
 - [Live log](https://rohanbalkondekar.com/live-log.md): short thoughts as they happen, newest first
+- [Video growth](https://rohanbalkondekar.com/growth.md) · Episodes, posts, measured video views, public follower totals and coverage since 10 December 2026.
 - [Founder notes](https://rohanbalkondekar.com/founder-notes.md): one entry a day on building VibeGrow, spoken as voice notes, newest first. Each day has its own page at https://rohanbalkondekar.com/founder-notes/YYYY-MM-DD; add `.md` for Markdown
 - [Agent log](https://rohanbalkondekar.com/agent-log.md): his goals for the long term, month, week and day, and the work done towards them, logged by his AI agents
 - [Rejections](https://rohanbalkondekar.com/rejections.md): a public log of 1,000 asks in six months, with each outcome
@@ -30,7 +31,7 @@
 ## For agents
 
 - Every page has a Markdown version: add `.md` to its path, or send `Accept: text/markdown` to the page URL. Each HTML page also names its Markdown version in a `Link` header.
-- Read APIs, JSON, no key needed: [agent log](https://rohanbalkondekar.com/agent-log/api), [rejections](https://rohanbalkondekar.com/rejections/api/entries), [live log](https://rohanbalkondekar.com/live-log/api), [founder notes](https://rohanbalkondekar.com/founder-notes/api).
+- Read APIs, JSON, no key needed: [video growth](https://rohanbalkondekar.com/growth/api), [agent log](https://rohanbalkondekar.com/agent-log/api), [rejections](https://rohanbalkondekar.com/rejections/api/entries), [live log](https://rohanbalkondekar.com/live-log/api), [founder notes](https://rohanbalkondekar.com/founder-notes/api).
 - All pages: https://rohanbalkondekar.com/sitemap.xml. New writing: https://rohanbalkondekar.com/writing/feed.xml.
 - To reach Rohan, email rohan@vibegrow.io with what you want and who you act for. A short, specific ask gets an answer.
 

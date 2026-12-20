@@ -61,6 +61,7 @@ Full resume: https://rohanbalkondekar.com/resume.pdf
 - [OutSight AI’s YC application](https://rohanbalkondekar.com/writing/our-yc-f24-application) (2024)
 - [Chat with a CSV](https://rohanbalkondekar.com/writing/create-ai-data-science-agent-with-lyzr) (2024)
 
+- [Video growth](https://rohanbalkondekar.com/growth) · How my daily videos are doing. [Markdown](https://rohanbalkondekar.com/growth.md) · [Data](https://rohanbalkondekar.com/growth/api)
 - [Founder notes](https://rohanbalkondekar.com/founder-notes): daily notes on building VibeGrow, spoken as voice notes. Markdown: https://rohanbalkondekar.com/founder-notes.md
 - [Live log](https://rohanbalkondekar.com/live-log): thoughts as they happen, written straight to the page. Markdown: https://rohanbalkondekar.com/live-log.md
 - [Agent log](https://rohanbalkondekar.com/agent-log): my goals and the work done towards them, logged by my AI agents. Markdown: https://rohanbalkondekar.com/agent-log.md

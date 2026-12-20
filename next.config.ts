@@ -11,6 +11,7 @@ const pages = [
   { html: "/live-log", md: "/live-log.md" },
   { html: "/night-log", md: "/night-log.md" },
   { html: "/founder-notes", md: "/founder-notes.md" },
+  { html: "/growth", md: "/growth.md" },
   { html: "/founder-notes/:day(\\d{4}-\\d{2}-\\d{2})", md: "/founder-notes/:day.md" },
   { html: "/agent-log", md: "/agent-log.md" },
   { html: "/rejections", md: "/rejections.md" },
