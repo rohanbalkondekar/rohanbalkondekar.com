@@ -47,8 +47,14 @@ summary{cursor:pointer;color:var(--text);font-weight:550}details p{margin:14px 0
 footer{margin:40px 0 55px;border-top:1px solid var(--line);padding-top:24px}footer p{max-width:76ch}nav{margin-top:20px}nav a{color:var(--teal)}
 [hidden]{display:none!important}
 .axis span{position:absolute;right:0}
-.filters{display:flex;gap:24px;align-items:center;margin:15px 0}
+.filters{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:15px 0}
 .filters:empty{display:none}
+.period{display:inline-flex;border-radius:8px;padding:3px;border:1px solid var(--line);margin-left:auto}
+.period button{font-size:14px;font-weight:500;padding:5px 14px;border-radius:5px;line-height:1.45}
+.period button[aria-pressed=true]{background:#21374a;color:var(--teal)}
+.cumulative .point.partial:before{border-style:dashed;outline:1px dashed var(--teal);outline-offset:3px}
+.cumulative .point.partial[aria-pressed=true]:before{background:var(--teal);border-style:solid}
+.timeline>span{display:block;scroll-margin-top:16px}
 .filters select{appearance:auto;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:7px;font:inherit;font-size:14px;padding:6px 10px;min-width:125px;max-width:49%}
 .headline{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:20px 0 4px}
 .headline strong{font-weight:600;font-size:25px;color:var(--text);letter-spacing:-.03em}
@@ -63,7 +69,7 @@ footer{margin:40px 0 55px;border-top:1px solid var(--line);padding-top:24px}foot
 #follows{margin:0 0 42px}
 #follows td:last-child{color:var(--teal)}
 @media(max-width:695px){
-.filters{gap:10px;margin:16px 0 12px}.filters select{font-size:13px;min-width:0;padding:7px}
+.filters{gap:8px;margin:12px 0}.period{order:-1;width:100%;margin:0}.period button{font-size:13px;flex:1;padding:6px 0}.filters select{flex:1;font-size:13px;min-width:0;padding:7px;max-width:none}
 .headline{gap:2px;align-items:flex-start;flex-direction:column;margin:12px 0 6px}.headline strong{font-size:22px}
 .headline small{font-size:12px}.readout small{font-size:11px}.readout{min-height:42px}
 #follows th:first-child{width:40%}

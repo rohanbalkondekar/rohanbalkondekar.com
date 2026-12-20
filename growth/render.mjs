@@ -22,6 +22,7 @@ const reading = (n, t) =>
 const notes = [
   "I count a video once, on the first day I post it. Each place I share it adds a post. YouTube includes full videos and Shorts. One LinkedIn post was a chart.",
   "The total at the top counts plays on videos in this series. Each platform counts views differently. I leave out impressions, X post views and any count I can’t verify.",
+  "Cumulative charts add the reported counts from 10 December through each date. Daily charts show just that day. I leave missing readings out and mark partial days.",
   "Daily views and follows cover my whole account on each platform, including older posts. I use the reporting dates the platforms give me. A dash means there’s no reading. The time under each total is in Kuala Lumpur.",
   "For net change, I use each platform’s report or subtract yesterday’s follower count from today’s. I skip gaps between readings.",
   "The same person can watch twice or follow me in several places. Follower totals include subscribers and people who followed me before I started. A new follow can come from any post or from a profile visit.",
@@ -37,6 +38,26 @@ const platforms = (rows) =>
   new Intl.ListFormat("en").format(keys(rows).map((k) => names[k]));
 const sum = (rows, metric) =>
   rows.length ? rows.reduce((n, r) => n + r[metric], 0) : null;
+
+function runningTotals(days, metric) {
+  let running = 0;
+  return days.map((p) => {
+    running += p.value;
+    const total = metric === "net" ? signed(running) : count(running);
+    return {
+      ...p,
+      value: running,
+      label:
+        date(p.day) +
+        " · " +
+        total +
+        " so far · " +
+        signed(p.value) +
+        " that day",
+      detail: p.detail + (p.partial ? " · Partial" : ""),
+    };
+  });
+}
 
 function trends(d) {
   const today = new Date(Date.parse(d.updatedAt) + 8 * 3600000)
@@ -92,12 +113,12 @@ function trends(d) {
       const scope = key === "all" ? platforms(filtered) : names[key];
       const info =
         metric === "views"
-          ? "These platforms report daily plays across all my videos. The total at the top covers this series."
+          ? "These accounts report plays by day, including older videos. Choose Series total for all measured posts in this series."
           : metric === "net"
             ? "Net change comes from platform reports or the difference between consecutive daily follower counts."
-            : "This counts new followers and subscribers. Net change also accounts for unfollows.";
+            : "New follows include subscribers. Choose Net change to subtract unfollows where reported.";
       const lastComplete = data.findLastIndex((p) => !p.partial);
-      variants.push({
+      const daily = {
         metric,
         key,
         data,
@@ -108,10 +129,19 @@ function trends(d) {
           " " +
           unit(metric === "views" ? "account views" : name, n),
         subtitle: range(filtered) + " · " + scope,
-        note:
-          info +
-          (hasPartial ? " Striped bars mark today or missing platforms." : ""),
-      });
+        note: info + (hasPartial ? " Striped bars mark partial days." : ""),
+      };
+      variants.push(
+        {
+          ...daily,
+          data: runningTotals(data, metric),
+          selected: data.length - 1,
+          cumulative: true,
+          period: "cumulative",
+          note: info + (hasPartial ? " Dashed circles mark partial days." : ""),
+        },
+        { ...daily, period: "daily" },
+      );
     }
     return variants;
   }
@@ -187,7 +217,7 @@ function trends(d) {
 }
 
 function graph(s) {
-  const data = s.data.slice(-30),
+  const data = s.cumulative ? s.data : s.data.slice(-30),
     values = data.map((p) => p.value),
     peak = Math.max(1, ...values);
   const step = 10 ** Math.max(0, Math.floor(Math.log10(peak)) - 1);
@@ -209,14 +239,14 @@ function graph(s) {
     .join(" ");
   const ticks = [data[0], data.at(-1)];
   const mid = data.find((p) => Math.abs(x(p) - 50) <= 6);
-  if (mid) ticks.push(mid);
+  if (mid && !ticks.includes(mid)) ticks.push(mid);
   const width = Math.min(12, 72 / (1 + span / 86400000));
   return `<div class="headline"><strong>${s.heading}</strong><small>${s.subtitle}</small></div>
  <div class="graph ${s.cumulative ? "cumulative" : "bars"}">
    <div class="axis" aria-hidden="true">${axis.map((v) => `<span style="top:${y(v)}%">${count(v)}</span>`).join("")}</div>
    <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
      ${axis.map((v) => `<path class="grid" d="M0 ${y(v)} H100"/>`).join("")}
-     ${s.cumulative ? `<path class="area" d="${path} L${x(data.at(-1))} 94 H${x(data[0])} Z"/><path class="line" d="${path}"/>` : ""}
+     ${s.cumulative ? `<path class="area" d="${path} L${x(data.at(-1))} ${y(0)} H${x(data[0])} Z"/><path class="line" d="${path}"/>` : ""}
    </svg>
    ${data.map((p) => `<button type="button" class="point${p.partial ? " partial" : ""}" style="left:${x(p)}%;${s.cumulative ? `top:${y(p.value)}%` : `--top:${Math.min(y(0), y(p.value))}%;--height:${Math.abs(y(0) - y(p.value))}%;width:${width * 1.32}%`}" aria-label="${p.label}" aria-description="${p.detail}" data-detail="${p.detail}" aria-pressed="${p === active}"></button>`).join("")}
    ${data
@@ -227,11 +257,11 @@ function graph(s) {
      .join("")}
  </div>
  <div class="readout" aria-live="polite"><output>${active.label}</output><small>${active.detail}</small></div>
- <p class="explain">${s.note}${s.data.length > 30 ? " The chart shows the latest 30 readings." : ""}</p>`;
+ <p class="explain">${s.note}${!s.cumulative && s.data.length > 30 ? " The chart shows the latest 30 readings." : ""}</p>`;
 }
 
 const choices = {
-  views: "Daily views",
+  views: "Account views",
   history: "Series total",
   gained: "New follows",
   net: "Net change",
@@ -239,17 +269,23 @@ const choices = {
 };
 function chart({ name, series }, i) {
   const modes = [...new Set(series.map((v) => v.metric))];
+  const periods = series.some((v) => v.period)
+    ? `<div class="period" role="group" aria-label="Chart type">
+        <button type="button" data-period="cumulative" aria-pressed="true">Cumulative</button>
+        <button type="button" data-period="daily" aria-pressed="false">Daily</button>
+      </div>`
+    : "";
   return `<section id="plot-${i}" class="plot" aria-label="${name}">
  <div class="filters">${modes.length > 1 ? `<select aria-label="Measure" class="mode">${modes.map((key) => `<option value="${key}">${choices[key]}</option>`).join("")}</select>` : ""}
  ${modes
    .map((key) => {
-     const m = series.filter((s) => s.metric === key);
+     const m = series.filter((s) => s.metric === key && s.period !== "daily");
      return m.length > 1
        ? `<select aria-label="Platform" data-for="${key}" ${key === modes[0] ? "" : "hidden"}>${m.map((s) => `<option value="${s.key}">${s.name}</option>`).join("")}</select>`
        : "";
    })
-   .join("")}</div>
- ${series.map((v, j) => `<div class="variant" data-mode="${v.metric}" data-key="${v.key}" ${j ? "hidden" : ""}>${graph(v)}</div>`).join("")}
+   .join("")}${periods}</div>
+ ${series.map((v, j) => `<div class="variant" data-mode="${v.metric}" data-key="${v.key}" data-period="${v.period ?? ""}" ${j ? "hidden" : ""}>${graph(v)}</div>`).join("")}
  </section>`;
 }
 
@@ -290,7 +326,7 @@ export function page(d) {
     growth = growthRows(d);
   const withGains = growth.filter((r) => r.gained != null);
   const gains = withGains.length
-    ? `<a class="gains" href="#follows">${count(sum(withGains, "gained"))} new on ${withGains.length} ${withGains.length === 1 ? "account" : "accounts"} ↓</a>`
+    ? `<a class="gains" href="#followers">${count(sum(withGains, "gained"))} new on ${withGains.length} ${withGains.length === 1 ? "account" : "accounts"} ↓</a>`
     : "";
   const stat = (value, name, desc) =>
     `<div><dt>${name}</dt><dd>${count(value)}</dd><small>${desc}</small></div>`;
@@ -311,8 +347,8 @@ export function page(d) {
     <p class="kicker">Since 10 December 2026</p>
     <h1>Building in <span>public.</span></h1>
     <p class="intro">I started posting a video a day while building VibeGrow. Here’s how it’s going.</p>
-    <dl>${stat(t.videos, "Videos", "Original episodes")}${stat(t.posts, "Posts", `${d.platforms.length} platforms`)}${stat(t.views, "Video views", `${t.covered} of ${t.posts} posts measured`)}${stat(t.followers, "Followers", `${t.accounts} accounts, incl. YouTube${gains}`)}</dl>
-    <div class="timeline" id="timeline">
+    <dl>${stat(t.videos, "Videos", "Original episodes")}${stat(t.posts, "Posts", `${d.platforms.length} platforms`)}${stat(t.views, "Series views", `${t.covered} of ${t.posts} posts measured`)}${stat(t.followers, "Total followers", `${t.accounts} accounts, incl. YouTube${gains}`)}</dl>
+    <div class="timeline" id="timeline"><span id="followers"></span><span id="video-views"></span><span id="videos"></span>
       <div class="tabs" aria-label="Pick a metric" role="group">${charts.map((s, i) => `<button type="button" aria-controls="plot-${i}" aria-pressed="${!i}">${s.name}</button>`).join("")}</div>
       ${charts.map(chart).join("")}
     </div>
@@ -335,7 +371,10 @@ export function page(d) {
           document.getElementById(el.getAttribute('aria-controls')).hidden=el!==tab;
         }
       }
-      for(const tab of tabs)tab.onclick=()=>select(tab);
+      for(const tab of tabs)tab.onclick=()=>{
+        select(tab);
+        history.replaceState(null,'','#'+tab.textContent.toLowerCase().split(' ').join('-'));
+      };
       const choose=()=>select(tabs.find(b=>b.textContent.toLowerCase().split(" ").join("-")===location.hash.slice(1))||tabs[0]);
       choose();
       window.addEventListener("hashchange",choose);
@@ -343,6 +382,14 @@ export function page(d) {
         const mode=plot.querySelector('.mode');
         const filters=plot.querySelectorAll('select[data-for]');
         const panels=[...plot.querySelectorAll('.variant')];
+        const toggle=plot.querySelector('.period');
+        const switches=[...plot.querySelectorAll('button[data-period]')];
+        let period='cumulative';
+        for(const button of switches) button.onclick=()=>{
+          period=button.dataset.period;
+          for(const option of switches)option.setAttribute('aria-pressed',option===button);
+          plot.onchange();
+        };
         plot.onchange=()=>{
           const metric=mode?.value||panels[0].dataset.mode;
           let key='all';
@@ -350,7 +397,8 @@ export function page(d) {
             f.hidden=f.dataset.for!==metric;
             if(!f.hidden)key=f.value;
           }
-          for(const panel of panels)panel.hidden=panel.dataset.key!==key||panel.dataset.mode!==metric;
+          if(toggle)toggle.hidden=!panels.some(v=>v.dataset.mode===metric && v.dataset.period);
+          for(const panel of panels)panel.hidden=panel.dataset.key!==key||panel.dataset.mode!==metric||(panel.dataset.period && panel.dataset.period!==period);
         };
         plot.onchange();
         for(const panel of panels){
@@ -368,6 +416,32 @@ export function page(d) {
     </script></body></html>`;
 }
 
+function runningTable(d) {
+  const groups = trends(d)
+    .flatMap((g) => g.series)
+    .filter((s) => s.key === "all" && s.period === "cumulative");
+  if (!groups.length) return "";
+  const byDate = new Map();
+  for (const s of groups)
+    for (const p of s.data) {
+      if (!byDate.has(p.day)) byDate.set(p.day, {});
+      byDate.get(p.day)[s.metric] = count(p.value) + (p.partial ? "*" : "");
+    }
+  return `## Cumulative growth
+
+Each column adds the reported counts through that date. An asterisk marks a partial day. A dash means no reading for that date.
+
+| Date | Account views | New follows | Net change |
+| --- | ---: | ---: | ---: |
+${[...byDate]
+  .sort(([a], [b]) => a.localeCompare(b))
+  .map(
+    ([day, r]) =>
+      `| ${day} | ${r.views ?? "—"} | ${r.gained ?? "—"} | ${r.net ?? "—"} |`,
+  )
+  .join("\n")}`;
+}
+
 export function markdown(d) {
   const t = d.total;
   return `# Video growth · Rohan Balkondekar
@@ -377,6 +451,8 @@ export function markdown(d) {
 [Page](${site}/growth) · [JSON](${site}/growth/api) · Series updated ${d.updatedAt}
 
 Since 10 December 2026, I’ve shared ${t.videos} videos across ${t.posts} posts. ${t.covered} posts have a measured video view count. They add up to ${count(t.views)} plays. ${t.accounts} accounts have ${count(t.followers)} followers and subscribers in total.
+
+${runningTable(d)}
 
 | Platform | Posts | Measured | Video views | Latest views reading (MYT) | Followers | Audience reading (MYT) |
 | --- | ---: | ---: | ---: | --- | ---: | --- |

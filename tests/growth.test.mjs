@@ -176,3 +176,38 @@ test("account-day plays and follow events never inflate series totals", async ()
   assert.match(markdown(d), /LinkedIn \| — \| 12 \| — \| —/);
   assert.match(markdown(d), /TikTok \| — \| — \| — \| 0/);
 });
+
+test("start with running totals, keep daily figures and never add snapshots or interpolate dates", async () => {
+  const d = await publicData(
+    {
+      ...input,
+      daily: [
+        {
+          day: "2026-12-12",
+          network: "x",
+          views: 50,
+          gained: 0,
+          lost: 3,
+          net: -3,
+        },
+        { day, network: "x", views: 30, gained: 4, lost: 1, net: 3 },
+        { day, network: "li", gained: 5 },
+      ],
+      history: [{ day, covered: 2, views: 60 }, ...input.history],
+    },
+    async () => {
+      throw Error("offline");
+    },
+  );
+  const html = page(d);
+  assert.match(html, /data-period="cumulative" aria-pressed="true">Cumulative/);
+  assert.match(html, /data-period="daily" aria-pressed="false">Daily/);
+  assert.match(html, /12 Dec · 80 so far · \+50 that day/);
+  assert.match(html, /12 Dec · 9 so far · 0 that day/);
+  assert.match(html, /12 Dec · 0 so far · -3 that day/);
+  assert.doesNotMatch(html, /11 Dec · .*?so far/);
+  assert.match(html, /12 Dec · 50 views/);
+  assert.match(html, /100 series views/);
+  assert.doesNotMatch(html, /160 series views/);
+  assert.match(markdown(d), /2026-12-12 \| 80 \| 9\* \| 0/);
+});
