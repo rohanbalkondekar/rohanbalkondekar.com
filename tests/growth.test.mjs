@@ -118,3 +118,61 @@ test("retain dated observations on a failed refresh and reject an older write", 
   assert.equal(await save(async () => [], input), false);
   assert.equal(await save(async () => [{ measured: at }], input), true);
 });
+
+const day = "2026-12-10";
+test("daily counts allow measured zero and a loss, never unknown metadata or double counting", () => {
+  const row = { day, network: "x", views: 0, gained: 1, lost: 2, net: -1 };
+  const ok = (daily) => schema.safeParse({ ...input, daily }).success;
+  assert.equal(ok([row, { day, network: "li", gained: 3 }]), true);
+  for (const bad of [
+    [row, row],
+    [{ ...row, postId: "private" }],
+    [{ ...row, network: "th" }],
+    [{ ...row, gained: -1 }],
+    [{ ...row, net: 1 }],
+    [{ ...row, day: "2026-12-09" }],
+    [{ ...row, day: "2026-12-27" }],
+    [{ day, network: "tk" }],
+    [{ ...row, views: 0.5 }],
+  ])
+    assert.equal(ok(bad), false);
+});
+test("account-day plays and follow events never inflate series totals", async () => {
+  const d = await publicData(
+    {
+      ...input,
+      daily: [
+        { day, network: "li", gained: 12 },
+        { day, network: "x", views: 490, gained: 0, lost: 1, net: -1 },
+        { day, network: "tk", net: 0 },
+        {
+          day: "2026-12-11",
+          network: "yt",
+          views: 100,
+          gained: 1,
+          lost: 0,
+          net: 1,
+        },
+        {
+          day: "2026-12-11",
+          network: "x",
+          views: 0,
+          gained: 1,
+          lost: 2,
+          net: -1,
+        },
+      ],
+    },
+    async () => {
+      throw Error("offline");
+    },
+  );
+  assert.equal(d.total.views, 100);
+  assert.equal(d.total.followers, 0);
+  assert.match(page(d), /590 account views/);
+  assert.match(page(d), /14 new follows/);
+  assert.match(page(d), /-1 net change/);
+  assert.match(page(d), /11 Dec · 2 new follows · Partial/);
+  assert.match(markdown(d), /LinkedIn \| — \| 12 \| — \| —/);
+  assert.match(markdown(d), /TikTok \| — \| — \| — \| 0/);
+});

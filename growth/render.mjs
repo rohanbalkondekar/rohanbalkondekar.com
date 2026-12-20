@@ -20,82 +20,277 @@ const when = (t) => (t ? local.format(new Date(t)) : "—");
 const reading = (n, t) =>
   `${count(n)}${t ? `<time datetime="${t}">${when(t)}</time>` : ""}`;
 const notes = [
-  "I count each video once, on the day I first posted it. Sharing it on another platform adds a post. YouTube includes full videos and Shorts. One LinkedIn post was a chart.",
-  "Views are plays reported by YouTube, Instagram, TikTok, Facebook, LinkedIn and X. Each platform counts differently. I leave out impressions, X post views and any count I can’t verify.",
-  "The same person can watch twice or follow me on several platforms. Follower totals include YouTube subscribers and people who followed me before I started the series.",
-  "Each point uses the latest readings available that day. A new source can increase the total. A dash means I don’t have a reading. All times are in Kuala Lumpur.",
+  "I count a video once, on the first day I post it. Each place I share it adds a post. YouTube includes full videos and Shorts. One LinkedIn post was a chart.",
+  "The total at the top counts plays on videos in this series. Each platform counts views differently. I leave out impressions, X post views and any count I can’t verify.",
+  "Daily views and follows cover my whole account on each platform, including older posts. I use the reporting dates the platforms give me. A dash means there’s no reading. The time under each total is in Kuala Lumpur.",
+  "The same person can watch twice or follow me in several places. Follower totals include subscribers and people who followed me before I started. A new follow can come from any post or from a profile visit.",
 ];
+const signed = (n) => (n > 0 ? "+" + count(n) : count(n));
+const range = (xs) =>
+  xs[0].day === xs.at(-1).day
+    ? date(xs[0].day)
+    : date(xs[0].day) + " – " + date(xs.at(-1).day);
+const keys = (rows) =>
+  Object.keys(names).filter((k) => rows.some((r) => r.network === k));
+const platforms = (rows) =>
+  new Intl.ListFormat("en").format(keys(rows).map((k) => names[k]));
+const sum = (rows, metric) =>
+  rows.length ? rows.reduce((n, r) => n + r[metric], 0) : null;
 
-function series(d) {
+function trends(d) {
+  const today = new Date(Date.parse(d.updatedAt) + 8 * 3600000)
+    .toISOString()
+    .slice(0, 10);
+  const rows = [...(d.daily ?? [])].sort((a, b) => a.day.localeCompare(b.day));
+  function byDay(metric) {
+    const valid = rows.filter((r) => r[metric] != null);
+    if (!valid.length) return [];
+    const variants = [];
+    const name = { views: "views", gained: "new follows", net: "net change" }[
+      metric
+    ];
+    const unit = (label, n) => (n === 1 ? label.replace(/s$/, "") : label);
+    for (const key of ["all", ...keys(valid)]) {
+      const filtered = valid.filter((r) => key === "all" || r.network === key);
+      const accounts = keys(filtered);
+      const days = new Map();
+      for (const row of filtered) {
+        if (!days.has(row.day)) days.set(row.day, []);
+        days.get(row.day).push(row);
+      }
+      const data = [...days].map(([day, points]) => {
+        const partial = day === today || points.length < accounts.length;
+        const value = sum(points, metric);
+        const detail = points
+          .map((p) => {
+            if (
+              metric === "net" &&
+              p.lost != null &&
+              p.gained != null &&
+              key !== "all"
+            )
+              return count(p.gained) + " gained · " + count(p.lost) + " lost";
+            return (
+              names[p.network] +
+              " " +
+              (metric === "net" ? signed(p[metric]) : count(p[metric]))
+            );
+          })
+          .join(" · ");
+        const label =
+          date(day) +
+          " · " +
+          (metric === "net" ? signed(value) : count(value)) +
+          " " +
+          unit(name, value) +
+          (partial ? " · Partial" : "");
+        return { day, value, label, detail, partial };
+      });
+      const n = sum(filtered, metric);
+      const hasPartial = data.some((p) => p.partial);
+      const scope = key === "all" ? platforms(filtered) : names[key];
+      const info =
+        metric === "views"
+          ? "These platforms report daily plays across all my videos. The total at the top covers this series."
+          : metric === "net"
+            ? "Net change includes only dates with a reported balance or both gains and losses."
+            : "This counts new followers and subscribers. Net change also accounts for unfollows.";
+      const lastComplete = data.findLastIndex((p) => !p.partial);
+      variants.push({
+        metric,
+        key,
+        data,
+        selected: lastComplete < 0 ? data.length - 1 : lastComplete,
+        name: key === "all" ? "All reporting" : names[key],
+        heading:
+          (metric === "net" ? signed(n) : count(n)) +
+          " " +
+          unit(metric === "views" ? "account views" : name, n),
+        subtitle: range(filtered) + " · " + scope,
+        note:
+          info +
+          (hasPartial ? " Striped bars mark today or missing platforms." : ""),
+      });
+    }
+    return variants;
+  }
+  const views = byDay("views"),
+    follows = byDay("gained"),
+    net = byDay("net");
+  function cumulative(metric, heading, note, list, suffix) {
+    if (!list.length) return [];
+    const data = list.map(({ day, value, extra }) => ({
+      day,
+      value,
+      label: date(day) + " · " + count(value) + " " + suffix,
+      detail: extra || "",
+    }));
+    return [
+      {
+        metric,
+        key: "all",
+        name: heading,
+        heading: count(data.at(-1).value) + " " + suffix,
+        subtitle: range(data),
+        data,
+        note,
+        selected: data.length - 1,
+        cumulative: true,
+      },
+    ];
+  }
   let n = 0;
+  const videos = cumulative(
+    "videos",
+    "Videos",
+    "Counted once, on the first day each video went out.",
+    d.releases.map((p) => ({ day: p.day, value: (n += p.count) })),
+    "videos published",
+  );
+  const history = cumulative(
+    "history",
+    "Series total",
+    "These are readings of the series total. Adding a source can increase the total even if nobody watched a new video.",
+    d.history.map((p) => ({
+      day: p.day,
+      value: p.views,
+      extra: count(p.covered) + " posts measured",
+    })),
+    "series views",
+  );
+  const audience = cumulative(
+    "audience",
+    "Total followers",
+    "Combined account readings include people who followed me before this series.",
+    d.audience.map((p) => ({
+      day: p.day,
+      value: p.followers,
+      extra: d.total.accounts + " accounts",
+    })),
+    "followers",
+  );
   return [
-    {
-      name: "Video views",
-      note: "Some of the increase comes from measuring more posts.",
-      data: d.history.map((p) => [
-        p.day,
-        p.views,
-        `${count(p.covered)} posts measured`,
-      ]),
-    },
-    {
-      name: "Videos",
-      note: "Counted once, on the first day each video went out.",
-      data: d.releases.map((p) => [p.day, (n += p.count), "videos published"]),
-    },
+    { name: "Video views", series: [...views, ...history] },
+    { name: "Videos", series: videos },
     {
       name: "Followers",
-      note:
-        d.audience.length < 2
-          ? "This is the first reading across these accounts. I’ll show the change once I have a second date."
-          : "Latest known counts for the same accounts on each date.",
-      data: d.audience.map((p) => [
-        p.day,
-        p.followers,
-        `${d.total.accounts} accounts`,
-      ]),
+      series: [
+        ...follows,
+        ...net,
+        ...(audience[0]?.data.length > 1 || (!follows.length && !net.length)
+          ? audience
+          : []),
+      ],
     },
-  ].filter((s) => s.data.length);
+  ].filter((g) => g.series.length);
 }
 
-function chart({ name, note, data }, i) {
-  const subset = data.slice(-30);
-  const peak = Math.max(...subset.map((p) => p[1]), 1);
+function graph(s) {
+  const data = s.data.slice(-30),
+    values = data.map((p) => p.value),
+    peak = Math.max(1, ...values);
   const step = 10 ** Math.max(0, Math.floor(Math.log10(peak)) - 1);
   const max = Math.ceil(peak / (2 * step)) * 2 * step;
-  const label = ([day, n, more]) =>
-    `${date(day)} · ${count(n)}${i === 0 ? " views" : i === 2 ? " followers" : ""} · ${more}`;
-  const first = Date.parse(subset[0][0]),
-    last = Date.parse(subset.at(-1)[0]);
-  const pos = (d) =>
-    first === last ? 50 : 5 + (90 * (Date.parse(d) - first)) / (last - first);
-  const y = (n) => 94 - (n / max) * 82;
-  const path = subset
-    .map(([d, n], j) => `${j ? "L" : "M"}${pos(d)} ${y(n)}`)
+  const min = Math.min(...values, 0);
+  const axis = min < 0 ? [max, 0, min] : [max, max / 2, 0];
+  const first = Date.parse(data[0].day),
+    span = Date.parse(data.at(-1).day) - first;
+  const margin = Math.min(8, Math.max(4, 50 / (1 + span / 86400000)));
+  const x = (p) =>
+    span
+      ? margin + ((100 - 2 * margin) * (Date.parse(p.day) - first)) / span
+      : 50;
+  const y = (v) => 94 - (82 * (v - min)) / (max - min);
+  const selected = s.data[s.selected] ?? data.at(-1);
+  const active = data.includes(selected) ? selected : data.at(-1);
+  const path = data
+    .map((p, j) => (j ? "L" : "M") + x(p) + " " + y(p.value))
     .join(" ");
-  const lastLabel = label(subset.at(-1)).replace(
-    " · videos published",
-    " videos published",
-  );
+  const ticks = [data[0], data.at(-1)];
+  const mid = data.find((p) => Math.abs(x(p) - 50) <= 6);
+  if (mid) ticks.push(mid);
+  const width = Math.min(12, 72 / (1 + span / 86400000));
+  return `<div class="headline"><strong>${s.heading}</strong><small>${s.subtitle}</small></div>
+ <div class="graph ${s.cumulative ? "cumulative" : "bars"}">
+   <div class="axis" aria-hidden="true">${axis.map((v) => `<span style="top:${y(v)}%">${count(v)}</span>`).join("")}</div>
+   <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
+     ${axis.map((v) => `<path class="grid" d="M0 ${y(v)} H100"/>`).join("")}
+     ${s.cumulative ? `<path class="area" d="${path} L${x(data.at(-1))} 94 H${x(data[0])} Z"/><path class="line" d="${path}"/>` : ""}
+   </svg>
+   ${data.map((p) => `<button type="button" class="point${p.partial ? " partial" : ""}" style="left:${x(p)}%;${s.cumulative ? `top:${y(p.value)}%` : `--top:${Math.min(y(0), y(p.value))}%;--height:${Math.abs(y(0) - y(p.value))}%;width:${width * 1.32}%`}" aria-label="${p.label}" aria-description="${p.detail}" data-detail="${p.detail}" aria-pressed="${p === active}"></button>`).join("")}
+   ${data
+     .filter((p) => ticks.includes(p))
+     .map(
+       (p) => `<span class="tick" style="left:${x(p)}%">${date(p.day)}</span>`,
+     )
+     .join("")}
+ </div>
+ <div class="readout" aria-live="polite"><output>${active.label}</output><small>${active.detail}</small></div>
+ <p class="explain">${s.note}${s.data.length > 30 ? " The chart shows the latest 30 readings." : ""}</p>`;
+}
+
+const choices = {
+  views: "Daily views",
+  history: "Series total",
+  gained: "New follows",
+  net: "Net change",
+  audience: "Total followers",
+};
+function chart({ name, series }, i) {
+  const modes = [...new Set(series.map((v) => v.metric))];
   return `<section id="plot-${i}" class="plot" aria-label="${name}">
-    <output aria-live="polite">${lastLabel}</output>
-    <div class="graph">
-      <div class="axis" aria-hidden="true"><span>${count(max)}</span><span>${count(max / 2)}</span><span>0</span></div>
-      <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
-        ${[12, 53, 94].map((y) => `<path class="grid" d="M0 ${y} H100"/>`).join("")}
-        <path class="area" d="${path} L${pos(subset.at(-1)[0])} 94 H${pos(subset[0][0])} Z"/>
-        <path class="line" d="${path}"/>
-      </svg>
-      ${subset.map(([day, n, more], j) => `<button type="button" class="point" style="left:${pos(day)}%;top:${y(n)}%" aria-label="${label([day, n, more]).replace(" · videos published", " videos published")}" aria-pressed="${j === subset.length - 1}"></button>`).join("")}
-      ${subset.map(([d], j) => (j === 0 || j === subset.length - 1 || subset.length <= 5 || j === Math.floor(subset.length / 2) ? `<span class="tick" style="left:${pos(d)}%">${date(d)}</span>` : "")).join("")}
-    </div>
-    <p class="explain">${note}</p>
-  </section>`;
+ <div class="filters">${modes.length > 1 ? `<select aria-label="Measure" class="mode">${modes.map((key) => `<option value="${key}">${choices[key]}</option>`).join("")}</select>` : ""}
+ ${modes
+   .map((key) => {
+     const m = series.filter((s) => s.metric === key);
+     return m.length > 1
+       ? `<select aria-label="Platform" data-for="${key}" ${key === modes[0] ? "" : "hidden"}>${m.map((s) => `<option value="${s.key}">${s.name}</option>`).join("")}</select>`
+       : "";
+   })
+   .join("")}</div>
+ ${series.map((v, j) => `<div class="variant" data-mode="${v.metric}" data-key="${v.key}" ${j ? "hidden" : ""}>${graph(v)}</div>`).join("")}
+ </section>`;
+}
+
+function growthRows(d) {
+  const rows = [...(d.daily ?? [])]
+    .filter((p) => p.gained != null || p.net != null || p.lost != null)
+    .sort((a, b) => a.day.localeCompare(b.day));
+  return keys(rows)
+    .map((k) => {
+      const group = rows.filter((p) => p.network === k);
+      const value = (metric) =>
+        sum(
+          group.filter((p) => p[metric] != null),
+          metric,
+        );
+      return {
+        name: names[k],
+        dates: range(group),
+        gained: value("gained"),
+        lost: value("lost"),
+        net: value("net"),
+      };
+    })
+    .sort((a, b) => (b.gained ?? -1) - (a.gained ?? -1));
+}
+
+function changeTable(rows) {
+  if (!rows.length) return "";
+  return `<section id="follows"><h2>Follower growth</h2>
+ <p>New follows and unfollows across each account. I can only show net growth where I have both counts or the platform reports it directly.</p>
+ <table><thead><tr><th>Platform</th><th>New</th><th>Lost</th><th>Net</th></tr></thead>
+ <tbody>${rows.map((r) => `<tr><th scope="row">${r.name}<small>${r.dates}</small></th><td>${count(r.gained)}</td><td>${count(r.lost)}</td><td>${signed(r.net)}</td></tr>`).join("")}</tbody></table></section>`;
 }
 
 export function page(d) {
   const t = d.total,
-    charts = series(d);
+    charts = trends(d),
+    growth = growthRows(d);
+  const withGains = growth.filter((r) => r.gained != null);
+  const gains = withGains.length
+    ? `<a class="gains" href="#follows">${count(sum(withGains, "gained"))} new on ${withGains.length} ${withGains.length === 1 ? "account" : "accounts"} ↓</a>`
+    : "";
   const stat = (value, name, desc) =>
     `<div><dt>${name}</dt><dd>${count(value)}</dd><small>${desc}</small></div>`;
   const rows = [...d.platforms].sort(
@@ -115,11 +310,12 @@ export function page(d) {
     <p class="kicker">Since 10 December 2026</p>
     <h1>Building in <span>public.</span></h1>
     <p class="intro">I started posting a video a day while building VibeGrow. Here’s how it’s going.</p>
-    <dl>${stat(t.videos, "Videos", "Original episodes")}${stat(t.posts, "Posts", `${d.platforms.length} platforms`)}${stat(t.views, "Video views", `${t.covered} of ${t.posts} posts measured`)}${stat(t.followers, "Followers", `${t.accounts} accounts, incl. YouTube`)}</dl>
-    <div class="timeline">
+    <dl>${stat(t.videos, "Videos", "Original episodes")}${stat(t.posts, "Posts", `${d.platforms.length} platforms`)}${stat(t.views, "Video views", `${t.covered} of ${t.posts} posts measured`)}${stat(t.followers, "Followers", `${t.accounts} accounts, incl. YouTube${gains}`)}</dl>
+    <div class="timeline" id="timeline">
       <div class="tabs" aria-label="Pick a metric" role="group">${charts.map((s, i) => `<button type="button" aria-controls="plot-${i}" aria-pressed="${!i}">${s.name}</button>`).join("")}</div>
       ${charts.map(chart).join("")}
     </div>
+    ${changeTable(growth)}
     <section><h2>By platform</h2>
       <p>Latest readings in Kuala Lumpur time. A dash means no reading.</p>
       <table><thead><tr><th>Platform</th><th>Posts</th><th>Video views</th><th>Followers</th></tr></thead>
@@ -127,7 +323,7 @@ export function page(d) {
     </section>
     <details><summary>How I count these</summary>${notes.map((x) => `<p>${x}</p>`).join("")}</details>
     <footer>
-      <p>Series updated <time datetime="${d.updatedAt}">${when(d.updatedAt)} MYT</time>. The series updates when I refresh my release stats. This page also checks recent YouTube plays and Bluesky followers on visits, with a 15-minute cache. If a source is unavailable, its last reading stays visible.</p>
+      <p>Series updated <time datetime="${d.updatedAt}">${when(d.updatedAt)} MYT</time>. I refresh the series and daily figures when I check the accounts. This page also checks recent YouTube plays and Bluesky followers on visits, with a 15-minute cache. If a source is unavailable, its last reading stays visible.</p>
       <nav><a href="/founder-notes">Founder notes</a><a href="/growth/api">JSON</a><a href="/growth.md">Markdown</a></nav>
     </footer></main>
     <script>
@@ -139,15 +335,33 @@ export function page(d) {
         }
       }
       for(const tab of tabs)tab.onclick=()=>select(tab);
-      select(tabs[0]);
+      const choose=()=>select(tabs.find(b=>b.textContent.toLowerCase().split(" ").join("-")===location.hash.slice(1))||tabs[0]);
+      choose();
+      window.addEventListener("hashchange",choose);
       for(const plot of document.querySelectorAll('.plot')){
-        const points=[...plot.querySelectorAll('.point')];
-        for(const [i,pt] of points.entries()){
-          pt.onclick=pt.onfocus=pt.onpointerenter=()=>{
-            points.forEach(el=>el.setAttribute('aria-pressed',el===pt));
-            plot.querySelector('output').textContent=pt.getAttribute('aria-label');
-          };
-          pt.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();points[i+(e.key==='ArrowLeft'?-1:1)]?.focus()}};
+        const mode=plot.querySelector('.mode');
+        const filters=plot.querySelectorAll('select[data-for]');
+        const panels=[...plot.querySelectorAll('.variant')];
+        plot.onchange=()=>{
+          const metric=mode?.value||panels[0].dataset.mode;
+          let key='all';
+          for(const f of filters){
+            f.hidden=f.dataset.for!==metric;
+            if(!f.hidden)key=f.value;
+          }
+          for(const panel of panels)panel.hidden=panel.dataset.key!==key||panel.dataset.mode!==metric;
+        };
+        plot.onchange();
+        for(const panel of panels){
+          const points=[...panel.querySelectorAll('.point')];
+          for(const [i,pt] of points.entries()){
+            pt.onclick=pt.onfocus=pt.onpointerenter=()=>{
+              points.forEach(el=>el.setAttribute('aria-pressed',el===pt));
+              panel.querySelector('output').textContent=pt.getAttribute('aria-label');
+              panel.querySelector('.readout small').textContent=pt.dataset.detail;
+            };
+            pt.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();points[i+(e.key==='ArrowLeft'?-1:1)]?.focus()}};
+          }
         }
       }
     </script></body></html>`;
@@ -167,12 +381,44 @@ Since 10 December 2026, I’ve shared ${t.videos} videos across ${t.posts} posts
 | --- | ---: | ---: | ---: | --- | ---: | --- |
 ${d.platforms.map((r) => `| ${names[r.network]} | ${r.posts} | ${r.covered} | ${count(r.views)} | ${when(r.viewsAt)} | ${count(r.followers)} | ${when(r.followersAt)} |`).join("\n")}
 
-${series(d)
+${
+  growthRows(d).length
+    ? `## Follower growth
+
+| Platform | Reporting dates | New | Lost | Net |
+| --- | --- | ---: | ---: | ---: |
+${growthRows(d)
   .map(
-    (s) =>
-      `## ${s.name}\n\n${s.data.map(([day, n, label]) => `- ${day} · ${count(n)} · ${label}`).join("\n")}`,
+    (r) =>
+      `| ${r.name} | ${r.dates} | ${count(r.gained)} | ${count(r.lost)} | ${signed(r.net)} |`,
   )
-  .join("\n\n")}
+  .join("\n")}`
+    : ""
+}
+
+${
+  d.daily?.length
+    ? `## Daily account activity
+
+These are platform reporting dates. A missing figure is unknown. Account views include older uploads.
+
+| Day | Platform | Video views | New | Lost | Net |
+| --- | --- | ---: | ---: | ---: | ---: |
+${d.daily.map((p) => `| ${p.day} | ${names[p.network]} | ${count(p.views)} | ${count(p.gained)} | ${count(p.lost)} | ${signed(p.net)} |`).join("\n")}`
+    : ""
+}
+
+## Series totals at each reading
+
+${d.history.map((p) => `- ${p.day} · ${count(p.views)} views on ${p.covered} measured posts`).join("\n")}
+
+## Videos published
+
+${d.releases.map((p) => `- ${p.day} · ${p.count}`).join("\n")}
+
+## Followers at each reading
+
+${d.audience.map((p) => `- ${p.day} · ${count(p.followers)} followers`).join("\n")}
 
 ## Method
 

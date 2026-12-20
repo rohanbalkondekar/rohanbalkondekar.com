@@ -39,6 +39,32 @@ const network = z
       (!["th", "bs"].includes(r.network) || !r.covered),
   );
 
+const daily = z
+  .array(
+    z
+      .strictObject({
+        network: z.enum(Object.keys(names)),
+        day: z.iso.date(),
+        views: count.optional(),
+        gained: count.optional(),
+        lost: count.optional(),
+        net: z.int().optional(),
+      })
+      .refine(
+        (r) =>
+          (r.views != null ||
+            r.gained != null ||
+            r.lost != null ||
+            r.net != null) &&
+          (r.views == null || !["bs", "th"].includes(r.network)) &&
+          (r.gained == null || r.lost == null || r.net === r.gained - r.lost),
+      ),
+  )
+  .max(10000)
+  .refine(
+    (rows) => new Set(rows.map((r) => r.day + r.network)).size === rows.length,
+  );
+
 export function totals(d) {
   const sum = (key) => d.platforms.reduce((n, r) => n + (r[key] ?? 0), 0);
   return {
@@ -55,6 +81,7 @@ export const schema = z
   .strictObject({
     updatedAt: at,
     platforms: z.array(network).length(Object.keys(names).length),
+    daily: daily.default([]),
     audience: dates({ followers: count }),
     releases: dates({ count: count.positive() }),
     history: dates({ views: count, covered: count.positive() }),
@@ -73,6 +100,14 @@ export const schema = z
       new Set(d.platforms.map((p) => p.network)).size ===
         Object.keys(names).length &&
       t.videos > 0 &&
+      d.daily.every(
+        (r) =>
+          r.day >= d.releases[0].day &&
+          r.day <=
+            new Date(Date.parse(d.updatedAt) + 8 * 3600000)
+              .toISOString()
+              .slice(0, 10),
+      ) &&
       t.videos <= t.posts &&
       t.covered > 0 &&
       d.history.at(-1)?.views === t.views &&
