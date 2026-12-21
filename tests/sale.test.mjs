@@ -1,6 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {
+import { sold } from "../app/sale/sold.mjs";
+
+// Keep pricing fixtures independent of the live inventory.
+const inventory = { ...sold };
+for (const name in sold) sold[name] = false;
+const {
   choicesFor,
   everything,
   items,
@@ -9,7 +14,34 @@ import {
   singles,
   sum,
   toggleChoices,
-} from "../app/sale/catalog.ts";
+} = await import("../app/sale/catalog.ts");
+Object.assign(sold, inventory);
+
+test("every listing has a sale switch", () => {
+  assert.deepEqual(
+    Object.keys(sold),
+    items.flatMap((i) => [i.name, ...i.parts.map((p) => p.name)]),
+  );
+});
+
+test("sold items are excluded from sets, quotes and bundle savings", async () => {
+  for (const name in sold) sold[name] = name === "PerySmith K2 Max";
+  const sale = await import("../app/sale/catalog.ts?vacuum");
+  assert.deepEqual(sale.choicesFor(sale.singles[3]), []);
+  assert.equal(sale.separate, 1310);
+  assert.equal(sale.retailTotal, 2949);
+  assert.equal(sale.quote(sale.everything).total, 1000);
+  sold["IKEA MARKUS chair"] = sold["Framed mirror"] = true;
+  const partial = await import("../app/sale/catalog.ts?partial");
+  assert.equal(partial.sets[2].price, 40);
+  assert.equal(partial.bundle, null);
+  assert.equal(partial.quote(partial.everything).total, 950);
+  assert.doesNotMatch(
+    decodeURIComponent(partial.quote(partial.everything).message),
+    /mirror|MARKUS|PerySmith/,
+  );
+  Object.assign(sold, inventory);
+});
 
 test("set components account for the whole price and link to a photo in the gallery", () => {
   for (const set of sets) {

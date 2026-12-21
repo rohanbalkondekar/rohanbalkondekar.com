@@ -2,6 +2,7 @@
 import { useRef, useState } from "react";
 import {
   items,
+  available,
   type Item,
   type Choice,
   choicesFor,
@@ -79,7 +80,8 @@ export default function Sale({
         <button
           className="view"
           aria-haspopup="dialog"
-          aria-label={i.name}
+          aria-label={i.name + (i.sold ? ", sold" : "")}
+          disabled={i.sold}
           aria-description={
             price(i.price) +
             (i.estimated ? ", estimated new price " : ", list price ") +
@@ -94,20 +96,23 @@ export default function Sale({
         >
           <span className="stage">
             <img src={photo(i.photos[0])} alt="" />
+            {i.sold && <span className="sold">Sold</span>}
           </span>
           <span className="name">{i.name}</span>
           <Prices item={i} />
         </button>
-        <button
-          className="select"
-          aria-label={
-            (full ? "Remove " : count ? "Complete " : "Add ") + i.name
-          }
-          aria-pressed={full || (count ? "mixed" : false)}
-          onClick={() => toggle(options)}
-        >
-          {full ? "✓" : count ? count + "/" + options.length : "+"}
-        </button>
+        {!i.sold && (
+          <button
+            className="select"
+            aria-label={
+              (full ? "Remove " : count ? "Complete " : "Add ") + i.name
+            }
+            aria-pressed={full || (count ? "mixed" : false)}
+            onClick={() => toggle(options)}
+          >
+            {full ? "✓" : count ? count + "/" + options.length : "+"}
+          </button>
+        )}
       </article>
     );
   }
@@ -117,18 +122,20 @@ export default function Sale({
         <h1>Moving sale</h1>
         <span>Kuala Lumpur · Pickup only</span>
       </header>
-      <section className="offer">
-        <button aria-haspopup="dialog" onClick={showBundle}>
-          <span>
-            <strong>Everything · {price(bundle)}</strong>
-            <small>
-              <s>{price(separate)}</s> separately · Save{" "}
-              {price(separate - bundle)}
-            </small>
-          </span>
-          <span className="action">Take everything →</span>
-        </button>
-      </section>
+      {bundle !== null && (
+        <section className="offer">
+          <button aria-haspopup="dialog" onClick={showBundle}>
+            <span>
+              <strong>All available items · {price(bundle)}</strong>
+              <small>
+                <s>{price(separate)}</s> separately · Save{" "}
+                {price(separate - bundle)}
+              </small>
+            </span>
+            <span className="action">Take all →</span>
+          </button>
+        </section>
+      )}
       <div className="grid">{singles.map(card)}</div>
       <section className="sets">
         <div className="row">
@@ -191,6 +198,13 @@ export default function Sale({
               <span>Sale</span>
             </div>
             {current.parts.map((part) => {
+              if (part.sold)
+                return (
+                  <div className="part" key={part.name}>
+                    <span>{part.name}</span>
+                    <span className="sold">Sold</span>
+                  </div>
+                );
               const picked = chosen.includes(part);
               return (
                 <button
@@ -225,7 +239,11 @@ export default function Sale({
               );
             })}
             <div className="set-total">
-              <strong>Whole set</strong>
+              <strong>
+                {group.length < current.parts.length
+                  ? "Remaining items"
+                  : "Whole set"}
+              </strong>
               <s>{price(current.retail)}</s>
               <b>{price(current.price)}</b>
             </div>
@@ -274,7 +292,11 @@ export default function Sale({
             {partial
               ? "Complete set · +" + price(current.price - sum(selected))
               : (complete ? "Remove" : "Add") +
-                (isSet ? " set" : "") +
+                (isSet
+                  ? group.length < current.parts.length
+                    ? " remaining items"
+                    : " set"
+                  : "") +
                 " · " +
                 price(current.price)}
           </button>
@@ -298,9 +320,9 @@ export default function Sale({
           </strong>
           <button onClick={back}>Back</button>
         </div>
-        {!all && total >= bundle && (
+        {bundle !== null && !all && total >= bundle && (
           <button className="upgrade" onClick={showBundle}>
-            Take everything for {price(bundle)}
+            Take all available items for {price(bundle)}
             {total > bundle ? " · Save " + price(total - bundle) : ""}
           </button>
         )}
@@ -330,7 +352,7 @@ export default function Sale({
         {all && (
           <details>
             <summary>Estimated cost new · {price(retailTotal)}</summary>
-            {items.map((i) => (
+            {available.map((i) => (
               <a
                 className="ref"
                 key={i.name}

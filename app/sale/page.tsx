@@ -2,8 +2,8 @@ import { bundle, price } from "./catalog";
 import Sale from "./Sale";
 const title = "KL moving sale · Rohan Balkondekar";
 const description =
-  price(bundle) +
-  " for everything, or pick individual items and sets. Pickup in Kuala Lumpur.";
+  (bundle ? price(bundle) + " for all available items. " : "") +
+  "Moving sale. Pickup in Kuala Lumpur.";
 export const metadata = {
   title,
   description,

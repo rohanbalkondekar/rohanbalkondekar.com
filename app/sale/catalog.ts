@@ -1,8 +1,9 @@
+import { sold } from "./sold.mjs";
 const ikea = (slug: string) => "https://www.ikea.com/my/en/p/" + slug + "/";
 type Photo = number | string;
 export const photo = (id: Photo) => "/img/sale/" + id + ".webp";
 export const price = (amount: number) => "RM " + amount.toLocaleString("en-MY");
-export const bundle = 1000;
+
 export type Choice = { name: string; price: number; retail: number };
 type Part = Choice & {
   photo: Photo;
@@ -34,12 +35,22 @@ function item(
   estimated = false,
   parts: Part[] = [],
 ) {
+  const listedParts = parts.map((part) => ({
+    ...part,
+    sold: sold[name] || sold[part.name],
+  }));
+  const remaining = listedParts.filter((part) => !part.sold);
+  if (remaining.length) {
+    price = sum(remaining);
+    retail = sum(remaining, "retail");
+  }
   return {
     name,
+    sold: sold[name] || (parts.length > 0 && !remaining.length),
     price,
     retail,
     estimated,
-    parts,
+    parts: listedParts,
     note,
     reference,
     url,
@@ -203,12 +214,18 @@ export const sets = [
   ),
 ];
 export const items = [...singles, ...sets];
-export const separate = sum(items);
-export const retailTotal = sum(items, "retail");
+export const available = items.filter((item) => !item.sold);
+export const separate = sum(available);
+export const bundle = separate > 1000 ? 1000 : null;
+export const retailTotal = sum(available, "retail");
 
 export type Item = (typeof items)[number];
 export const choicesFor = (item: Item): Choice[] =>
-  item.parts.length ? item.parts : [item];
+  item.sold
+    ? []
+    : item.parts.length
+      ? item.parts.filter((part) => !part.sold)
+      : [item];
 export const everything = items.flatMap(choicesFor);
 
 export function toggleChoices(chosen: Choice[], group: Choice[]) {
@@ -219,10 +236,10 @@ export function toggleChoices(chosen: Choice[], group: Choice[]) {
 }
 
 export function quote(chosen: Choice[]) {
-  const all = chosen.length === everything.length;
+  const all = bundle !== null && chosen.length === everything.length;
   const total = all ? bundle : sum(chosen);
   const selection = all
-    ? "the whole KL moving sale bundle"
+    ? "all remaining items in the KL moving sale"
     : chosen.length === 1
       ? chosen[0].name
       : chosen
