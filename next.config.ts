@@ -27,6 +27,8 @@ const config: NextConfig = {
         { key: "vary", value: "Accept" },
         { key: "link", value: `<${site}${md}>; rel="alternate"; type="text/markdown", <${site}/llms.txt>; rel="describedby"` },
       ] })),
+      // Lets the worker in /workout/ also open /workout itself, and keeps browsers from holding on to an old one.
+      { source: "/workout/sw.js", headers: [{ key: "service-worker-allowed", value: "/workout" }, { key: "cache-control", value: "no-cache" }] },
       // Markdown files point search engines at the HTML page.
       { source: "/index.md", headers: [{ key: "link", value: `<${site}/>; rel="canonical"` }] },
     ];

@@ -1,4 +1,9 @@
-import { WorkoutGuide } from "./workout-guide";
+import type { Metadata, Viewport } from "next";
+import { WorkoutApp } from "./workout-app";
 import "./workout.css";
-export const metadata = { title: "Workout · Rohan", description: "Your workout plan, progress, and private backup.", icons: { icon: [{ url: "/workout/icon-rg-96.png", sizes: "96x96", type: "image/png" }, { url: "/workout/icon.svg", type: "image/svg+xml" }], apple: "/workout/apple-touch-icon.png" }, appleWebApp: { title: "Workout" } };
-export default function Workout() { return <WorkoutGuide />; }
+export const metadata: Metadata = {
+  title: "Workout · Rohan Balkondekar", description: "Rohan’s training plan, weekly streak and progress.", manifest: "/workout/manifest.webmanifest",
+  icons: { icon: "/favicon.svg", apple: "/apple-touch-icon.png" }, appleWebApp: { capable: true, title: "Workout", statusBarStyle: "black-translucent" },
+};
+export const viewport: Viewport = { themeColor: "#0F172A", viewportFit: "cover" };
+export default function Workout() { return <WorkoutApp />; }

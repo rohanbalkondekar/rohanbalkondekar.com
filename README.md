@@ -58,12 +58,18 @@ Every write response echoes the saved entry plus the fresh counts, so an agent c
 
 Run `npm test` (set `DATABASE_URL` to also run the store round-trip) and `npm run build` before deploying code changes.
 
-The homepage remains plain HTML. Next.js serves `/workout`, the mobile progress dashboard, and authenticated workout APIs. Vercel hosts the app; a dedicated Neon database stores account-owned workouts and paused sessions. Neon manages Google and email sign-in.
+The homepage remains plain HTML. Next.js serves the other routes on Vercel, and one Neon database stores their data.
 
 Run `npm ci`, `npm run dev`, and open `/workout`. Production uses `npm run build`.
 
-Configure `DATABASE_URL`, `NEON_AUTH_BASE_URL`, and a randomly generated `NEON_AUTH_COOKIE_SECRET` through the personal Vercel project's environment settings. Keep credentials out of source control. Run `node --env-file=.env.local scripts/migrate.mjs` once when provisioning the database.
+Configure `DATABASE_URL` through the personal Vercel project's environment settings. Keep credentials out of source control. Run `node --env-file=.env.local scripts/migrate.mjs` once when provisioning the database.
 
-`npm test` checks legacy browser migration, account separation, offline retry, and backup verification. The app keeps the original browser database intact when importing records into the first signed-in account. Completed sessions are immutable and deduplicated by account and session ID. Paused sessions use the latest update timestamp; avoid editing the same workout on two devices simultaneously.
+### Workout tracker
 
-Open the deployed tracker and sign in on each device with existing records to upload them. Backup status only confirms success after reading the saved records back from the server.
+`/workout` saves every session in the browser first (IndexedDB), then syncs it. Choose **Sign in to sync** once on each device with the same account as the live log. Records already on that device are uploaded. Visitors can use the page without an account; their sessions stay in their browser. Rohan's history is private.
+
+- The newest edit of a session wins. A deleted session stays in the database, marked as deleted, so other devices remove it too.
+- The streak counts weeks with at least one session, starting Monday, because rest days are part of the plan. Logging a missed session later repairs it.
+- `GET /workout/api/workouts` reads the history and `POST` with `{ "sessions": [...] }` adds or changes sessions. Agents use the live log's key as a Bearer token.
+- `npm run dev` keeps its records under a separate owner, so testing never touches the real history.
+- `workout/sw.js` opens the page without a signal. It runs only in production builds. `workout/stats.mjs` holds all the arithmetic.

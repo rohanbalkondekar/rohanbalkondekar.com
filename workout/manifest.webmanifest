@@ -1,0 +1,5 @@
+{
+  "name": "Workout", "short_name": "Workout", "id": "/workout", "start_url": "/workout", "scope": "/workout", "display": "standalone",
+  "background_color": "#0F172A", "theme_color": "#0F172A",
+  "icons": [{ "src": "/workout/icon-512.png", "sizes": "512x512", "type": "image/png" }, { "src": "/favicon-192.png", "sizes": "192x192", "type": "image/png" }]
+}
