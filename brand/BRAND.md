@@ -28,6 +28,8 @@ Change **The one line** only with Rohan's approval, and change it across every s
 | **OutSight AI** (company) | Warm black | Signal orange | OutSight wordmark |
 | **VibeGrow** (product) | `#191715` dark warm charcoal | Green `#8FCFA2` | Green sprout |
 
+**Workout app exception:** `/workout` is its own app, with the warm neutral palette Rohan chose: paper `#F4F1E9`, card `#FFFDF8`, sand `#E5E1D7`, black `#11130F`, lime `#D5F24B`, orange `#F1762C` and the RG mark. Do not restyle it with the personal navy and teal.
+
 Never bleed company accents onto Rohan's personal surfaces: no orange (OutSight), no VibeGrow sprout/palette, and no AI-purple.
 
 ---

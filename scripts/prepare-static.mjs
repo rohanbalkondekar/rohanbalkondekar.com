@@ -7,4 +7,4 @@ await mkdir("public/rejections", { recursive: true });
 await cp("rejections/style.css", "public/rejections/style.css");
 for (const file of ["index.html", "index.md", "run.js", "peacock.js", "favicon-96.png", "favicon-192.png", "favicon.ico", "apple-touch-icon.png", "fonts", "img", "llms.txt", "og.png", "og-v4.png", "resume.pdf", "robots.txt", "indexnow-key.txt", ".well-known"]) await cp(file, `public/${file}`, { recursive: true });
 await cp("brand/logo/icon.svg", "public/favicon.svg");
-for (const file of ["gym", "exercises", "icon-512.png", "manifest.webmanifest", "sw.js"]) await cp(`workout/${file}`, `public/workout/${file}`, { recursive: true });
+for (const file of ["gym", "exercises", "icon.svg", "apple-touch-icon.png", "icon-512.png", "manifest.webmanifest", "sw.js"]) await cp(`workout/${file}`, `public/workout/${file}`, { recursive: true });

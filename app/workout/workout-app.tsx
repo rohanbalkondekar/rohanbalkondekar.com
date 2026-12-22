@@ -2,15 +2,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { exercises, plans, type Exercise, type PlanExercise, type PlanId, type TrainingMode } from "./catalog";
 import { Logger } from "./logger";
-import { dayText, ExerciseDetail, logText, minutes, Modal, plural, setText, Thumb } from "./parts";
-import { Plan } from "./plan";
+import { dayText, ExerciseDetail, logText, minutes, Modal, plural, warmup } from "./parts";
+import { Equipment, Guide } from "./plan";
 import { Progress } from "./progress";
 import { SessionForm } from "./session-form";
 import { readDraft, readSessions, saveDraft, saveSession, sync, type Draft, type SyncState } from "./storage";
 import type { Session } from "../../workout/stats.mjs";
 import { dayKey, doneSets, latestLogs, newestFirst, nextTargets, records, summary, WEEK_TARGET } from "../../workout/stats.mjs";
 
-type Tab = "today" | "progress" | "plan";
+type Tab = "today" | "guide" | "equipment" | "progress";
 const ORDER = "workout-order";
 const strengthDays: PlanId[] = ["A", "B", "C"];
 const nextPlan = (sessions: Session[]): PlanId => ({ A: "B", B: "C", C: "A" } as const)[newestFirst(sessions).find(session => session.planId !== "R")?.planId as "A" | "B" | "C"] ?? "A";
@@ -116,74 +116,87 @@ export function WorkoutApp() {
   function choosePlace(next: TrainingMode) { setMode(next); try { localStorage.setItem("workout-mode", next); } catch { /* keeps working for this visit */ } }
 
   const waiting = sessions.filter(session => !session.synced).length;
-  const statusText = status.rejected ? `${plural(status.rejected, "session")} not backed up` : { local: "On this device only", syncing: "Syncing", synced: "Synced", offline: "Not synced" }[status.state];
+  const statusText = status.rejected ? `${plural(status.rejected, "session")} not backed up` : { local: "Saved on this device only", syncing: "Syncing…", synced: "Synced to your account", offline: "Saved here, waiting to sync" }[status.state];
   const header = (
-    <header>
-      <a className="home" href="/"><img src="/img/mark.svg" alt="" width="38" height="24" />Rohan Balkondekar</a>
-      <button type="button" className={`status ${status.rejected ? "offline" : status.state}`} onClick={() => setAccount(true)}><i />{statusText}</button>
+    <header className="topbar">
+      <a className="brand" href="/"><span className="brand-mark" aria-hidden="true">RG</span><strong>Rohan’s Gym Guide</strong></a>
+      <div className="place" role="group" aria-label="Where you’re training">{(["gym", "home"] as const).map(place => <button type="button" key={place} aria-pressed={mode === place} onClick={() => choosePlace(place)}>{place === "gym" ? "Gym" : "Home"}</button>)}</div>
     </header>
   );
   const warning = storageFailed && <p role="alert" className="problem">This browser isn’t letting the page save. Leave private browsing or free up some space before you train.</p>;
 
-  if (training && draft) return <main>{header}{warning}<Logger draft={draft} latest={latest} onChange={change} onLeave={() => train(false)} onFinish={finish} onDiscard={() => void endDraft().then(syncNow)} />{account && <Account state={status.state} waiting={waiting} onClose={() => setAccount(false)} onSync={syncNow} />}</main>;
+  if (training && draft) return <main className="training">{warning}<Logger draft={draft} latest={latest} onChange={change} onLeave={() => train(false)} onFinish={finish} onDiscard={() => void endDraft().then(syncNow)} /></main>;
 
   const newRecords = saved ? records(saved, sessions) : [];
+  const year = stats.today.slice(0, 4);
   return (
-    <main>
-      {header}{warning}
-      <div className="hero" aria-busy={!ready}>
-        <h1>{!ready ? <>Workout</> : stats.streak ? <><span className="plume">{stats.streak} week</span> streak</> : <>Start a <span className="plume">streak</span></>}</h1>
-        <p>{!ready ? "Loading your training…" : [
-          stats.streak && !stats.activeThisWeek ? "Train once by Sunday to keep it." : stats.streak ? "" : "One session this week starts it.",
-          stats.daysSince === 0 ? "You trained today." : stats.daysSince === null ? "" : stats.daysSince === 1 ? "You last trained yesterday." : `You last trained ${stats.daysSince} days ago.`,
-        ].filter(Boolean).join(" ")}</p>
-        <ol className="week" aria-label="This week">{stats.week.map(day => {
-          const entry = ready ? stats.days.get(day) : undefined;
-          return <li key={day} className={`${entry?.strength ? "strength" : entry ? "other" : ""}${ready && day === stats.today ? " today" : ""}`}><span aria-hidden="true">{dayText(day, { weekday: "narrow" })}</span><i /><span className="sr">{dayText(day, { weekday: "long" })}: {entry ? "trained" : day > stats.today ? "to come" : "nothing logged"}</span></li>;
-        })}</ol>
-        <p className="target"><strong className="mono">{ready ? stats.weekStrength : 0}/{WEEK_TARGET}</strong> strength sessions this week{ready && stats.yearDays > 0 ? ` · ${plural(stats.yearDays, "day")} trained in ${stats.today.slice(0, 4)}` : ""}</p>
-      </div>
-      <nav className="tabs" aria-label="Sections">{(["today", "progress", "plan"] as const).map(name => <button type="button" key={name} aria-current={tab === name ? "page" : undefined} onClick={() => setTab(name)}>{{ today: "Train", progress: "Progress", plan: "Plan" }[name]}</button>)}</nav>
-      {ready && status.state === "local" && <div className="banner"><p>{sessions.length ? `${plural(sessions.length, "session")} saved only in this browser.` : "Rohan’s own training log. Anything you log here stays in this browser."} If you clear the browser’s data, it’s gone.</p><button type="button" onClick={() => setAccount(true)}>Sign in to sync</button></div>}
+    <>
+      {header}
+      <nav className="tabs" aria-label="Sections">{(["today", "guide", "equipment", "progress"] as const).map(name => <button type="button" key={name} aria-current={tab === name ? "page" : undefined} onClick={() => { setTab(name); window.scrollTo(0, 0); }}>{{ today: "Workout", guide: "Guide", equipment: "Equipment", progress: "Progress" }[name]}</button>)}</nav>
+      <main>
+      {warning}
+      <button type="button" className={`backup ${status.rejected ? "offline" : status.state}`} onClick={() => setAccount(true)}><i /><span>{statusText}</span><strong>{status.state === "local" ? "Sign in to sync" : "Details"}</strong></button>
+
+      {(tab === "today" || tab === "progress") && <section className="overview" aria-busy={!ready}>
+        <p className="eyebrow">This week</p>
+        <h1>{!ready ? "Loading your training…" : stats.daysSince === 0 ? "You trained today." : stats.streak && !stats.activeThisWeek ? "Train by Sunday to keep your streak." : stats.daysSince === null ? "Your week in training." : stats.daysSince === 1 ? "You trained yesterday." : `Last trained ${stats.daysSince} days ago.`}</h1>
+        <div className="stats">
+          <article className="card dark streak">
+            <div><span>Streak</span><p className="big">{ready ? stats.streak : 0}<small>{stats.streak === 1 ? "week" : "weeks"} in a row</small></p><span>Train once a week to keep it</span></div>
+            <ol className="week" aria-label="This week">{stats.week.map(day => {
+              const entry = ready ? stats.days.get(day) : undefined;
+              return <li key={day} className={`${entry?.strength ? "strength" : entry ? "other" : ""}${ready && day === stats.today ? " today" : ""}`}><span aria-hidden="true">{dayText(day, { weekday: "narrow" })}</span><i /><span className="sr">{dayText(day, { weekday: "long" })}: {entry ? "trained" : day > stats.today ? "to come" : "nothing logged"}</span></li>;
+            })}</ol>
+          </article>
+          <article className="card"><span>Strength this week</span><p className="big">{ready ? stats.weekStrength : 0}<small>of {WEEK_TARGET}</small></p><div className="bars" aria-hidden="true">{Array.from({ length: WEEK_TARGET }, (_, i) => <i key={i} className={ready && stats.weekStrength > i ? "done" : ""} />)}</div></article>
+          <article className="card"><span>Days trained</span><p className="big">{ready ? stats.yearDays : 0}<small>in {year}</small></p><span>Best streak: {plural(ready ? stats.best : 0, "week")}</span></article>
+        </div>
+      </section>}
 
       {tab === "today" && <>
-        {saved && <section className="saved" role="status"><h2>Saved</h2><p>{plans[saved.planId].label}, {plural(saved.logs.reduce((total, log) => total + log.sets.length, 0), "set")} in {minutes(saved.durationSeconds)}.</p>{newRecords.length > 0 && <p>{plural(newRecords.length, "record")}: {newRecords.map(record => `${exercises[record.exerciseId as Exercise["id"]].name} ${setText(exercises[record.exerciseId as Exercise["id"]], record.set)}`).join(", ")}.</p>}</section>}
+        {saved && <section className="card saved" role="status"><p className="eyebrow">Workout saved</p><h2>{plans[saved.planId].label}: {plural(saved.logs.reduce((total, log) => total + log.sets.length, 0), "set")} in {minutes(saved.durationSeconds)}</h2>{newRecords.length > 0 && <p>New best: {newRecords.map(record => exercises[record.exerciseId as Exercise["id"]].name).join(", ")}.</p>}</section>}
         {draft ? (
-          <section className="next">
-            <h2>{plans[draft.planId].label} is still open</h2>
-            <p>{plural(draft.logs.flatMap(log => log.sets).filter(set => set.done).length, "set")} done. Started {dayText(dayKey(new Date(draft.startedAt)))}.</p>
-            <button type="button" className="primary" onClick={() => train(true)}>Continue workout</button>
+          <section className="card dark resume">
+            <div><p className="eyebrow">Workout paused</p><h2>{plans[draft.planId].label}</h2><p>{plural(draft.logs.flatMap(log => log.sets).filter(set => set.done).length, "set")} done</p></div>
+            <button type="button" className="primary" onClick={() => train(true)}>Resume</button>
           </section>
         ) : (
-          <section className="next">
-            <div className="switches">
-              <div className="switch" role="group" aria-label="Workout day">{strengthDays.map(id => <button type="button" key={id} aria-pressed={plan === id} onClick={() => setChosenPlan(id)}>{plans[id].label}</button>)}</div>
-              <div className="switch" role="group" aria-label="Place">{(["gym", "home"] as const).map(place => <button type="button" key={place} aria-pressed={mode === place} onClick={() => choosePlace(place)}>{place === "gym" ? "Gym" : "Home"}</button>)}</div>
-            </div>
-            <h2>{plans[plan].title}</h2>
-            <p>{plans[plan].duration} · {plural(items.reduce((total, item) => total + item.sets, 0), "set")}{plan === nextPlan(sessions) ? " · next in your rotation" : ""}</p>
-            <div className="row"><button type="button" className="primary" disabled={!ready} onClick={start}>Start {plans[plan].label}</button><button type="button" onClick={() => setForm({})}>Log something else</button></div>
-            <ol className="queue">{items.map((item, index) => {
-              const exercise = exercises[item.exerciseId], last = latest[item.exerciseId], target = nextTargets(last, item, exercise);
+          <section>
+            <div className="days" role="group" aria-label="Workout day">{strengthDays.map(id => <button type="button" key={id} aria-pressed={plan === id} onClick={() => setChosenPlan(id)}>{plans[id].label}</button>)}</div>
+            <article className="card plan">
+              <div><p className="eyebrow">{plans[plan].label} · {mode === "gym" ? "Gym" : "Home"}{plan === nextPlan(sessions) ? " · Up next" : ""}</p><h2>{plans[plan].title}</h2><p className="chips"><span>{plans[plan].duration}</span><span>{items.length} exercises</span><span>Keep 2 reps left</span></p></div>
+              <button type="button" className="primary" disabled={!ready} onClick={start}>Start {plans[plan].label}</button>
+            </article>
+            <details className="warmup"><summary><span className="eyebrow">Warm up</span><strong>{mode === "gym" ? "5 min + 2 light sets" : "3 min + 3 easy movements"}</strong></summary><p>{warmup[mode]}</p></details>
+            <div className="list-head"><h3>Exercises</h3><button type="button" className="quiet" aria-pressed={reordering} onClick={() => setReordering(!reordering)}>{reordering ? "Done" : "Change order"}</button></div>
+            <ol className="exercises">{items.map((item, index) => {
+              const exercise = exercises[item.exerciseId], last = latest[item.exerciseId];
               return (
-                <li key={item.exerciseId}>
-                  <Thumb exercise={exercise} onOpen={() => setDetail(exercise)} />
-                  <div><h3>{exercise.name}</h3><p className="mono">{last ? `Last ${logText(last)}` : `${item.sets} × ${item.min}–${item.max}`}</p>{last && <p className="mono aim">Aim {target.map(set => setText(exercise, set)).join(" · ")}</p>}</div>
-                  {reordering && <span className="arrows"><button type="button" disabled={index === 0} aria-label={`Move ${exercise.name} up`} onClick={() => move(index, -1)}>↑</button><button type="button" disabled={index === items.length - 1} aria-label={`Move ${exercise.name} down`} onClick={() => move(index, 1)}>↓</button></span>}
+                <li className="card" key={item.exerciseId}>
+                  <button type="button" className="photo" onClick={() => setDetail(exercise)} aria-label={`How to do ${exercise.name}`}><img src={`/workout${exercise.image}`} alt="" loading="lazy" /><span>{String(index + 1).padStart(2, "0")}</span></button>
+                  <div className="exercise-text">
+                    <h3>{exercise.name}</h3>
+                    <p><strong>{item.sets} sets × {item.min}–{item.max} {exercise.timed ? "min" : "reps"}</strong></p>
+                    {last ? <dl><div><dt>Last</dt><dd>{logText(last)}</dd></div><div><dt>Today</dt><dd>{logText({ exerciseId: item.exerciseId, sets: nextTargets(last, item, exercise).map(set => ({ ...set, done: true })) })}</dd></div></dl> : <p>{exercise.muscle}</p>}
+                  </div>
+                  {reordering && <div className="order"><button type="button" disabled={index === 0} aria-label={`Move ${exercise.name} earlier`} onClick={() => move(index, -1)}>↑ Earlier</button><button type="button" disabled={index === items.length - 1} aria-label={`Move ${exercise.name} later`} onClick={() => move(index, 1)}>↓ Later</button></div>}
                 </li>
               );
             })}</ol>
-            <button type="button" className="quiet" aria-pressed={reordering} onClick={() => setReordering(!reordering)}>{reordering ? "Done" : "Change order"}</button>
           </section>
         )}
+        <button type="button" className="other-link" onClick={() => setForm({})}><span>Did something else? Log a walk, run or sport</span><span aria-hidden="true">→</span></button>
       </>}
       {tab === "progress" && <Progress stats={stats} sessions={sessions} onEdit={session => setForm({ session })} onLog={day => setForm({ day })} />}
-      {tab === "plan" && <Plan />}
+      {tab === "guide" && <Guide />}
+      {tab === "equipment" && <Equipment onOpen={setDetail} />}
 
       {detail && <ExerciseDetail exercise={detail} onClose={() => setDetail(null)} />}
       {form && <SessionForm {...form} onSave={saveForm} onClose={() => setForm(null)} />}
       {account && <Account state={status.state} waiting={waiting} onClose={() => setAccount(false)} onSync={syncNow} />}
-    </main>
+      </main>
+      <footer className="safety"><p>Stop if you feel sharp pain. Get medical help for chest pain, fainting or unusual breathing trouble.</p></footer>
+    </>
   );
 }
 
@@ -215,7 +228,7 @@ function Account({ state, waiting, onClose, onSync }: { state: SyncState; waitin
   return (
     <Modal title="Sync" onClose={onClose}>
       <p role="status">{state === "synced" ? waiting ? `${plural(waiting, "session")} could not be backed up. They are still on this device.` : "Everything on this device is backed up." : state === "syncing" ? "Syncing…" : `Can’t reach the server. ${waiting ? `${plural(waiting, "session")} will upload` : "Changes will upload"} when you’re back online.`}</p>
-      <div className="row"><button type="button" onClick={() => void onSync()} disabled={state === "syncing"}>Sync now</button>
+      <div className="row"><button type="button" className="secondary" onClick={() => void onSync()} disabled={state === "syncing"}>Sync now</button>
         <button type="button" className="quiet" onClick={async () => { const response = await fetch("/live-log/session", { method: "DELETE" }).catch(() => null); if (response?.ok) { await onSync(); onClose(); } else setNotice("Could not sign out. Try again."); }}>Sign out</button></div>
       {notice && <p role="alert" className="problem">{notice}</p>}
     </Modal>

@@ -42,7 +42,7 @@ export function SessionForm({ session, day, onSave, onClose }: { session?: Sessi
         {problem && <p role="alert" className="problem">{problem}</p>}
         <button className="primary">Save</button>
         {session && (deleting
-          ? <div className="row"><span>Delete this for good?</span><button type="button" onClick={() => setDeleting(false)}>Keep</button><button type="button" className="danger" onClick={() => void save({ ...session, deleted: true })}>Delete</button></div>
+          ? <div className="row"><span>Delete this for good?</span><button type="button" className="secondary" onClick={() => setDeleting(false)}>Keep</button><button type="button" className="secondary danger" onClick={() => void save({ ...session, deleted: true })}>Delete</button></div>
           : <button type="button" className="quiet danger" onClick={() => setDeleting(true)}>Delete session</button>)}
       </form>
     </Modal>

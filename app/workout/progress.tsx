@@ -17,8 +17,8 @@ function YearMap({ stats, sessions, onLog }: { stats: Summary; sessions: Session
   const onDay = sessions.filter(session => sessionDay(session) === picked);
   const pick = (target: EventTarget) => { const day = (target as HTMLElement).dataset.day; if (day) setPicked(day); };
   return (
-    <section>
-      <h2>Days trained</h2>
+    <section className="card dark">
+      <p className="eyebrow">Last 12 months</p><h2>Your consistency</h2>
       <div className="year" ref={scroller} tabIndex={0} role="group" aria-label={`Days trained in the last year. ${plural(stats.yearDays, "day")} so far in ${stats.today.slice(0, 4)}. Every session is listed under History.`}>
         <div className="year-grid" onClick={event => pick(event.target)} onPointerOver={event => { if (event.pointerType === "mouse") pick(event.target); }}>
           {weeks.map((week, column) => {
@@ -58,7 +58,7 @@ function Strength({ sessions }: { sessions: Session[] }) {
   const unit = weighted ? "kg" : "reps", show = (value: number) => `${Math.round(value * 10) / 10}`;
   const best = points.reduce((a, b) => b.score > a.score ? b : a);
   return (
-    <section>
+    <section className="card">
       <div className="section-head"><h2>Strength</h2>
         <select aria-label="Exercise" value={id} onChange={event => { setChosen(event.target.value); setPicked(null); }}>{trained.map(key => <option key={key} value={key}>{exerciseOf(key).name}</option>)}</select>
       </div>
@@ -88,7 +88,7 @@ function Muscles({ sessions, stats }: { sessions: Session[]; stats: Summary }) {
   if (!totals.length) return null;
   const top = totals[0][1];
   return (
-    <section>
+    <section className="card">
       <h2>Sets per muscle</h2><p>Last 7 days. An assisting muscle counts as half a set.</p>
       <dl className="muscles">{totals.map(([name, sets]) => <div key={name}><dt>{name}</dt><dd><i style={{ width: `${sets / top * 100}%` }} /></dd><dd className="mono">{sets}</dd></div>)}</dl>
     </section>
@@ -107,29 +107,24 @@ export function Progress({ stats, sessions, onEdit, onLog }: { stats: Summary; s
   }
   return (
     <>
-      <dl className="numbers">
-        <div><dt>Days in {stats.today.slice(0, 4)}</dt><dd>{stats.yearDays}</dd></div>
-        <div><dt>Best streak</dt><dd>{stats.best}<small> {stats.best === 1 ? "week" : "weeks"}</small></dd></div>
-        <div><dt>Sessions</dt><dd>{sessions.length}</dd></div>
-        <div><dt>Time</dt><dd>{Math.round(time / 360) / 10}<small> h</small></dd></div>
-      </dl>
       <YearMap stats={stats} sessions={sessions} onLog={onLog} />
       <Strength sessions={sessions} />
       <Muscles sessions={sessions} stats={stats} />
       <section>
-        <div className="section-head"><h2>History</h2><button type="button" onClick={() => onLog()}>Log a past session</button></div>
-        {!ordered.length && <p>Nothing here yet. Finish a workout, or log one you already did.</p>}
+        <div className="section-head"><h2>History</h2><button type="button" className="secondary" onClick={() => onLog()}>Log a past session</button></div>
+        {ordered.length > 0 && <p>{plural(ordered.length, "session")}, {Math.round(time / 360) / 10} hours in total.</p>}
+        {!ordered.length && <p className="card empty">Nothing here yet. Finish a workout, or log one you already did.</p>}
         <ul className="history">{ordered.slice(0, shown).map(session => {
           const best = new Set(records(session, sessions).map(record => record.exerciseId));
           return (
-            <li key={session.id}>
+            <li className="card" key={session.id}>
               <div className="history-head"><i className={kind(session)} /><strong>{sessionName(session)}</strong><span className="mono">{[dayText(sessionDay(session)), minutes(session.durationSeconds), session.planId !== "R" && session.mode === "home" ? "home" : ""].filter(Boolean).join(" · ")}</span><button type="button" className="quiet" aria-label={`Edit ${sessionName(session)}, ${dayText(sessionDay(session))}`} onClick={() => onEdit(session)}>Edit</button></div>
               {session.note && <p>{session.note}</p>}
-              {session.planId !== "R" && <dl>{session.logs.filter(logText).map(log => <div key={log.exerciseId}><dt>{exerciseOf(log.exerciseId).name}{best.has(log.exerciseId) && <em>Record</em>}</dt><dd className="mono">{logText(log)}</dd></div>)}</dl>}
+              {session.planId !== "R" && <dl>{session.logs.filter(logText).map(log => <div key={log.exerciseId}><dt>{exerciseOf(log.exerciseId).name}{best.has(log.exerciseId) && <em>Best</em>}</dt><dd className="mono">{logText(log)}</dd></div>)}</dl>}
             </li>
           );
         })}</ul>
-        <div className="row">{ordered.length > shown && <button type="button" onClick={() => setShown(shown + 40)}>Show more</button>}{ordered.length > 0 && <button type="button" className="quiet" onClick={download}>Download my data</button>}</div>
+        <div className="row">{ordered.length > shown && <button type="button" className="secondary" onClick={() => setShown(shown + 40)}>Show more</button>}{ordered.length > 0 && <button type="button" className="quiet" onClick={download}>Download my data</button>}</div>
       </section>
     </>
   );

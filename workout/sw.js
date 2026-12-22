@@ -1,12 +1,12 @@
 // Opens /workout without a signal. The page is always fetched fresh when there is one; hashed files and pictures come
 // from the cache. Workout data never passes through here: it lives in IndexedDB and syncs by itself.
-const CACHE = 'workout-v1';
+const CACHE = 'workout-v2';
 self.addEventListener('install', event => event.waitUntil((async () => {
   const cache = await caches.open(CACHE), page = await fetch('/workout', { cache: 'no-store' });
   if (!page.ok) throw new Error('page unavailable');
   const html = await page.clone().text();
   await cache.put('/workout', page);
-  await cache.addAll([...new Set(['/img/mark.svg', '/fonts/geist.woff2', ...html.match(/\/_next\/static\/[^"\\\s]+?\.(?:js|css)/g) ?? []])]);
+  await cache.addAll([...new Set([...html.match(/\/_next\/static\/[^"\\\s]+?\.(?:js|css)/g) ?? []])]);
   await self.skipWaiting();
 })()));
 self.addEventListener('activate', event => event.waitUntil((async () => {
