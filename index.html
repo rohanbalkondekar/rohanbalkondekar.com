@@ -180,11 +180,9 @@ a:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; border-ra
 /* name as a quiet lockup; the one line is the display type */
 .identity { display: flex; align-items: center; justify-content: space-between; max-width: 376px; }
 .theme { display: grid; place-items: center; width: 44px; height: 44px; margin: -10px -12px -10px 0; }
-/* the current theme's colour sits at the top */
-.side .theme svg { width: 22px; height: 22px; rotate: -60deg; transition: rotate 0.35s ease; }
-:root[data-theme="black"] .side .theme svg { rotate: -180deg; }
-:root[data-theme="light"] .side .theme svg { rotate: -300deg; }
-@media (prefers-reduced-motion: reduce) { .side .theme svg { transition: none; } }
+.theme svg { rotate: -60deg; }
+:root[data-theme="black"] .theme svg { rotate: 60deg; }
+:root[data-theme="light"] .theme svg { rotate: 180deg; }
 .side h1 { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; line-height: 1; color: var(--heading); }
 .side h1 a { display: flex; align-items: center; gap: 12px; transition: color 0.2s; }
 .side h1 a:hover { color: var(--teal); }
@@ -193,30 +191,18 @@ a:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; border-ra
 .side .tagline { margin-top: 40px; max-width: 11em; font-size: clamp(36px, 9.6vw, 48px); font-weight: 600; letter-spacing: -0.042em; line-height: 1.04; text-wrap: balance; color: var(--heading); }
 .plume { background: linear-gradient(90deg, #5EEAD4, #3B82F6); -webkit-background-clip: text; background-clip: text; color: transparent; }
 :root[data-theme="light"] .plume { background-image: linear-gradient(90deg, #0D9488, #1D4ED8); }
-/* Feather iridescence: a teal and a blue fan, pivoting below the words, cross over the static gradient.
-   Each turns by exactly one period, so the loop has no seam; the pointer shifts the viewing angle.
-   transition-behavior stands in for @property support, which cannot be tested directly. */
-@property --teal-fan { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
-@property --blue-fan { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
-@property --look { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+/* the gradient flows left to right; one loop is one full tile, so it has no seam */
 @media (prefers-reduced-motion: no-preference) {
-  @supports (transition-behavior: allow-discrete) {
-    :root .plume.plume {
-      --t: #5EEAD4; --c: #35B9D7; --b: #3B82F6;
-      background-image:
-        repeating-conic-gradient(from calc(var(--teal-fan) + var(--look)) at 30% 260%, var(--t) 0deg, transparent 22deg 38deg, var(--t) 60deg),
-        repeating-conic-gradient(from calc(var(--blue-fan) - var(--look)) at 70% 260%, var(--b) 0deg, transparent 18deg 27deg, var(--b) 45deg),
-        linear-gradient(90deg, var(--t), var(--c), var(--b));
-      /* 20 steps a second: too small a colour change to see, at about half the cost of every frame */
-      animation: teal-fan 12s steps(240) infinite, blue-fan 17s steps(340) infinite;
-      transition: --look 0.9s ease-out;
-    }
-    :root[data-theme="light"] .plume.plume { --t: #0D9488; --c: #087B9E; --b: #1D4ED8; }
-    .plume.away { animation-play-state: paused !important; }
+  :root .plume.plume {
+    --t: #5EEAD4; --c: #35B9D7; --b: #3B82F6;
+    background-image: linear-gradient(90deg, var(--t), var(--c), var(--b), var(--c), var(--t));
+    background-size: 200% 100%;
+    animation: flow 4s linear infinite;
   }
+  :root[data-theme="light"] .plume.plume { --t: #0D9488; --c: #087B9E; --b: #1D4ED8; }
+  .plume.away { animation-play-state: paused !important; }
 }
-@keyframes teal-fan { to { --teal-fan: 60deg; } }
-@keyframes blue-fan { to { --blue-fan: -45deg; } }
+@keyframes flow { from { background-position: 200% 0; } to { background-position: 0 0; } }
 .side .role { margin-top: 20px; font-size: 16px; line-height: 1.5; color: var(--muted); }
 
 .in-page { display: none; }
@@ -640,7 +626,7 @@ html:has(.reference[open]) {overflow:hidden}
     <div>
       <div class="identity">
         <h1><a href="/"><img class="mark" src="/img/mark.svg?v=fan" alt="" width="39" height="24">Rohan Balkondekar</a></h1>
-        <button class="theme" type="button" aria-label="Change colour theme" title="Blue / black / paper" onclick="var d=document.documentElement,t={dark:'black',black:'light'}[d.dataset.theme]||'dark';d.dataset.theme=t;try{localStorage.setItem('theme',t)}catch(e){}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path fill="#3B82F6" d="M12 12V2.9a9.1 9.1 0 0 1 7.88 13.65z"/><path fill="#11130F" d="M12 12l7.88 4.55a9.1 9.1 0 0 1-15.76 0z"/><path fill="#F4F1E9" d="M12 12l-7.88 4.55A9.1 9.1 0 0 1 12 2.9z"/></svg></button>
+        <button class="theme" type="button" aria-label="Change colour theme" title="Blue / black / paper" onclick="var d=document.documentElement,t={dark:'black',black:'light'}[d.dataset.theme]||'dark';d.dataset.theme=t;matchMedia('(prefers-reduced-motion:reduce)').matches||this.firstElementChild.animate({transform:['rotate(-120deg)','none']},{duration:200,easing:'cubic-bezier(.2,.8,.2,1)'});try{localStorage.setItem('theme',t)}catch(e){}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 12V2.1a9.9 9.9 0 0 1 8.57 14.85z"/><path stroke="currentColor" stroke-width="2.2" d="M12 12l-8.57 4.95"/></svg></button>
       </div>
       <p class="tagline">I build agents that <span class="plume">run companies.</span></p>
       <p class="role">AI Lead at Xsolla &middot; Founder of Aasra Inc.</p>
@@ -1078,7 +1064,6 @@ html:has(.reference[open]) {overflow:hidden}
   if (matchMedia("(hover: hover)").matches) {
     addEventListener("pointermove", function (e) {
       glow.style.background = "radial-gradient(600px at " + e.clientX + "px " + e.clientY + "px, var(--glow), transparent 80%)";
-      plume.style.setProperty("--look", (e.clientX / innerWidth - 0.5) * 30 + "deg");
     }, { passive: true });
   }
   var links = Array.prototype.slice.call(document.querySelectorAll(".in-page a"));
