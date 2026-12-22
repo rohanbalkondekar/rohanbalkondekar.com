@@ -180,10 +180,11 @@ a:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; border-ra
 /* name as a quiet lockup; the one line is the display type */
 .identity { display: flex; align-items: center; justify-content: space-between; max-width: 376px; }
 .theme { display: grid; place-items: center; width: 44px; height: 44px; margin: -10px -12px -10px 0; }
-.theme svg { transition: rotate 0.3s ease; }
-:root[data-theme="black"] .theme svg { rotate: 120deg; }
-:root[data-theme="light"] .theme svg { rotate: 240deg; }
-@media (prefers-reduced-motion: reduce) { .theme svg { transition: none; } }
+/* the current theme's colour sits at the top */
+.side .theme svg { width: 22px; height: 22px; rotate: -60deg; transition: rotate 0.35s ease; }
+:root[data-theme="black"] .side .theme svg { rotate: -180deg; }
+:root[data-theme="light"] .side .theme svg { rotate: -300deg; }
+@media (prefers-reduced-motion: reduce) { .side .theme svg { transition: none; } }
 .side h1 { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; line-height: 1; color: var(--heading); }
 .side h1 a { display: flex; align-items: center; gap: 12px; transition: color 0.2s; }
 .side h1 a:hover { color: var(--teal); }
@@ -613,7 +614,7 @@ html:has(.reference[open]) {overflow:hidden}
     <div>
       <div class="identity">
         <h1><a href="/"><img class="mark" src="/img/mark.svg?v=fan" alt="" width="39" height="24">Rohan Balkondekar</a></h1>
-        <button class="theme" type="button" aria-label="Change colour theme" title="Blue / black / paper" onclick="var d=document.documentElement,t={dark:'black',black:'light'}[d.dataset.theme]||'dark';d.dataset.theme=t;try{localStorage.setItem('theme',t)}catch(e){}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 12V3a9 9 0 0 1 7.8 13.5z"/><path d="M12 12l7.8 4.5a9 9 0 0 1-15.6 0z" opacity=".45"/></svg></button>
+        <button class="theme" type="button" aria-label="Change colour theme" title="Blue / black / paper" onclick="var d=document.documentElement,t={dark:'black',black:'light'}[d.dataset.theme]||'dark';d.dataset.theme=t;try{localStorage.setItem('theme',t)}catch(e){}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path fill="#3B82F6" d="M12 12V2.9a9.1 9.1 0 0 1 7.88 13.65z"/><path fill="#11130F" d="M12 12l7.88 4.55a9.1 9.1 0 0 1-15.76 0z"/><path fill="#F4F1E9" d="M12 12l-7.88 4.55A9.1 9.1 0 0 1 12 2.9z"/></svg></button>
       </div>
       <p class="tagline">I build agents that <span class="plume">run companies.</span></p>
       <p class="role">AI Lead at Xsolla &middot; Founder of Aasra Inc.</p>
