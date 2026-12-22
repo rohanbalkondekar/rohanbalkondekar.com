@@ -73,7 +73,7 @@ Eleven circles, one geometric rule: **five open feather eyes, five inner dots on
 
 ### Core Palette Tokens
 
-| Role | Dark mode (default / posters / banners) | Light mode (OG card / light web theme) |
+| Role | Dark mode (default / posters / banners) | Light mode (OG card) |
 |---|---|---|
 | **Canvas (`--bg`)** | `#0F172A` | `#FBFCFD` |
 | **Elevated surface / card (`--card`)** | `rgba(30, 41, 59, 0.5)` | `#FFFFFF` |
@@ -88,6 +88,16 @@ Eleven circles, one geometric rule: **five open feather eyes, five inner dots on
 | **Tag pill background (`--teal-dim`)** | `rgba(45, 212, 191, 0.10)` | `rgba(13, 148, 136, 0.09)` |
 | **Selection (`::selection`)** | `#5EEAD4` bg / `#0F172A` text | `#0F766E` bg / `#FFFFFF` text |
 | **Card hairline / shadow (`--row-shadow`)** | `inset 0 1px 0 0 rgba(148, 163, 184, 0.1), 0 6px 24px rgba(2, 6, 23, 0.35)` | `0 0 0 1px rgba(15, 23, 42, 0.07), 0 8px 24px rgba(15, 23, 42, 0.07)` |
+
+### Website Themes
+
+The homepage button cycles three themes. Blue is the default. Logo, plume gradient and teal accent stay the same in each; only the neutrals change.
+
+| Theme | Canvas | Heading | Body | Muted | Faint | Accent |
+|---|---|---|---|---|---|---|
+| **Blue** (`dark`) | `#0F172A` | `#E2E8F0` | `#94A3B8` | `#91A1B9` | `#64748B` | `#5EEAD4` |
+| **Black** (`black`) | `#11130F` | `#F4F1E9` | `#A9ABA2` | `#B4B6AD` | `#7D8077` | `#5EEAD4` |
+| **Paper** (`light`) | `#F4F1E9` | `#151712` | `#55594F` | `#62675D` | `#686C61` | `#0F766E` |
 
 ### Gradients & Glows (Copyable CSS)
 

@@ -19,7 +19,7 @@
 
   // glyph atlas: row 0 is ink, rows 1..NG step through the brand gradient
   function build() {
-    var dark = root.dataset.theme === "dark", s = GRAD[dark ? "dark" : "light"];
+    var dark = root.dataset.theme !== "light", s = GRAD[dark ? "dark" : "light"];
     var ink = getComputedStyle(root).getPropertyValue("--ink").trim() || (dark ? "#e4ddcd" : "#2b2722");
     A = Math.round(C * dpr);
     atlas = document.createElement("canvas"); atlas.width = CH.length * A; atlas.height = (NG + 1) * A;
