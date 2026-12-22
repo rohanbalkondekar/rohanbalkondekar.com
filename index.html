@@ -179,10 +179,14 @@ a:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; border-ra
 }
 /* name as a quiet lockup; the one line is the display type */
 .identity { display: flex; align-items: center; justify-content: space-between; max-width: 376px; }
-.theme { display: grid; place-items: center; width: 44px; height: 44px; margin: -10px -12px -10px 0; }
-.theme svg { rotate: -60deg; }
-:root[data-theme="black"] .theme svg { rotate: 60deg; }
-:root[data-theme="light"] .theme svg { rotate: 180deg; }
+.theme { display: grid; place-items: center; width: 44px; height: 44px; margin: -10px -12px -10px 0; touch-action: manipulation; }
+/* an 18px disc cut into three 6px bands; the filled band steps right and wraps round */
+:root[data-theme="black"] .theme .band { translate: 7.2px; }
+:root[data-theme="light"] .theme .band { translate: 14.4px; }
+@media (prefers-reduced-motion: no-preference) {
+  .theme svg { transition: scale .12s ease-out; }
+  .theme:active svg { scale: .92; }
+}
 .side h1 { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; line-height: 1; color: var(--heading); }
 .side h1 a { display: flex; align-items: center; gap: 12px; transition: color 0.2s; }
 .side h1 a:hover { color: var(--teal); }
@@ -191,18 +195,26 @@ a:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; border-ra
 .side .tagline { margin-top: 40px; max-width: 11em; font-size: clamp(36px, 9.6vw, 48px); font-weight: 600; letter-spacing: -0.042em; line-height: 1.04; text-wrap: balance; color: var(--heading); }
 .plume { background: linear-gradient(90deg, #5EEAD4, #3B82F6); -webkit-background-clip: text; background-clip: text; color: transparent; }
 :root[data-theme="light"] .plume { background-image: linear-gradient(90deg, #0D9488, #1D4ED8); }
-/* the gradient flows left to right; one loop is one full tile, so it has no seam */
+/* silk: a blue and a teal light field drift over a slanted teal-to-blue flow. Tiles are 9, 14 and 11em wide and move
+   15, 4 and 8 whole tiles per loop: no common factor, so no seam and no repeat within the 32s. In-between stops are paced in OKLab. */
 @media (prefers-reduced-motion: no-preference) {
   :root .plume.plume {
-    --t: #5EEAD4; --c: #35B9D7; --b: #3B82F6;
-    background-image: linear-gradient(90deg, var(--t), var(--c), var(--b), var(--c), var(--t));
-    background-size: 200% 100%;
-    animation: flow 4s linear infinite;
+    --t: 94 234 212; --tc: 82 220 213; --c: 53 185 215; --cb: 55 153 235; --b: 59 130 246;
+    background-image:
+      radial-gradient(3.4em 1.4em at 50% 100%, rgb(var(--b) / .85), rgb(var(--b) / .64) 30%, rgb(var(--b) / .21) 65%, rgb(var(--b) / 0)),
+      radial-gradient(3.2em 1.4em at 50% 0%, rgb(var(--t) / .8), rgb(var(--t) / .6) 30%, rgb(var(--t) / .2) 65%, rgb(var(--t) / 0)),
+      repeating-linear-gradient(110deg, rgb(var(--t)), rgb(var(--tc)) 1.24em, rgb(var(--c)) 2.33em, rgb(var(--cb)) 3.62em, rgb(var(--b)) 5.17em,
+        rgb(var(--cb)) 6.72em, rgb(var(--c)) 8.01em, rgb(var(--tc)) 9.1em, rgb(var(--t)) 10.337em);
+    background-size: 9em 100%, 14em 100%, 11em 100%;
+    animation: silk 32s linear infinite;
   }
-  :root[data-theme="light"] .plume.plume { --t: #0D9488; --c: #087B9E; --b: #1D4ED8; }
+  :root[data-theme="light"] .plume.plume { --t: 13 148 136; --tc: 8 139 145; --c: 8 123 158; --cb: 16 96 198; --b: 29 78 216; }
   .plume.away { animation-play-state: paused !important; }
 }
-@keyframes flow { from { background-position: 200% 0; } to { background-position: 0 0; } }
+@keyframes silk {
+  from { background-position: 1em 0, -6em 0, 0 0; }
+  to { background-position: 136em 0, 50em 0, 88em 0; }
+}
 .side .role { margin-top: 20px; font-size: 16px; line-height: 1.5; color: var(--muted); }
 
 .in-page { display: none; }
@@ -626,7 +638,7 @@ html:has(.reference[open]) {overflow:hidden}
     <div>
       <div class="identity">
         <h1><a href="/"><img class="mark" src="/img/mark.svg?v=fan" alt="" width="39" height="24">Rohan Balkondekar</a></h1>
-        <button class="theme" type="button" aria-label="Change colour theme" title="Blue / black / paper" onclick="var d=document.documentElement,t={dark:'black',black:'light'}[d.dataset.theme]||'dark';d.dataset.theme=t;matchMedia('(prefers-reduced-motion:reduce)').matches||this.firstElementChild.animate({transform:['rotate(-120deg)','none']},{duration:200,easing:'cubic-bezier(.2,.8,.2,1)'});try{localStorage.setItem('theme',t)}catch(e){}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 12V2.1a9.9 9.9 0 0 1 8.57 14.85z"/><path stroke="currentColor" stroke-width="2.2" d="M12 12l-8.57 4.95"/></svg></button>
+        <button class="theme" type="button" aria-label="Switch colour theme: blue, black or paper" title="Blue / black / paper" onclick="var d=document.documentElement,t={dark:'black',black:'light'}[d.dataset.theme]||'dark';d.dataset.theme=t;matchMedia('(prefers-reduced-motion:reduce)').matches||this.querySelector('.band').animate({transform:['translateX(-7.2px)','translateX(0)']},{duration:180,easing:'cubic-bezier(.2,.8,.2,1)',composite:'add'});try{localStorage.setItem('theme',t)}catch(e){}"><svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.9"><clipPath id="disc"><circle cx="12" cy="12" r="10.8"/></clipPath><g clip-path="url(#disc)"><g class="band"><path stroke="none" d="M1.2 0h7.2v24H1.2zM22.8 0H30v24h-7.2zM44.4 0h7.2v24h-7.2z"/><path d="M-6 0v24M15.6 0v24M37.2 0v24"/></g></g><circle cx="12" cy="12" r="9.85" fill="none"/></svg></button>
       </div>
       <p class="tagline">I build agents that <span class="plume">run companies.</span></p>
       <p class="role">AI Lead at Xsolla &middot; Founder of Aasra Inc.</p>

@@ -120,7 +120,7 @@ The homepage button cycles three themes. Blue is the default. Logo, plume gradie
      color: transparent;
    }
    ```
-   On the homepage the gradient flows continuously from left to right, using only teal, cyan and blue. It stays still for visitors who ask for reduced motion.
+   On the homepage the gradient flows continuously from left to right, with two soft light fields drifting over it, using only teal, cyan and blue. It stays still for visitors who ask for reduced motion.
 2. **Single Ambient Glow (dark posters, banners, slides — behind the focal subject):**
    ```css
    background: radial-gradient(ellipse 60% 80% at 70% 50%, #122044 0%, transparent 70%);
