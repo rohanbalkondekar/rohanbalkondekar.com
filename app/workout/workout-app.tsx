@@ -2,13 +2,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { exercises, plans, type Exercise, type PlanExercise, type PlanId, type TrainingMode } from "./catalog";
 import { Logger } from "./logger";
-import { dayText, ExerciseDetail, logText, minutes, Modal, plural, warmup } from "./parts";
+import { dayText, ExerciseDetail, logText, minutes, Modal, Place, plural, warmup } from "./parts";
 import { Equipment, Guide } from "./plan";
 import { Progress } from "./progress";
 import { SessionForm } from "./session-form";
 import { readDraft, readSessions, saveDraft, saveSession, sync, type Draft, type SyncState } from "./storage";
 import type { Session } from "../../workout/stats.mjs";
-import { dayKey, doneSets, latestLogs, newestFirst, nextTargets, records, summary, WEEK_TARGET } from "../../workout/stats.mjs";
+import { dayKey, doneSets, latestLogs, newestFirst, nextTargets, records, summary, switchPlace, WEEK_TARGET } from "../../workout/stats.mjs";
 
 type Tab = "today" | "guide" | "equipment" | "progress";
 const ORDER = "workout-order";
@@ -67,11 +67,13 @@ export function WorkoutApp() {
   const latest = useMemo(() => latestLogs(sessions), [sessions]);
   const plan = chosenPlan ?? nextPlan(sessions);
   const orderKey = `${plan}:${mode}`;
-  const items = useMemo(() => {
-    const base = plans[plan][mode === "gym" ? "gymExercises" : "homeExercises"], order = orders[orderKey] ?? [];
+  const itemsFor = useCallback((planId: PlanId, place: TrainingMode) => {
+    const base = plans[planId][place === "gym" ? "gymExercises" : "homeExercises"], order = orders[`${planId}:${place}`] ?? [];
     const rank = (item: PlanExercise) => { const at = order.indexOf(item.exerciseId); return at < 0 ? order.length : at; };
     return [...base].sort((a, b) => rank(a) - rank(b));
-  }, [plan, mode, orders, orderKey]);
+  }, [orders]);
+  const items = useMemo(() => itemsFor(plan, mode), [itemsFor, plan, mode]);
+  const targets = (list: PlanExercise[]) => list.map(item => ({ exerciseId: item.exerciseId, sets: nextTargets(latest[item.exerciseId], item, exercises[item.exerciseId]) }));
 
   function change(next: Draft) {
     setDraft(next);
@@ -82,7 +84,7 @@ export function WorkoutApp() {
   }
   function train(on: boolean) { trainingRef.current = on; setTraining(on); window.scrollTo(0, 0); if (!on) void saving.current.then(syncNow, () => {}); }
   function start() {
-    change({ id: "active", planId: plan, mode, startedAt: new Date().toISOString(), updatedAt: "", logs: items.map(item => ({ exerciseId: item.exerciseId, sets: nextTargets(latest[item.exerciseId], item, exercises[item.exerciseId]) })) });
+    change({ id: "active", planId: plan, mode, startedAt: new Date().toISOString(), updatedAt: "", logs: targets(items) });
     setSaved(null); train(true);
   }
   async function endDraft() {
@@ -113,19 +115,24 @@ export function WorkoutApp() {
     const next = { ...orders, [orderKey]: ids };
     setOrders(next); try { localStorage.setItem(ORDER, JSON.stringify(next)); } catch { /* keeps working for this visit */ }
   }
-  function choosePlace(next: TrainingMode) { setMode(next); try { localStorage.setItem("workout-mode", next); } catch { /* keeps working for this visit */ } }
+  function choosePlace(next: TrainingMode) {
+    setMode(next); try { localStorage.setItem("workout-mode", next); } catch { /* keeps working for this visit */ }
+    if (!draft || draft.mode === next) return;
+    change({ ...draft, mode: next, logs: switchPlace(draft.logs, targets(itemsFor(draft.planId, next))) });
+    void saving.current.then(syncNow, () => {});
+  }
 
   const waiting = sessions.filter(session => !session.synced).length;
   const statusText = status.rejected ? `${plural(status.rejected, "session")} not backed up` : { local: "Saved on this device only", syncing: "Syncing…", synced: "Synced to your account", offline: "Saved here, waiting to sync" }[status.state];
   const header = (
     <header className="topbar">
       <a className="brand" href="/"><span className="brand-mark" aria-hidden="true">RG</span><strong>Rohan’s Gym Guide</strong></a>
-      <div className="place" role="group" aria-label="Where you’re training">{(["gym", "home"] as const).map(place => <button type="button" key={place} aria-pressed={mode === place} onClick={() => choosePlace(place)}>{place === "gym" ? "Gym" : "Home"}</button>)}</div>
+      <Place value={draft?.mode ?? mode} onChange={choosePlace} />
     </header>
   );
   const warning = storageFailed && <p role="alert" className="problem">This browser isn’t letting the page save. Leave private browsing or free up some space before you train.</p>;
 
-  if (training && draft) return <main className="training">{warning}<Logger draft={draft} latest={latest} onChange={change} onLeave={() => train(false)} onFinish={finish} onDiscard={() => void endDraft().then(syncNow)} /></main>;
+  if (training && draft) return <main className="training">{warning}<Logger key={draft.mode} draft={draft} latest={latest} onChange={change} onPlace={choosePlace} onLeave={() => train(false)} onFinish={finish} onDiscard={() => void endDraft().then(syncNow)} /></main>;
 
   const newRecords = saved ? records(saved, sessions) : [];
   const year = stats.today.slice(0, 4);
@@ -157,7 +164,7 @@ export function WorkoutApp() {
         {saved && <section className="card saved" role="status"><p className="eyebrow">Workout saved</p><h2>{plans[saved.planId].label}: {plural(saved.logs.reduce((total, log) => total + log.sets.length, 0), "set")} in {minutes(saved.durationSeconds)}</h2>{newRecords.length > 0 && <p>New best: {newRecords.map(record => exercises[record.exerciseId as Exercise["id"]].name).join(", ")}.</p>}</section>}
         {draft ? (
           <section className="card dark resume">
-            <div><p className="eyebrow">Workout paused</p><h2>{plans[draft.planId].label}</h2><p>{plural(draft.logs.flatMap(log => log.sets).filter(set => set.done).length, "set")} done</p></div>
+            <div><p className="eyebrow">Workout paused</p><h2>{plans[draft.planId].label} · {draft.mode === "gym" ? "Gym" : "Home"}</h2><p>{plural(draft.logs.flatMap(log => log.sets).filter(set => set.done).length, "set")} done</p></div>
             <button type="button" className="primary" onClick={() => train(true)}>Resume</button>
           </section>
         ) : (

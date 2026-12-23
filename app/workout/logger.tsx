@@ -1,15 +1,15 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { plans, type PlanExercise } from "./catalog";
+import { plans, type PlanExercise, type TrainingMode } from "./catalog";
 import type { Draft } from "./storage";
 import type { ExerciseLog } from "../../workout/stats.mjs";
 import { finishTime } from "../../workout/stats.mjs";
-import { exerciseOf, FormVideo, logText, Modal, plural, Sets, warmup } from "./parts";
+import { exerciseOf, FormVideo, logText, Modal, Place, plural, Sets, warmup } from "./parts";
 
 const clock = (seconds: number) => `${seconds >= 3600 ? `${Math.floor(seconds / 3600)}:${String(Math.floor(seconds / 60) % 60).padStart(2, "0")}` : Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 
-export function Logger({ draft, latest, onChange, onLeave, onFinish, onDiscard }: {
-  draft: Draft; latest: Record<string, ExerciseLog>; onChange: (draft: Draft) => void;
+export function Logger({ draft, latest, onChange, onPlace, onLeave, onFinish, onDiscard }: {
+  draft: Draft; latest: Record<string, ExerciseLog>; onChange: (draft: Draft) => void; onPlace: (place: TrainingMode) => void;
   onLeave: () => void; onFinish: (minutes: number) => Promise<void>; onDiscard: () => void;
 }) {
   const [now, setNow] = useState(() => Date.now());
@@ -70,10 +70,11 @@ export function Logger({ draft, latest, onChange, onLeave, onFinish, onDiscard }
     <div className="logger">
       <div className="logger-bar">
         <button type="button" className="quiet" onClick={onLeave}>Pause</button>
-        <div><span>{plans[draft.planId].label} · {draft.mode === "gym" ? "At gym" : "At home"}</span><strong>{done} of {sets.length} sets · {clock(Math.max(0, Math.floor((now - Date.parse(draft.startedAt)) / 1000)))}</strong></div>
+        <div><span>{plans[draft.planId].label}</span><strong>{done} of {sets.length} sets · {clock(Math.max(0, Math.floor((now - Date.parse(draft.startedAt)) / 1000)))}</strong></div>
         <button type="button" className="quiet" onClick={close}>Finish</button>
         <progress max={sets.length} value={done} aria-label="Sets done" />
       </div>
+      <Place value={draft.mode} onChange={onPlace} />
       <select className="picker" aria-label="Choose exercise" value={index} onChange={event => go(Number(event.target.value))}>{draft.logs.map((entry, i) => <option key={entry.exerciseId} value={i}>{entry.sets.every(set => set.done) ? "✓ " : ""}{i + 1}. {exerciseOf(entry.exerciseId).name}</option>)}</select>
       <section className="card focus">
         {exercise.image && <img className="focus-image" src={`/workout${exercise.image}`} alt="" />}
