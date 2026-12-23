@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { bestSet, finishTime, latestLogs, muscleSets, nextTargets, records, sessionDay, summary, weekStart } from '../workout/stats.mjs';
+import { bestSet, finishTime, latestLogs, muscleSets, nextTargets, records, sessionDay, summary, switchPlace, weekStart } from '../workout/stats.mjs';
 const set = (weight, reps, done = true, rir = '2') => ({ weight, reps, rir, done });
 const at = (day, extra = {}) => { const start = new Date(`${day}T18:00:00`); return { id: day, planId: 'A', startedAt: start.toISOString(), endedAt: new Date(+start + 3e6).toISOString(), logs: [], ...extra }; };
 const now = new Date('2026-12-22T21:00:00'); // a Tuesday
@@ -56,4 +56,13 @@ test('a workout left open ends ten minutes after its last set', () => {
   const start = '2026-12-21T10:00:00.000Z', last = '2026-12-21T10:40:00.000Z';
   assert.equal(finishTime(start, last, new Date('2026-12-22T09:00:00Z')).durationSeconds, 3000);
   assert.equal(finishTime(start, last, new Date('2026-12-21T10:42:00Z')).durationSeconds, 2520);
+});
+test('switching place keeps ticked sets, swaps the rest and can be undone', () => {
+  const plan = (...ids) => ids.map(exerciseId => ({ exerciseId, sets: [set('5', '8', false), set('5', '8', false), set('5', '8', false)] }));
+  const home = plan('home-squat', 'home-row', 'home-curl'), gym = plan('leg-press', 'seated-row');
+  home[0].sets.forEach(s => { s.done = true; }); home[1].sets[0].done = true;
+  const shape = logs => logs.map(log => `${log.exerciseId} ${log.sets.filter(s => s.done).length}/${log.sets.length}`);
+  const moved = switchPlace(home, gym);
+  assert.deepEqual(shape(moved), ['home-squat 3/3', 'home-row 1/1', 'leg-press 0/3', 'seated-row 0/3']);
+  assert.deepEqual(shape(switchPlace(moved, plan('home-squat', 'home-row', 'home-curl'))), shape(home));
 });

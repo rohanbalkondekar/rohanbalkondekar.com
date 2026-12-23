@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, type ReactNode } from "react";
-import { exercises, type Exercise, type ExerciseId } from "./catalog";
+import { exercises, type Exercise, type ExerciseId, type TrainingMode } from "./catalog";
 import type { ExerciseLog, Session, SetLog } from "../../workout/stats.mjs";
 import { doneSets, isStrength } from "../../workout/stats.mjs";
 import { plans } from "./catalog";
@@ -83,4 +83,7 @@ export function Sets({ log, onChange, onTick }: { log: ExerciseLog; onChange: (s
       </div>
     </div>
   );
+}
+export function Place({ value, onChange }: { value: TrainingMode; onChange: (place: TrainingMode) => void }) {
+  return <div className="place" role="group" aria-label="Where you’re training">{(["gym", "home"] as const).map(place => <button type="button" key={place} aria-pressed={value === place} onClick={() => onChange(place)}>{place === "gym" ? "Gym" : "Home"}</button>)}</div>;
 }

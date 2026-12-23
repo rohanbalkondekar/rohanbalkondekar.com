@@ -115,6 +115,19 @@ export function nextTargets(last, item, exercise) {
     return { weight: previous.weight, reps: String(next), rir: '2', done: false };
   });
 }
+/**
+ * Moves an open workout to the other place. Exercises with a ticked set stay, the rest become the new place's plan,
+ * so switching there and back never loses work.
+ * @param {ExerciseLog[]} logs @param {ExerciseLog[]} planned the new place's exercises with fresh targets @returns {ExerciseLog[]}
+ */
+export function switchPlace(logs, planned) {
+  const kept = logs.map(log => ({ ...log, sets: log.sets.filter(set => set.done) })).filter(log => log.sets.length);
+  const left = planned.map(log => ({ ...log, sets: log.sets.slice(kept.find(entry => entry.exerciseId === log.exerciseId)?.sets.length ?? 0) }));
+  return [
+    ...kept.map(log => ({ ...log, sets: [...log.sets, ...left.find(entry => entry.exerciseId === log.exerciseId)?.sets ?? []] })),
+    ...left.filter(log => !kept.some(entry => entry.exerciseId === log.exerciseId)),
+  ];
+}
 const REGIONS = { 'Side shoulders': 'Shoulders', 'Rear shoulders': 'Shoulders', Lats: 'Back', 'Upper back': 'Back' };
 /** Sets per muscle: a set counts 1 for the main muscle and half for the one that assists. @param {Session[]} sessions @param {Record<string,{muscle:string,timed?:boolean}>} exercises */
 export function muscleSets(sessions, exercises) {
