@@ -178,14 +178,34 @@ a:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; border-ra
   }
 }
 /* name as a quiet lockup; the one line is the display type */
-.identity { display: flex; align-items: center; justify-content: space-between; max-width: 376px; }
-.theme { display: grid; place-items: center; width: 44px; height: 44px; margin: -10px -12px -10px 0; touch-action: manipulation; }
-/* an 18px disc cut into three 6px bands; the filled band steps right and wraps round */
-:root[data-theme="black"] .theme .band { translate: 7.2px; }
-:root[data-theme="light"] .theme .band { translate: 14.4px; }
+.identity { display: flex; align-items: center; justify-content: space-between; }
+/* beside a one-size headline the 12px switch centres on the upright of its last t, 7.625em along; phones keep it at the page margin */
+@media (min-width: 500px) { .identity { max-width: calc(7.625 * var(--display, 48px) + 6px); } }
+.theme { display: grid; place-items: center; width: 44px; height: 44px; margin: -10px -16px -10px 0; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+/* One disc, one ring and one round shadow, drawn 1 unit = 1px, make all three icons. Black: the shadow is so large its
+   edge is straight, and the ring is closed. Paper: the shadow slides off, the disc shrinks and the ring breaks into rays.
+   Blue: the rays gather behind the disc and a small shadow leaves a crescent. Every dash list has 8 pairs adding up to
+   the ring's length (51.84), so the browser can blend any state into any other. Round ends hide the joints in the closed ring. */
+/* the drawing fills 18 of its 20 units, so this shows it at 12px, the height of the capitals beside it */
+.side .theme svg { width: 13.333px; height: 13.333px; }
+.theme svg * { transform-origin: 10px 10px; }
+.theme .ring { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 6.48 0 6.48 0 6.48 0 6.48 0 6.48 0 6.48 0 6.48 0 6.48 0; stroke-dashoffset: -3.24; }
+.theme .shade { scale: 30; }
+:root[data-theme="light"] .theme .disc { scale: .48; }
+:root[data-theme="light"] .theme .ring { stroke-linecap: butt; scale: .95; stroke-width: 2.4; stroke-dasharray: 1.9 4.58 1.9 4.58 1.9 4.58 1.9 4.58 1.9 4.58 1.9 4.58 1.9 4.58 1.9 4.58; stroke-dashoffset: -5.53; }
+:root[data-theme="light"] .theme .shade { translate: 7px 0; scale: 4; }
+:root[data-theme="dark"] .theme .icon { rotate: -40deg; }
+:root[data-theme="dark"] .theme .ring { stroke-linecap: butt; scale: .8; stroke-dasharray: 1.3 0 1.3 0 1.3 0 1.3 0 1.3 0 1.3 0 1.3 0 1.3 41.44; stroke-dashoffset: -20.72; }
+:root[data-theme="dark"] .theme .shade { translate: -4.4px 0; scale: 1; }
 @media (prefers-reduced-motion: no-preference) {
+  .theme :is(.icon, .disc, .ring, .shade) { transition: .42s cubic-bezier(.3, .2, .2, 1); transition-property: rotate, scale, translate, stroke-width, stroke-dasharray, stroke-dashoffset; }
+  .theme .disc { transition-duration: .26s; }
+  .theme .ring { transition-duration: .42s, .2s, .42s, .42s, .42s, .42s; }
+  :root[data-theme="dark"] .theme .ring { transition-duration: .2s; }
+  /* the shadow grows late, so its edge straightens evenly */
+  :root:not([data-theme="light"], [data-theme="dark"]) .theme .shade { transition-timing-function: cubic-bezier(.3, .2, .2, 1), cubic-bezier(.8, 0, .9, .3), cubic-bezier(.3, .2, .2, 1); }
   .theme svg { transition: scale .12s ease-out; }
-  .theme:active svg { scale: .92; }
+  .theme:active svg { scale: .9; }
 }
 .side h1 { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; line-height: 1; color: var(--heading); }
 .side h1 a { display: flex; align-items: center; gap: 12px; transition: color 0.2s; }
@@ -196,7 +216,8 @@ a:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; border-ra
 .plume { background: linear-gradient(90deg, #5EEAD4, #3B82F6); -webkit-background-clip: text; background-clip: text; color: transparent; }
 :root[data-theme="light"] .plume { background-image: linear-gradient(90deg, #0D9488, #1D4ED8); }
 /* silk: a blue and a teal light field drift over a slanted teal-to-blue flow. Tiles are 9, 14 and 11em wide and move
-   15, 4 and 8 whole tiles per loop: no common factor, so no seam and no repeat within the 32s. In-between stops are paced in OKLab. */
+   15, 4 and 8 whole tiles per loop: no common factor, so no seam and no repeat within the 32s. In-between stops are paced in OKLab.
+   fluid.js redraws these same layers while a pointer stirs them, so change the numbers in both. */
 @media (prefers-reduced-motion: no-preference) {
   :root .plume.plume {
     --t: 94 234 212; --tc: 82 220 213; --c: 53 185 215; --cb: 55 153 235; --b: 59 130 246;
@@ -206,11 +227,15 @@ a:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; border-ra
       repeating-linear-gradient(110deg, rgb(var(--t)), rgb(var(--tc)) 1.24em, rgb(var(--c)) 2.33em, rgb(var(--cb)) 3.62em, rgb(var(--b)) 5.17em,
         rgb(var(--cb)) 6.72em, rgb(var(--c)) 8.01em, rgb(var(--tc)) 9.1em, rgb(var(--t)) 10.337em);
     background-size: 9em 100%, 14em 100%, 11em 100%;
-    animation: silk 32s linear infinite;
+    animation: silk 32s steps(960) infinite; /* 30 redraws a second: the drift is too soft to need more, and it halves the cost */
   }
   :root[data-theme="light"] .plume.plume { --t: 13 148 136; --tc: 8 139 145; --c: 8 123 158; --cb: 16 96 198; --b: 29 78 216; }
   .plume.away { animation-play-state: paused !important; }
+  .plume.live { background-image: none !important; }
 }
+.tagline { position: relative; z-index: 0; }
+.tagline canvas { position: absolute; z-index: -1; visibility: hidden; pointer-events: none; }
+.plume.live ~ canvas { visibility: visible; }
 @keyframes silk {
   from { background-position: 1em 0, -6em 0, 0 0; }
   to { background-position: 136em 0, 50em 0, 88em 0; }
@@ -554,7 +579,8 @@ footer .copyright { font-size: 12px; line-height: 20px; margin-top: 24px; color:
   .socials { position: sticky; top: calc(100dvh - var(--column-inset) - 32px); margin-top: 30px; }
 }
 @media (min-width:1024px) and (max-width:1119px) {
-  .side .tagline {font-size:clamp(40px,4.2vw,47px)}
+  .side { --display: clamp(40px,4.2vw,47px); }
+  .side .tagline {font-size:var(--display)}
 }
 @media(max-width:359px) {
   .side .tagline {font-size:9.35vw}
@@ -638,7 +664,7 @@ html:has(.reference[open]) {overflow:hidden}
     <div>
       <div class="identity">
         <h1><a href="/"><img class="mark" src="/img/mark.svg?v=fan" alt="" width="39" height="24">Rohan Balkondekar</a></h1>
-        <button class="theme" type="button" aria-label="Switch colour theme: blue, black or paper" title="Blue / black / paper" onclick="var d=document.documentElement,t={dark:'black',black:'light'}[d.dataset.theme]||'dark';d.dataset.theme=t;matchMedia('(prefers-reduced-motion:reduce)').matches||this.querySelector('.band').animate({transform:['translateX(-7.2px)','translateX(0)']},{duration:180,easing:'cubic-bezier(.2,.8,.2,1)',composite:'add'});try{localStorage.setItem('theme',t)}catch(e){}"><svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.9"><clipPath id="disc"><circle cx="12" cy="12" r="10.8"/></clipPath><g clip-path="url(#disc)"><g class="band"><path stroke="none" d="M1.2 0h7.2v24H1.2zM22.8 0H30v24h-7.2zM44.4 0h7.2v24h-7.2z"/><path d="M-6 0v24M15.6 0v24M37.2 0v24"/></g></g><circle cx="12" cy="12" r="9.85" fill="none"/></svg></button>
+        <button class="theme" type="button" aria-label="Switch colour theme: black, paper or blue" title="Black / paper / blue" onclick="var d=document.documentElement,t={black:'light',light:'dark'}[d.dataset.theme]||'black';d.dataset.theme=t;try{localStorage.setItem('theme',t)}catch(e){}this.label()"><svg viewBox="0 0 20 20" aria-hidden="true"><g class="icon"><mask id="shade" maskUnits="userSpaceOnUse" x="0" y="0" width="20" height="20"><path fill="#fff" d="M0 0h20v20H0z"/><circle class="shade" cx="17.4" cy="10" r="7.4" fill="#000"/></mask><g mask="url(#shade)"><circle class="disc" cx="10" cy="10" r="9"/></g><circle class="ring" cx="10" cy="10" r="8.25"/></g></svg></button><script>{const b=document.currentScript.previousElementSibling;(b.label=()=>b.setAttribute('aria-label','Colour theme: '+({light:'paper',dark:'blue'}[document.documentElement.dataset.theme]||'black')+'. Switch between black, paper and blue'))()}</script>
       </div>
       <p class="tagline">I build agents that <span class="plume">run companies.</span></p>
       <p class="role">AI Lead at Xsolla &middot; Founder of Aasra Inc.</p>
@@ -889,6 +915,7 @@ html:has(.reference[open]) {overflow:hidden}
 
 <canvas class="wf-sea" data-side="right" role="img" aria-label="A peacock dancing by the sea, drawn in type"></canvas>
 <script src="/peacock.js" defer></script>
+<script src="/fluid.js" defer></script>
 
 <script>
 (() => {
@@ -1072,16 +1099,12 @@ html:has(.reference[open]) {overflow:hidden}
 
 (function () {
   var glow = document.querySelector(".cursor-glow");
-  var plume = document.querySelector(".plume");
   if (matchMedia("(hover: hover)").matches) {
     addEventListener("pointermove", function (e) {
       glow.style.background = "radial-gradient(600px at " + e.clientX + "px " + e.clientY + "px, var(--glow), transparent 80%)";
     }, { passive: true });
   }
   var links = Array.prototype.slice.call(document.querySelectorAll(".in-page a"));
-  if ("IntersectionObserver" in window) {
-    new IntersectionObserver(function (seen) { plume.classList.toggle("away", !seen.pop().isIntersecting); }).observe(plume);
-  }
   if ("IntersectionObserver" in window && links.length) {
     var byId = {};
     links.forEach(function (a) { byId[a.hash.slice(1)] = a; });
