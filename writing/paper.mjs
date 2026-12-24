@@ -1,3 +1,4 @@
+import { nightIconCss, themeIcon } from '../lib/theme.mjs';
 export const escape = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const grain = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .2 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`;
 // Torn-paper edges: the sheet is cut out with SVG masks. A fixed seed keeps the tear identical on every render.
@@ -9,8 +10,8 @@ const deckle = side => svg(6, 2400, `M${side ? 0 : 6} 0${walk(0, 2400, 12, 0, 3.
 const mask = `${tornBottom} left bottom/100% 24px no-repeat,${deckle(0)} left top/6px calc(100% - 24px) no-repeat,${deckle(1)} right top/6px calc(100% - 24px) no-repeat,linear-gradient(#000,#000) 6px 0/calc(100% - 12px) calc(100% - 24px) no-repeat`;
 // Light and dark themes. The head script picks the saved choice, else dark, before first paint.
 // The homepage has two dark themes, blue and black. These pages have one, and keep the visitor's choice for the homepage.
-export const THEME_HEAD = `<script>try{var t=localStorage.getItem('theme')||'dark',d=document.documentElement.dataset;d.night=t==='light'?'dark':t;d.theme=t==='light'?t:'dark'}catch(e){}</script>`;
-export const THEME_TOGGLE = `<button class="theme" type="button" aria-label="Switch between light and dark" title="Light / dark" onclick="event.stopPropagation();var d=document.documentElement,t=d.dataset.theme==='dark'?'light':'dark';d.dataset.theme=t;try{localStorage.setItem('theme',t==='light'?t:d.dataset.night||t)}catch(e){}">◐</button>`;
+export const THEME_HEAD = `<script>try{var t=localStorage.getItem('theme')||'black',d=document.documentElement.dataset;d.night=t==='light'?'black':t;d.theme=t==='light'?t:'dark'}catch(e){}</script><style>${nightIconCss}.theme svg{display:block;width:18px;height:18px;fill:currentColor}</style>`;
+export const THEME_TOGGLE = `<button class="theme" type="button" aria-label="Switch between light and dark" title="Light / dark" onclick="event.stopPropagation();var d=document.documentElement,t=d.dataset.theme==='dark'?'light':'dark';d.dataset.theme=t;try{localStorage.setItem('theme',t==='light'?t:d.dataset.night||t)}catch(e){}">${themeIcon}</button>`;
 // Every vertical size is a multiple of the 28px rule so text sits on the lines.
 const css = `:root{color-scheme:light;--rule:28px;--margin:128px;--hole:11px;--hole-x:22px;--desk:#e8e2d4;--paper:#fdfaf2;--ink:#2b2722;--muted:#8a8175;--soft:#5d564c;--line:rgba(70,110,160,.16);--red:rgba(196,72,64,.42);--shadow:rgba(60,45,20,.14);--ring:rgba(60,45,20,.32)}
 :root[data-theme=dark]{color-scheme:dark;--desk:#100f0d;--paper:#23211c;--ink:#e4ddcd;--muted:#978e7d;--soft:#bdb4a2;--line:rgba(150,180,220,.085);--red:rgba(224,112,100,.3);--shadow:rgba(0,0,0,.55);--ring:rgba(0,0,0,.7)}

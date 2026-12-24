@@ -1,5 +1,6 @@
 import { names } from "./store.mjs";
 import { css } from "./styles.mjs";
+import { themeIcon, themeIconCss } from "../lib/theme.mjs";
 
 const site = "https://rohanbalkondekar.com";
 const count = (n) => (n == null ? "—" : n.toLocaleString("en-US"));
@@ -17,14 +18,12 @@ const local = new Intl.DateTimeFormat("en-GB", {
 });
 const date = (d) => short.format(new Date(d));
 const when = (t) => (t ? local.format(new Date(t)) : "—");
-const reading = (n, t) =>
-  `${count(n)}${t ? `<time datetime="${t}">${when(t)}</time>` : ""}`;
 const notes = [
   "I count a video once, on the first day I post it. Each place I share it adds a post. YouTube includes full videos and Shorts. One LinkedIn post was a chart.",
   "The total at the top counts plays on videos in this series. Each platform counts views differently. I leave out impressions, X post views and any count I can’t verify.",
   "Cumulative charts add the reported counts from 10 December through each date. Daily charts show just that day. I leave missing readings out and mark partial days.",
-  "Daily views and follows cover my whole account on each platform, including older posts. I use the reporting dates the platforms give me. A dash means there’s no reading. The time under each total is in Kuala Lumpur.",
-  "For net change, I use each platform’s report or subtract yesterday’s follower count from today’s. I skip gaps between readings.",
+  "Daily views and follows cover my whole account on each platform, including older posts. I use the reporting dates the platforms give me. The Markdown and JSON versions list every platform with new follows, unfollows and the time of each reading.",
+  "For net change, I use each platform’s report or subtract yesterday’s follower count from today’s. I skip gaps between readings. Some platforms report new follows but not unfollows, so those are marked “new”.",
   "The same person can watch twice or follow me in several places. Follower totals include subscribers and people who followed me before I started. A new follow can come from any post or from a profile visit.",
 ];
 const signed = (n) => (n > 0 ? "+" + count(n) : count(n));
@@ -129,7 +128,7 @@ function trends(d) {
           " " +
           unit(metric === "views" ? "account views" : name, n),
         subtitle: range(filtered) + " · " + scope,
-        note: info + (hasPartial ? " Striped bars mark partial days." : ""),
+        note: info + (hasPartial ? " Striped bars mark days when some platforms haven’t reported yet." : ""),
       };
       variants.push(
         {
@@ -138,7 +137,7 @@ function trends(d) {
           selected: data.length - 1,
           cumulative: true,
           period: "cumulative",
-          note: info + (hasPartial ? " Dashed circles mark partial days." : ""),
+          note: info + (hasPartial ? " The dashed line marks days when some platforms haven’t reported yet." : ""),
         },
         { ...daily, period: "daily" },
       );
@@ -234,21 +233,28 @@ function graph(s) {
   const y = (v) => 94 - (82 * (v - min)) / (max - min);
   const selected = s.data[s.selected] ?? data.at(-1);
   const active = data.includes(selected) ? selected : data.at(-1);
-  const path = data
-    .map((p, j) => (j ? "L" : "M") + x(p) + " " + y(p.value))
-    .join(" ");
+  const at = (p) => x(p) + " " + y(p.value);
+  const path = (partial) =>
+    data
+      .map((p, j) =>
+        j && !!p.partial === partial ? `L${at(p)}` : `M${at(p)}`,
+      )
+      .join(" ");
   const ticks = [data[0], data.at(-1)];
   const mid = data.find((p) => Math.abs(x(p) - 50) <= 6);
   if (mid && !ticks.includes(mid)) ticks.push(mid);
-  const width = Math.min(12, 72 / (1 + span / 86400000));
+  const days = span / 86400000;
+  const width = s.cumulative
+    ? (100 - 2 * margin) / Math.max(1, days)
+    : Math.min(16, 95 / (1 + days));
   return `<div class="headline"><strong>${s.heading}</strong><small>${s.subtitle}</small></div>
  <div class="graph ${s.cumulative ? "cumulative" : "bars"}">
    <div class="axis" aria-hidden="true">${axis.map((v) => `<span style="top:${y(v)}%">${count(v)}</span>`).join("")}</div>
    <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
      ${axis.map((v) => `<path class="grid" d="M0 ${y(v)} H100"/>`).join("")}
-     ${s.cumulative ? `<path class="area" d="${path} L${x(data.at(-1))} ${y(0)} H${x(data[0])} Z"/><path class="line" d="${path}"/>` : ""}
+     ${s.cumulative ? `<path class="line" d="${path(false)}"/><path class="line partial" d="${path(true)}"/>` : ""}
    </svg>
-   ${data.map((p) => `<button type="button" class="point${p.partial ? " partial" : ""}" style="left:${x(p)}%;${s.cumulative ? `top:${y(p.value)}%` : `--top:${Math.min(y(0), y(p.value))}%;--height:${Math.abs(y(0) - y(p.value))}%;width:${width * 1.32}%`}" aria-label="${p.label}" aria-description="${p.detail}" data-detail="${p.detail}" aria-pressed="${p === active}"></button>`).join("")}
+   ${data.map((p) => `<button type="button" class="point${p.partial ? " partial" : ""}" style="left:${x(p)}%;width:${width}%;--top:${(s.cumulative ? y(p.value) : Math.min(y(0), y(p.value))) / 0.94}%;--height:${Math.abs(y(0) - y(p.value)) / 0.94}%" aria-label="${p.label}" aria-description="${p.detail}" data-detail="${p.detail}" aria-pressed="${p === active}"></button>`).join("")}
    ${data
      .filter((p) => ticks.includes(p))
      .map(
@@ -302,6 +308,7 @@ function growthRows(d) {
           metric,
         );
       return {
+        network: k,
         name: names[k],
         dates: range(group),
         gained: value("gained"),
@@ -312,12 +319,53 @@ function growthRows(d) {
     .sort((a, b) => (b.gained ?? -1) - (a.gained ?? -1));
 }
 
-function changeTable(rows) {
-  if (!rows.length) return "";
-  return `<section id="follows"><h2>Follower growth</h2>
- <p>Some platforms report new follows but leave out unfollows. I show net change when I can verify it from a report or compare follower totals on consecutive days.</p>
- <table><thead><tr><th>Platform</th><th>New</th><th>Lost</th><th>Net</th></tr></thead>
- <tbody>${rows.map((r) => `<tr><th scope="row">${r.name}<small>${r.dates}</small></th><td>${count(r.gained)}</td><td>${count(r.lost)}</td><td>${signed(r.net)}</td></tr>`).join("")}</tbody></table></section>`;
+const list = (rows, label) =>
+  new Intl.ListFormat("en", { type: label }).format(
+    rows.map((r) => names[r.network]),
+  );
+
+// Two lists, so each shows only the platforms that report that number.
+function platformLists(d, growth) {
+  const ranked = (metric) =>
+    d.platforms
+      .filter((r) => r[metric] != null)
+      .sort((a, b) => b[metric] - a[metric]);
+  const missing = (metric) => d.platforms.filter((r) => r[metric] == null);
+  const views = ranked("views"),
+    followers = ranked("followers");
+  const change = (network) => {
+    const g = growth.find((r) => r.network === network);
+    if (g?.net) return signed(g.net);
+    return g?.net == null && g?.gained ? `+${count(g.gained)} new` : "";
+  };
+  const note = (rows, what) =>
+    rows.length
+      ? `<p class="missing">No ${what} for ${list(rows, "disjunction")} yet.</p>`
+      : "";
+  const table = (id, title, intro, rows, missed) =>
+    `<section id="${id}"><h2>${title}</h2><p>${intro}</p><table><tbody>${rows.join("")}</tbody></table>${missed}</section>`;
+  return `<div class="lists">
+ ${table(
+   "by-views",
+   "Views by platform",
+   "Plays on videos in this series.",
+   views.map(
+     (r) =>
+       `<tr><th scope="row">${names[r.network]}</th><td class="aside">${r.covered < r.posts ? `${r.covered} of ${r.posts}` : r.posts} posts</td><td>${count(r.views)}</td></tr>`,
+   ),
+   note(missing("views"), "view count"),
+ )}
+ ${table(
+   "by-followers",
+   "Followers by platform",
+   "With the change I’ve recorded since 10 December.",
+   followers.map(
+     (r) =>
+       `<tr><th scope="row">${names[r.network]}</th><td class="aside">${change(r.network)}</td><td>${count(r.followers)}</td></tr>`,
+   ),
+   note(missing("followers"), "follower count"),
+ )}
+ </div>`;
 }
 
 export function page(d) {
@@ -330,9 +378,6 @@ export function page(d) {
     : "";
   const stat = (value, name, desc) =>
     `<div><dt>${name}</dt><dd>${count(value)}</dd><small>${desc}</small></div>`;
-  const rows = [...d.platforms].sort(
-    (a, b) => (b.views ?? -1) - (a.views ?? -1),
-  );
   return `<!doctype html><html lang="en"><head>
     <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Video growth · Rohan Balkondekar</title>
@@ -341,29 +386,32 @@ export function page(d) {
     <link rel="canonical" href="${site}/growth">
     <link rel="alternate" type="text/markdown" href="/growth.md">
     <link rel="alternate" type="application/json" href="/growth/api">
-    <style>${css}</style></head>
+    <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'black'}catch(e){}</script>
+    <style>${css}${themeIconCss}</style></head>
     <body><main>
-    <header><a class="home" href="/"><img width="37" height="23" alt="" src="/img/mark.svg">Rohan Balkondekar</a><a href="/#videos">Videos ↗</a></header>
-    <p class="kicker">Since 10 December 2026</p>
-    <h1>Building in <span>public.</span></h1>
-    <p class="intro">I started posting a video a day while building VibeGrow. Here’s how it’s going.</p>
+    <header><a class="home" href="/"><img width="37" height="23" alt="" src="/img/mark.svg">Rohan Balkondekar</a><nav aria-label="Main"><a href="/#videos">Videos</a><button class="theme" type="button" aria-label="Switch colour theme: black, paper or blue" title="Black / paper / blue">${themeIcon}</button></nav></header>
+    <h1>Building in public.</h1>
+    <p class="intro">On 10 December 2026 I started posting a video a day while building VibeGrow. Here’s how it’s going.</p>
     <dl>${stat(t.videos, "Videos", "Original episodes")}${stat(t.posts, "Posts", `${d.platforms.length} platforms`)}${stat(t.views, "Series views", `${t.covered} of ${t.posts} posts measured`)}${stat(t.followers, "Total followers", `${t.accounts} accounts, incl. YouTube${gains}`)}</dl>
     <div class="timeline" id="timeline"><span id="followers"></span><span id="video-views"></span><span id="videos"></span>
       <div class="tabs" aria-label="Pick a metric" role="group">${charts.map((s, i) => `<button type="button" aria-controls="plot-${i}" aria-pressed="${!i}">${s.name}</button>`).join("")}</div>
       ${charts.map(chart).join("")}
     </div>
-    ${changeTable(growth)}
-    <section><h2>By platform</h2>
-      <p>Latest readings in Kuala Lumpur time. A dash means no reading.</p>
-      <table><thead><tr><th>Platform</th><th>Posts</th><th>Video views</th><th>Followers</th></tr></thead>
-      <tbody>${rows.map((r) => `<tr><th scope="row">${names[r.network]}<small>${r.covered ? `${r.covered} of ${r.posts} measured` : "No play count"}</small></th><td>${r.posts}</td><td>${reading(r.views, r.viewsAt)}</td><td>${reading(r.followers, r.followersAt)}</td></tr>`).join("")}</tbody></table>
-    </section>
+    ${platformLists(d, growth)}
     <details><summary>How I count these</summary>${notes.map((x) => `<p>${x}</p>`).join("")}</details>
     <footer>
       <p>Series updated <time datetime="${d.updatedAt}">${when(d.updatedAt)} MYT</time>. I refresh the series and daily figures when I check the accounts. This page also checks recent YouTube plays and Bluesky followers on visits, with a 15-minute cache. If a source is unavailable, its last reading stays visible.</p>
       <nav><a href="/founder-notes">Founder notes</a><a href="/growth/api">JSON</a><a href="/growth.md">Markdown</a></nav>
     </footer></main>
     <script>
+      const root=document.documentElement,themeButton=document.querySelector('.theme');
+      const labelTheme=()=>themeButton.setAttribute('aria-label','Colour theme: '+({light:'paper',dark:'blue'}[root.dataset.theme]||'black')+'. Switch between black, paper and blue');
+      labelTheme();
+      themeButton.onclick=()=>{
+        root.dataset.theme={black:'light',light:'dark'}[root.dataset.theme]||'black';
+        try{localStorage.setItem('theme',root.dataset.theme)}catch(e){}
+        labelTheme();
+      };
       const tabs=Array.from(document.querySelectorAll(".tabs button"));
       function select(tab){
         for(const el of tabs){
