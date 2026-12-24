@@ -91,13 +91,15 @@ Eleven circles, one geometric rule: **five open feather eyes, five inner dots on
 
 ### Website Themes
 
-The homepage button cycles three themes. Blue is the default. Logo, plume gradient and teal accent stay the same in each; only the neutrals change.
+The homepage button cycles three themes. Black is the default; blue stays the canvas for posters, banners and cards. Logo, plume gradient and teal accent stay the same in each; only the neutrals change.
 
 | Theme | Canvas | Heading | Body | Muted | Faint | Accent |
 |---|---|---|---|---|---|---|
 | **Blue** (`dark`) | `#0F172A` | `#E2E8F0` | `#94A3B8` | `#91A1B9` | `#64748B` | `#5EEAD4` |
 | **Black** (`black`) | `#11130F` | `#F4F1E9` | `#A9ABA2` | `#B4B6AD` | `#7D8077` | `#5EEAD4` |
 | **Paper** (`light`) | `#F4F1E9` | `#151712` | `#55594F` | `#62675D` | `#686C61` | `#0F766E` |
+
+`/growth` is a data page: it uses the same three themes and button, and has no glow or plume gradient. The accent marks only the selected reading and keyboard focus.
 
 ### Gradients & Glows (Copyable CSS)
 
