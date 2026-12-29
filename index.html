@@ -1,8 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0F172A">
 <title>Rohan Balkondekar | Co-founder of VibeGrow &amp; AI Lead at Xsolla</title>
 <meta name="description" content="I’m Rohan Balkondekar, AI Lead at Xsolla and co-founder of VibeGrow, a shared workspace where people and AI agents run a business together.">
 <link rel="canonical" href="https://rohanbalkondekar.com/">
@@ -40,7 +41,7 @@
   "@id": "https://rohanbalkondekar.com/#person",
   "name": "Rohan Balkondekar",
   "url": "https://rohanbalkondekar.com/",
-  "description": "Rohan Balkondekar is AI Lead at Xsolla, founder of Aasra Inc. and co-founder and CTO of VibeGrow, a shared workspace where people and AI agents run a business together. He co-built DataAnalyzr at Lyzr AI and helped design evaluations for frontier models in Rust, machine learning and data science at Scale AI.",
+  "description": "Rohan Balkondekar is AI Lead at Xsolla, founder of Aasra Inc. and co-founder and CTO of VibeGrow, a shared workspace where people and AI agents run a business together. He built DataAnalyzr at Lyzr AI and helped design evaluations for frontier models in Rust, machine learning and data science at Scale AI.",
   "award": [
     "Top 60 in India, INAE Mentorship Program",
     "Top 15 in India, iDEX"
@@ -80,7 +81,7 @@
 }
 </script>
 
-<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'black'}catch(e){}</script>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 <style>
 @font-face {
   font-family: "Geist";
@@ -99,7 +100,7 @@
   --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
   --teal: #5EEAD4;
   --on-teal: #11130F;
-  --glow: transparent;
+  --glow: rgba(255, 226, 224, 0.05);
   color-scheme: dark;
 }
 /* the theme button cycles black (the default), paper ("light") and blue ("dark") */
@@ -110,7 +111,7 @@
   --faint: #64748B;
   --muted: #91A1B9;
   --on-teal: #0F172A;
-  --glow: rgba(29, 78, 216, 0.12);
+  --glow: rgba(29, 78, 216, 0.11);
 }
 :root[data-theme="light"] {
   --bg: #F4F1E9;
@@ -120,13 +121,13 @@
   --muted: #62675D;
   --teal: #0F766E;
   --on-teal: #FFFFFF;
-  --glow: transparent;
+  --glow: rgba(255, 253, 248, 0.75);
   color-scheme: light;
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
 ::selection { background: var(--teal); color: var(--on-teal); }
@@ -145,11 +146,30 @@ body {
   inset: 0;
   z-index: 3;
   pointer-events: none;
-  background: radial-gradient(600px at 50% 20%, var(--glow), transparent 80%);
-  transition: background 0.3s ease;
+  overflow: hidden;
+}
+/* one light in every theme, carried by the pointer: warm white on black, brighter paper on paper, moonlight on blue */
+.cursor-glow canvas { position: absolute; width: 1050px; height: 1050px; left: calc(50% - 525px); top: calc(20% - 525px); color: var(--glow); image-rendering: pixelated; }
+@media (forced-colors: active), print { .cursor-glow { display: none; } }
+/* on a phone the glow scrolls away and fades in below the status bar, or it draws a line there */
+@media (max-width: 1023px) {
+  .cursor-glow { position: absolute; bottom: auto; height: 100vh; -webkit-mask-image: linear-gradient(transparent, #000 120px); mask-image: linear-gradient(transparent, #000 120px); }
+}
+@media (prefers-reduced-motion: no-preference) { .cursor-glow canvas { transition: transform .4s cubic-bezier(.2, .7, .2, 1); } }
+
+/* real browser cursors, so there is no lag and no script. */
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) and (prefers-contrast: no-preference) {
+  :root {
+    --point: url(/img/cursors/arrow.svg) 4 3, auto;
+    --link: url(/img/cursors/hand.svg) 12 3, pointer;
+    --text: url(/img/cursors/text.svg) 16 16, text;
+    cursor: var(--point);
+  }
+  :is(p:not(.tagline), h4, .dates, blockquote, figcaption, #email-address) { cursor: var(--text); }
+  :root:root :is(a, button) { cursor: var(--link); }
 }
 
-a { color: inherit; text-decoration: none; }
+a { color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
 a:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; border-radius: 3px; }
 
 .layout {
@@ -179,8 +199,8 @@ a:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; border-ra
 }
 /* name as a quiet lockup; the one line is the display type */
 .identity { display: flex; align-items: center; justify-content: space-between; }
-/* beside a one-size headline the 12px switch centres on the upright of its last t, 7.625em along; phones keep it at the page margin */
-@media (min-width: 500px) { .identity { max-width: calc(7.625 * var(--display, 48px) + 6px); } }
+/* beside a one-size headline the 12px switch centres on the upright of its last t, 7.625em along; one column keeps it at the page margin */
+@media (min-width: 1024px) { .identity { max-width: calc(7.625 * var(--display, 48px) + 6px); } }
 .theme { display: grid; place-items: center; width: 44px; height: 44px; margin: -10px -16px -10px 0; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 /* One disc, one ring and one round shadow, drawn 1 unit = 1px, make all three icons. Black: the shadow is so large its
    edge is straight, and the ring is closed. Paper: the shadow slides off, the disc shrinks and the ring breaks into rays.
@@ -208,9 +228,16 @@ a:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; border-ra
   .theme:active svg { scale: .9; }
 }
 .side h1 { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; line-height: 1; color: var(--heading); }
-.side h1 a { display: flex; align-items: center; gap: 12px; transition: color 0.2s; }
-.side h1 a:hover { color: var(--teal); }
+.side h1 a { display: flex; align-items: center; gap: 12px; }
 .side .mark { height: 24px; width: auto; flex: none; }
+/* mark.js: the logo's circles in motion, drawn over the page in place of the still image */
+.side h1 a { position: relative; isolation: isolate; -webkit-touch-callout: none; touch-action: pan-y; }
+.side h1 a::before { content: ""; position: absolute; inset: -14px auto -14px -14px; width: 65px; } /* room for a finger */
+.side h1 canvas { position: absolute; left: 0; top: 0; z-index: 1; visibility: hidden; pointer-events: none; }
+.side h1 .live .mark { opacity: 0; }
+.side h1 .live canvas { visibility: visible; }
+.layout:has(.live .mark), .side:has(.live .mark), .side h1 .live { z-index: 5; }
+.side h1 .held { cursor: grabbing; }
 :root[data-theme="light"] .side .mark { content: url(/img/mark-light.svg?v=fan); }
 .side .tagline { margin-top: 40px; max-width: 11em; font-size: clamp(36px, 9.6vw, 48px); font-weight: 600; letter-spacing: -0.042em; line-height: 1.04; text-wrap: balance; color: var(--heading); }
 .plume { background: linear-gradient(90deg, #5EEAD4, #3B82F6); -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -330,7 +357,6 @@ section { padding-bottom: 64px; scroll-margin-top: 36px; }
 .prose p { max-width: 62ch; text-wrap: pretty; }
 .prose p + p { margin-top: 16px; }
 .prose a { color: var(--heading); font-weight: 500; transition: color 0.2s; }
-.prose a:hover { color: var(--teal); }
 
 /* Five personal ties, then the other places in travel order. */
 .places {
@@ -390,11 +416,7 @@ section { padding-bottom: 64px; scroll-margin-top: 36px; }
 
 /* experience & project rows */
 .xp { list-style: none; }
-.xp > li + li {
-  margin-top: 26px;
-  padding-top: 26px;
-  border-top: 1px solid color-mix(in srgb, var(--body) 16%, transparent);
-}
+.xp > li + li { margin-top: 36px; }
 .row {
   position: relative;
   display: grid;
@@ -416,45 +438,19 @@ section { padding-bottom: 64px; scroll-margin-top: 36px; }
 .row h4 a { transition: color 0.2s; }
 .row h4 a::after { content: ""; position: absolute; inset: 0; z-index: 1; }
 .row h4 .ext { display: inline-block; font-size: 13px; color: var(--body); }
-.row h4 a:is(:hover, :focus-visible), .row h4 a:is(:hover, :focus-visible) .ext { color: var(--teal); }
+.row h4 a:focus-visible, .row h4 a:focus-visible .ext { color: var(--teal); }
 @media (prefers-reduced-motion: no-preference) {
   .row h4 .ext { transition: transform 0.2s; }
   .row h4 a:is(:hover, :focus-visible) .ext { transform: translate(2px, -2px); }
 }
-.row .desc { grid-column: 1 / -1; margin-top: 8px; max-width: 68ch; font-size: 14px; line-height: 1.6; text-wrap: pretty; }
-.tags {
-  grid-column: 1 / -1;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 2px 17px;
-  overflow: hidden;
-  margin-top: 10px;
-  list-style: none;
-  color: var(--body);
-  font-size: 12px;
-  font-weight: 500;
-}
-.tags li { position: relative; }
-.tags li + li::before {
-  content: "";
-  position: absolute;
-  top: calc(50% - 1.5px);
-  left: -10px;
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: currentColor;
-  opacity: 0.6;
-}
+.row .desc { grid-column: 1 / -1; margin-top: 6px; font-size: 14px; line-height: 1.6; }
 @media (max-width: 479px) {
   .xp:not(.compact) .dates { grid-area: 1 / 1 / 2 / -1; margin-bottom: 4px; }
   .xp:not(.compact) h4 { grid-column: 1 / -1; }
 }
-.xp.compact > li + li { margin: 0; padding: 0; border: 0; }
+.xp.compact > li + li { margin: 0; }
 .xp.compact .row { padding-block: 13px; }
 .xp.compact h4 { font-size: 16px; font-weight: 500; text-wrap: pretty; }
-.xp.compact .desc { margin-top: 4px; }
 
 #experience {
   --glass: rgba(244, 241, 233, .06);
@@ -478,32 +474,29 @@ section { padding-bottom: 64px; scroll-margin-top: 36px; }
 #experience .row::before {
   content: "";
   position: absolute;
-  inset: -18px var(--bleed);
+  inset: -16px var(--bleed);
   z-index: -1;
   border-radius: 7px;
   background: var(--glass);
   box-shadow: var(--edge);
   opacity: 0;
 }
-#experience .row h4 a::after { inset: -18px var(--bleed); }
+#experience .row h4 a::after { inset: -16px var(--bleed); }
 #experience .row:has(:focus-visible), #experience .row:active {
   &::before { opacity: 1; }
-  & h4, & .ext { color: var(--teal); }
+  & h4 { color: var(--teal); }
 }
-#experience .xp:has(:focus-visible, .row:active) > li { border-color: transparent; }
 @media (hover: hover) {
   #experience .xp:not(:has(:focus-visible)):has(.row:hover) {
-    & > li { border-color: transparent; }
     & .row:hover::before { opacity: 1; }
-    & .row:hover :is(h4, .ext) { color: var(--teal); }
+    & .row:hover h4 { color: var(--teal); }
     & .row:not(:hover) { opacity: var(--dim); }
     & .row:not(:hover) h4 { color: var(--body); }
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  #experience .xp > li { transition: border-color .18s; }
   #experience .row, #experience .row::before { transition: opacity .18s; }
-  #experience h4, #experience .ext { transition: color .18s, transform .18s; }
+  #experience h4 { transition: color .18s; }
 }
 
 .more-link {
@@ -515,8 +508,6 @@ section { padding-bottom: 64px; scroll-margin-top: 36px; }
   transition: color 0.2s;
 }
 .more-link .ext { display: inline-block; font-size: 12.5px; transition: transform 0.2s; }
-.more-link:hover { color: var(--teal); }
-.more-link:hover .ext { transform: translate(3px, -3px); }
 
 footer { container-type: inline-size; font-size: 13px; line-height: 1.7; color: var(--body); }
 footer p:first-child { text-wrap: balance; }
@@ -527,7 +518,6 @@ footer .feature { display: block; }
 }
 footer p + p { margin-top: 5px; }
 footer a { color: var(--heading); font-weight: 500; white-space: nowrap; }
-footer a:hover { color: var(--teal); }
 footer .copyright { font-size: 12px; line-height: 20px; margin-top: 24px; color: var(--muted); }
 /* footer strip: the glyph peacock (peacock.js) */
 :root { --ink: #A9ABA2; }
@@ -558,7 +548,7 @@ footer .copyright { font-size: 12px; line-height: 20px; margin-top: 24px; color:
   display:flex; align-items:center; min-height:42px; padding:0 10px;
   gap:12px; border-radius:7px; color:inherit; transform:none;
 }
-.socials .contact-panel :is(a,button):is(:hover,:focus-visible) {color:var(--teal);background:color-mix(in srgb,var(--teal) 6%,transparent);outline-offset:-2px}
+.socials .contact-panel :is(a,button):is(:focus-visible,:active) {color:var(--teal);background:color-mix(in srgb,var(--teal) 6%,transparent);outline-offset:-2px}
 .socials .contact-panel svg {width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .socials .contact-panel a span {margin-left:auto;color:var(--body);font-size:14px}
 .socials .contact-panel .contact-value {display:flex;align-items:center;justify-content:space-between}
@@ -587,27 +577,21 @@ footer .copyright { font-size: 12px; line-height: 20px; margin-top: 24px; color:
   .side .role {font-size:14px}
 }
 #articles li[id] { scroll-margin-top: 20vh; }
-.journals { display: flex; flex-wrap: wrap; column-gap: clamp(14px, 5vw, 24px); margin-top: 10px; }
-.journals a { display: flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 500; }
-.journals a:is(:hover, :focus-visible) { color: var(--teal); }
-#articles .more-link { margin-top: 14px; }
-.aasra a,.desc .ref-link {color:var(--heading);font-weight:500}
+.journals, .journals nav { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: clamp(14px, 5vw, 24px); }
+.journals { margin-top: 4px; }
+.journals a { margin: 0; padding-block: 10px; }
+.journals a:focus-visible { color: var(--teal); }
 .row:has(.ref-link,.work-link) h4 a::after {content:none}
-.ref-link,.work-link {
-  color:inherit; -webkit-tap-highlight-color:transparent;
-  text-decoration:underline; text-underline-offset:3px;
-  text-decoration-color:color-mix(in srgb,currentColor 36%,transparent)
+.desc a {
+  color:var(--heading); font-weight:500; padding-block:4px; -webkit-tap-highlight-color:transparent
 }
-.desc .ref-link {padding-block:4px}
-.aasra a:hover,.ref-link:is(:hover,:focus-visible),.work-link:is(:hover,:focus-visible) {color:var(--teal);text-decoration-color:currentColor}
-.tags:has(a) {overflow:visible}
-.tags a {position:relative;display:inline-block}
-.tags a::before {content:"";position:absolute;inset:-11px -6px}
+.desc a:focus-visible {color:var(--teal)}
 .reference {
   background:none; border:0; padding:0; margin:auto; max-width:none; max-height:none;
   width:min(604px,calc(100vw - 32px)); overflow:visible; color:var(--heading)
 }
-.reference::backdrop {background:rgb(2 6 18 / 74%)}
+/* a gradient, because Safari paints its own bars with a flat backdrop colour and keeps it after the dialog closes */
+.reference::backdrop {background:linear-gradient(rgb(2 6 18 / 74%),rgb(2 6 18 / 74%))}
 .reference form {display:flex;justify-content:flex-end}
 .reference button {display:grid;place-items:center;width:44px;height:44px;background:none;color:#fff;border:0;cursor:pointer;margin-right:-10px}
 .reference button:focus-visible {outline:1px solid currentColor;outline-offset:-5px;border-radius:10px}
@@ -617,46 +601,86 @@ footer .copyright { font-size: 12px; line-height: 20px; margin-top: 24px; color:
 .reference figcaption {color:var(--body);margin-top:18px;font-size:13px}
 html:has(.reference[open]) {overflow:hidden}
 
-#videos { scroll-margin-top: inherit; }
+#videos, #growth { scroll-margin-top: inherit; }
 .media-nav {
   display: flex; align-items: center; gap: 22px; margin-bottom: 10px;
   font: 500 12px var(--mono); letter-spacing: .08em; text-transform: uppercase;
 }
 .media-nav::after { content: ""; flex: 1; height: 1px; background: var(--heading); opacity: .16; }
 .media-nav a { -webkit-tap-highlight-color: transparent; display: flex; align-items: center; min-height: 44px; color: var(--body); }
-.media-nav a:hover { color: var(--teal); }
-#videos:not(:target) a[href="#writing"], #videos:target a[href="#videos"] {
+#videos:not(:target, :has(#growth:target)) a[href="#writing"], #videos:target a[href="#videos"], #growth:target a[href="#growth"] {
   color: var(--heading); text-decoration: underline; text-decoration-color: var(--teal);
   text-underline-offset: 7px; text-decoration-thickness: 1px;
 }
-#videos:target #articles, #videos:not(:target) #films { display: none; }
+#videos:is(:target, :has(#growth:target)) #articles, #videos:not(:target) #films, #growth:not(:target) #views { display: none; }
+#views { padding-top: 14px; min-height: 340px; }
+#views strong { display: flex; margin-left: -.04em; font-size: clamp(52px, 14vw, 76px); font-weight: 600; letter-spacing: -.035em; line-height: 1; color: var(--heading); font-variant-numeric: tabular-nums; }
+#views:has(p:empty) strong { min-height: 1em; }
+#views strong i { height: 1em; overflow: hidden; font-style: normal; mask: linear-gradient(transparent, #000 14%, #000 88%, transparent); }
+#views strong i::before { content: "0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9\A 0"; display: block; white-space: pre; translate: 0 calc(var(--at) * -1em); }
+#views p { margin-top: 8px; font-size: 14px; }
+#views p:empty { min-height: 1lh; }
+#views p span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#views svg { display: block; width: 100%; height: 150px; margin: 24px 0 10px; overflow: visible; }
+#views path { fill: none; stroke: var(--heading); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+#views path:first-child { fill: var(--heading); stroke: none; opacity: .05; }
+#views path:last-child { stroke: var(--teal); stroke-width: 9; }
 #films ul { list-style: none; }
 #films [role="status"]:not(:empty) { padding-top: 12px; font-size: 14px; }
-#films[aria-busy="true"] { min-height: 490px; }
+#films[aria-busy="true"] { min-height: 435px; }
 #films li a {
   display: grid; grid-template-columns: 126px minmax(0,1fr); align-items: center;
-  column-gap: 16px; padding-block: 11px; color: var(--heading); font-size: 16px;
+  column-gap: 16px; min-height: 96.78px; padding-block: 11px; color: var(--heading); font-size: 16px; /* two rows of Writing */
   font-weight: 500; line-height: 1.4; letter-spacing: -.015em; text-wrap: pretty;
 }
-#films img { grid-row: 1 / 3; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 5px; }
-#films li span { align-self: end; overflow-wrap: anywhere; }
-#films small { align-self: start; margin-top: 6px; font: 12px var(--mono); letter-spacing: normal; color: var(--body); }
-#films small::before { content: ""; display: inline-block; border: 4px solid transparent; border-left: 6px solid currentColor; margin-right: 3px; }
-#films li a:is(:hover,:focus-visible) { color: var(--teal); }
+#films .thumb { position: relative; }
+#films small { position: absolute; right: 3px; bottom: 3px; padding: 1px 3px; border-radius: 3px; background: rgb(0 0 0 / 82%); color: #fff; font-size: 10px; font-weight: 600; line-height: 1.2; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+#films time { display: block; margin-top: 2px; color: var(--body); font-size: 13px; font-weight: 400; letter-spacing: 0; }
+#films img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 5px; }
+#films li span { overflow-wrap: anywhere; }
+#films li a:focus-visible { color: var(--teal); }
 #player { width: min(900px, calc(100vw - 32px), calc((100dvh - 76px) * 16 / 9)); }
 #player form { justify-content: space-between; align-items: center; }
 #player a { font-size: 14px; color: white; line-height: 44px; }
 #player a:hover { text-decoration: underline; }
 #player iframe { display: block; width: 100%; aspect-ratio: 16 / 9; min-height: 200px; border: 0; border-radius: 8px; background: black; }
+/* a mouse lights links on hover; a finger only while it presses, so nothing stays teal after a tap */
+@media (hover: hover) {
+  :is(.prose, .desc, footer, .media-nav, .row h4, #films li) a:hover, .more-link:hover, .row h4 a:hover .ext { color: var(--teal); }
+  .more-link:hover .ext { transform: translate(3px, -3px); }
+  .socials .contact-panel :is(a, button):hover { color: var(--teal); background: color-mix(in srgb, var(--teal) 6%, transparent); }
+}
+@media (hover: none) {
+  .reference button:focus-visible { outline: none; }
+  :is(.prose, .desc, footer, .media-nav, .row h4, #films li) a:active, .more-link:active { color: var(--teal); }
+}
+@media (max-width: 1023px) {
+  .row .desc { text-wrap: pretty; letter-spacing: -.006em; }
+  .xp.compact h4 { text-wrap: balance; }
+  /* room for a finger; none of this moves the text */
+  .more-link { margin-block: 16px -10px; padding-block: 10px; }
+  .prose a, .desc :is(.ref-link, .work-link) { padding-block: 13px; }
+  .desc a { padding-block: 9px; }
+  footer a { padding-block: 5px; }
+  .row:has(.ref-link, .work-link) h4 a { position: relative; }
+  #experience .row:has(.ref-link, .work-link) h4 a::after { content: ""; inset: -16px -8px -6px; }
+}
+/* four equal links on one line; below 350px they need two */
+@media (min-width: 350px) and (max-width: 479px) {
+  .journals { flex-wrap: nowrap; column-gap: 0; }
+  .journals nav { display: contents; }
+  .journals a { font-size: 14px; white-space: nowrap; }
+  .journals .arrow { display: none; }
+}
 @media (max-width: 560px) {
   #films li a { grid-template-columns: clamp(86px,27vw,116px) minmax(0,1fr); column-gap: 14px; font-size: 15px; padding-block: 10px; }
-  #films small { margin-top: 4px; font-size: 11px; }
 }
 </style>
+<script>{const root=document.documentElement,bar=document.querySelector('meta[name="theme-color"]'),paint=()=>bar.content=getComputedStyle(root).getPropertyValue('--bg').trim();paint();new MutationObserver(paint).observe(root,{attributeFilter:['data-theme']})}</script>
 </head>
 <body>
 
-<div class="cursor-glow" aria-hidden="true"></div>
+<div class="cursor-glow" aria-hidden="true"><canvas width="600" height="600"></canvas></div>
 
 <div class="layout">
 
@@ -667,12 +691,11 @@ html:has(.reference[open]) {overflow:hidden}
         <button class="theme" type="button" aria-label="Switch colour theme: black, paper or blue" title="Black / paper / blue" onclick="var d=document.documentElement,t={black:'light',light:'dark'}[d.dataset.theme]||'black';d.dataset.theme=t;try{localStorage.setItem('theme',t)}catch(e){}this.label()"><svg viewBox="0 0 20 20" aria-hidden="true"><g class="icon"><mask id="shade" maskUnits="userSpaceOnUse" x="0" y="0" width="20" height="20"><path fill="#fff" d="M0 0h20v20H0z"/><circle class="shade" cx="17.4" cy="10" r="7.4" fill="#000"/></mask><g mask="url(#shade)"><circle class="disc" cx="10" cy="10" r="9"/></g><circle class="ring" cx="10" cy="10" r="8.25"/></g></svg></button><script>{const b=document.currentScript.previousElementSibling;(b.label=()=>b.setAttribute('aria-label','Colour theme: '+({light:'paper',dark:'blue'}[document.documentElement.dataset.theme]||'black')+'. Switch between black, paper and blue'))()}</script>
       </div>
       <p class="tagline">I build agents that <span class="plume">run companies.</span></p>
-      <p class="role">AI Lead at Xsolla &middot; Founder of Aasra Inc.</p>
+      <p class="role">Co-founder of VibeGrow &middot; AI Lead at Xsolla</p>
       <nav class="in-page" aria-label="In-page navigation">
         <a href="#about">About</a>
         <a href="#experience">Experience</a>
         <a href="#writing">Writing &amp; videos</a>
-        <a href="/growth">Growth</a>
       </nav>
     </div>
     <ul class="socials">
@@ -725,8 +748,8 @@ html:has(.reference[open]) {overflow:hidden}
 
     <section id="about" class="prose">
       <h3 class="label">About</h3>
-      <p>I’m an AI engineer from Pune. I’ve been building with language models since GPT&#8209;2 came out in 2019. I run Aasra&nbsp;Inc. and split my time between Kuala Lumpur and San Francisco.</p>
-      <p>I’m building <a href="https://vibegrow.io" target="_blank" rel="noreferrer">VibeGrow</a>, a shared workspace where people and AI agents run a business together.</p>
+      <p>I grew up in India. I skipped most of my college classes to build robots. I’ve been building with language models since GPT&#8209;2 came out in 2019.</p>
+      <p>Now I’m building <a href="https://vibegrow.io" target="_blank" rel="noreferrer">VibeGrow</a>, a shared workspace where people and AI agents run a business together.</p>
       <p>I’ve worked with teams at Microsoft, Reliance, Tata and Tesla, and at MIT, RWTH&nbsp;Aachen and UC&nbsp;San&nbsp;Diego. I’ve also advised Fortune&nbsp;500 teams and multiple YC&#8209;backed startups.</p>
       <ul class="places" aria-label="Places I’ve lived in or visited" role="list">
         <li><span role="img" aria-label="India" title="India">🇮🇳</span></li>
@@ -752,27 +775,26 @@ html:has(.reference[open]) {overflow:hidden}
           <div class="row">
             <div class="dates">2025 – Present</div>
             <div>
-              <h4><a href="https://vibegrow.io" target="_blank" rel="noreferrer">Co-founder &amp; CTO · VibeGrow <span class="ext">↗</span></a></h4>
-              <p class="desc">We built VibeGrow to run teams of AI agents in parallel on isolated cloud computers. You can hand off a month of recurring work in one conversation and close your laptop.</p>
+              <h4><a href="https://vibegrow.io" target="_blank" rel="noreferrer">Co-founder &amp; CTO · VibeGrow</a></h4>
+              <p class="desc">I co-founded VibeGrow, where AI agents take on a business’s recurring work. You explain it once, and they keep it going.</p>
             </div>
           </div>
         </li>
         <li>
           <div class="row">
-            <div class="dates">Apr 2025 – Present</div>
+            <div class="dates">2025 – Present</div>
             <div>
-              <h4><a href="https://xsolla.com" target="_blank" rel="noreferrer">AI Lead · Xsolla <span class="ext">↗</span></a></h4>
-              <p class="desc">I shaped AI strategy with our <a class="ref-link" href="#xsolla-cto" aria-controls="xsolla-cto" aria-haspopup="dialog" aria-label="CTO, read a note from Moin Moinuddin">CTO</a> and led adoption across Xsolla to help teams ship faster and safer.</p>
-              <p class="desc">I led Xsolla Code Review to catch bugs before release, set CLI standards, co-designed Xsolla School’s curriculum and helped lead AI-First internships across APAC.</p>
+              <h4><a href="https://xsolla.com" target="_blank" rel="noreferrer">AI Lead · Xsolla</a></h4>
+              <p class="desc">I shaped AI strategy with our <a class="ref-link" href="#xsolla-cto" aria-controls="xsolla-cto" aria-haspopup="dialog" aria-label="CTO, read a note from Moin Moinuddin">CTO</a> and led adoption company-wide. I also helped make our products headless, so AI agents can use them via <a href="https://xsolla.com/newsroom/xsolla-adds-cli-to-its-ai-toolkit-taking-game-developers-from-first-prompt-to-a-working-web-shop-in-one-session" target="_blank" rel="noreferrer">CLI</a> and MCP.</p>
             </div>
           </div>
         </li>
         <li>
-          <div class="row aasra">
+          <div class="row">
             <div class="dates">2023 – Present</div>
             <div>
               <h4>Founder · Aasra Inc.</h4>
-              <p class="desc">Aasra is the company behind <a href="https://www.outsight.in" target="_blank" rel="noreferrer">OutSight&nbsp;AI</a> and <a href="https://vibegrow.io" target="_blank" rel="noreferrer">VibeGrow</a>. Xsolla acqui-hired OutSight’s founding team in 2025.</p>
+              <p class="desc">Aasra is the company behind <a href="https://www.outsight.in" target="_blank" rel="noreferrer">OutSight&nbsp;AI</a> and <a href="https://vibegrow.io" target="_blank" rel="noreferrer">VibeGrow</a>. Xsolla acqui&#8209;hired OutSight’s founding team in 2025.</p>
             </div>
           </div>
         </li>
@@ -780,9 +802,8 @@ html:has(.reference[open]) {overflow:hidden}
           <div class="row">
             <div class="dates">2024 &ndash; 2025</div>
             <div>
-              <h4><a href="https://www.airarabia.com" target="_blank" rel="noreferrer">Generative AI Lead &middot; Air Arabia <span class="ext">&#8599;</span></a></h4>
-              <p class="desc">Led four AI projects across support, operations and engineering. Built a system that resolved 99.9% of 92,000+ customer questions a month. Customer satisfaction rose 20 points.</p>
-              <ul class="tags"><li>RAG</li><li><a class="ref-link" href="#air-arabia-team" aria-controls="air-arabia-team" aria-haspopup="dialog" aria-label="AI agents, read a note from Shubham Arya">AI agents</a></li><li>Azure</li><li>Python</li></ul>
+              <h4><a href="https://www.airarabia.com" target="_blank" rel="noreferrer">Generative AI Lead &middot; Air Arabia</a></h4>
+              <p class="desc">I led <a class="ref-link" href="#air-arabia-team" aria-controls="air-arabia-team" aria-haspopup="dialog" aria-label="four AI projects, read a note from Shubham Arya">four AI projects</a> across support, operations and engineering. The support system resolved 99.98% of more than 92,000 questions a month.</p>
             </div>
           </div>
         </li>
@@ -790,9 +811,8 @@ html:has(.reference[open]) {overflow:hidden}
           <div class="row">
             <div class="dates">2023 &ndash; 2024</div>
             <div>
-              <h4><a href="https://www.lyzr.ai" target="_blank" rel="noreferrer">SDE-2, Generative AI &middot; Lyzr AI <span class="ext">&#8599;</span></a></h4>
-              <p class="desc">Lyzr gets its name from “analyzer.” We built DataAnalyzr, its original flagship agent, from scratch. The SDK I designed let developers build a chat app for CSV files in about 20 lines of Python.</p>
-              <ul class="tags"><li><a class="work-link" href="/writing/create-ai-data-science-agent-with-lyzr" aria-label="SDK design, read how DataAnalyzr worked">SDK design</a></li><li>RAG on tables</li><li>Fine-tuning</li></ul>
+              <h4><a href="https://www.lyzr.ai" target="_blank" rel="noreferrer">SDE-2, Generative AI &middot; Lyzr AI</a></h4>
+              <p class="desc">I built <a class="work-link" href="/writing/create-ai-data-science-agent-with-lyzr" aria-label="DataAnalyzr, read how it worked">DataAnalyzr</a>, Lyzr’s original flagship agent. It was an AI data analyst you could chat with in&nbsp;plain&nbsp;English.</p>
             </div>
           </div>
         </li>
@@ -800,9 +820,8 @@ html:has(.reference[open]) {overflow:hidden}
           <div class="row">
             <div class="dates">2023 &ndash; 2024</div>
             <div>
-              <h4><a href="https://scale.com" target="_blank" rel="noreferrer">Expert AI Trainer &middot; Scale AI <span class="ext">&#8599;</span></a></h4>
-              <p class="desc">I helped design evaluations for frontier models in Rust, machine learning and data science. I compared each model’s reasoning with its code to pinpoint where its solution broke down.</p>
-              <ul class="tags"><li>Evaluation design</li><li>Rust</li><li>Code generation</li></ul>
+              <h4><a href="https://scale.com" target="_blank" rel="noreferrer">Expert AI Trainer &middot; Scale AI</a></h4>
+              <p class="desc">I helped design evaluations for frontier models in Rust, ML and data science, worked on alignment, safety and CoT reasoning, and built RL environments.</p>
             </div>
           </div>
         </li>
@@ -810,9 +829,8 @@ html:has(.reference[open]) {overflow:hidden}
           <div class="row">
             <div class="dates">2023</div>
             <div>
-              <h4><a href="https://iauro.com" target="_blank" rel="noreferrer">Software / ML Engineer &middot; Iauro Systems <span class="ext">&#8599;</span></a></h4>
-              <p class="desc">Fine-tuned and deployed models for banking, fintech and HR products. The models ran 3.5× faster and cost 80% less to run.</p>
-              <ul class="tags"><li><a class="ref-link" href="#iauro-team" aria-controls="iauro-team" aria-haspopup="dialog" aria-label="Generative AI, read a note from Rohit Wagh">Generative AI</a></li><li>Rust</li><li>MLOps</li></ul>
+              <h4><a href="https://iauro.com" target="_blank" rel="noreferrer">ML Engineer &middot; Iauro Systems</a></h4>
+              <p class="desc">I fine-tuned and deployed <a class="ref-link" href="#iauro-team" aria-controls="iauro-team" aria-haspopup="dialog" aria-label="AI models, read a note from Rohit Wagh">AI models</a> for banking, fintech and HR products. They ran 3.5× faster and cost 80% less&nbsp;to&nbsp;run.</p>
             </div>
           </div>
         </li>
@@ -822,10 +840,11 @@ html:has(.reference[open]) {overflow:hidden}
 
     <section id="writing">
     <div id="videos">
-      <nav class="media-nav" aria-label="Writing and videos">
+    <div id="growth">
+      <nav class="media-nav" aria-label="Writing, videos and growth">
         <a href="#writing" aria-controls="articles">Writing</a>
         <a href="#videos" aria-controls="films">Videos</a>
-        <a href="/growth">Growth</a>
+        <a href="#growth" aria-controls="views">Growth</a>
       </nav>
       <div id="articles">
         <ul class="xp compact">
@@ -856,7 +875,7 @@ html:has(.reference[open]) {overflow:hidden}
           <li id="projects">
             <div class="row">
               <div class="dates">2026</div>
-              <div><h4><a href="https://github.com/rohanbalkondekar/agent-loop-patterns" target="_blank" rel="noreferrer">A field guide to coding agent loops <span class="ext">&#8599;</span></a></h4></div>
+              <div><h4><a href="https://github.com/rohanbalkondekar/agent-loop-patterns" target="_blank" rel="noreferrer">A field guide to coding agent loops</a></h4></div>
             </div>
           </li>
           <li>
@@ -878,12 +897,14 @@ html:has(.reference[open]) {overflow:hidden}
             </div>
           </li>
         </ul>
-        <nav class="journals" aria-label="Notes and logs">
-          <a href="/founder-notes">Founder notes</a>
-          <a href="/live-log">Live log</a>
-          <a href="/agent-log">Agent log</a>
-        </nav>
-        <a class="more-link" href="/writing">All writing &#8594;</a>
+        <div class="journals">
+          <a class="more-link" href="/writing">All writing<span class="arrow"> &#8594;</span></a>
+          <nav aria-label="Notes and logs">
+            <a class="more-link" href="/founder-notes">Founder notes</a>
+            <a class="more-link" href="/live-log">Live log</a>
+            <a class="more-link" href="/agent-log">Agent log</a>
+          </nav>
+        </div>
       </div>
       <div id="films">
         <p role="status"></p>
@@ -891,14 +912,20 @@ html:has(.reference[open]) {overflow:hidden}
         <template>
           <li>
             <a target="_blank" rel="noreferrer" aria-haspopup="dialog" aria-controls="player">
-              <img width="320" height="180" loading="lazy" decoding="async" alt="">
-              <span></span>
-              <small></small>
+              <div class="thumb"><img width="320" height="180" loading="lazy" decoding="async" alt=""><small></small></div>
+              <div><span></span><time></time></div>
             </a>
           </li>
         </template>
-        <a class="more-link" href="https://www.youtube.com/@RohanBalkondekar/videos" target="_blank" rel="noreferrer">All videos on YouTube <span class="ext">↗</span></a>
+        <div class="journals"><a class="more-link" href="https://www.youtube.com/@RohanBalkondekar/videos" target="_blank" rel="noreferrer">All videos on YouTube <span class="ext">↗</span></a></div>
       </div>
+      <div id="views">
+        <strong aria-hidden="true"></strong>
+        <p role="status"></p>
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path/><path/><path/></svg>
+        <a class="more-link" href="/growth">All numbers &#8594;</a>
+      </div>
+    </div>
     </div>
     </section>
 
@@ -916,6 +943,7 @@ html:has(.reference[open]) {overflow:hidden}
 <canvas class="wf-sea" data-side="right" role="img" aria-label="A peacock dancing by the sea, drawn in type"></canvas>
 <script src="/peacock.js" defer></script>
 <script src="/fluid.js" defer></script>
+<script src="/mark.js" defer></script>
 
 <script>
 (() => {
@@ -1098,12 +1126,24 @@ html:has(.reference[open]) {overflow:hidden}
 })();
 
 (function () {
-  var glow = document.querySelector(".cursor-glow");
-  if (matchMedia("(hover: hover)").matches) {
-    addEventListener("pointermove", function (e) {
-      glow.style.background = "radial-gradient(600px at " + e.clientX + "px " + e.clientY + "px, var(--glow), transparent 80%)";
-    }, { passive: true });
+  // The light is drawn once per theme, with a grain too fine to see so dark colours show no bands; then it only slides, which never repaints.
+  var glow = document.querySelector(".cursor-glow canvas"), pen = glow.getContext("2d");
+  function light() {
+    var num = /[\d.]+/g, page = getComputedStyle(document.body).backgroundColor.match(num), lit = getComputedStyle(glow).color.match(num), image = pen.createImageData(600, 600), d = image.data;
+    for (var i = 0; i < d.length; i += 4) {
+      var x = i / 4 % 600 - 299.5, y = (i / 4 - x) / 600 - 299.5, f = Math.max(0, 1 - (x * x + y * y) / 90000);
+      if (!f) continue;
+      for (var c = 0; c < 3; c++) d[i + c] = +page[c] + (lit[c] - page[c]) * lit[3] * f * f + Math.random() - .5;
+      d[i + 3] = 5000 * f;
+    }
+    pen.putImageData(image, 0, 0);
   }
+  light();
+  new MutationObserver(light).observe(document.documentElement, { attributeFilter: ["data-theme"] });
+  var still = matchMedia("(prefers-reduced-motion: reduce)");
+  addEventListener("pointermove", function (e) {
+    if (e.pointerType !== "touch" && !still.matches) glow.style.transform = "translate(" + (e.clientX - innerWidth / 2) + "px, " + (e.clientY - innerHeight / 5) + "px)";
+  }, { passive: true });
   var links = Array.prototype.slice.call(document.querySelectorAll(".in-page a"));
   if ("IntersectionObserver" in window && links.length) {
     var byId = {};
@@ -1140,8 +1180,8 @@ html:has(.reference[open]) {overflow:hidden}
   <form method="dialog"><button aria-label="Close" autofocus><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.6"/></svg></button></form>
   <div class="paper">
     <picture>
-      <source media="(max-width: 530px)" srcset="/img/notes/air-arabia-360.png">
-      <img src="/img/notes/air-arabia-604.png" alt="Shubham Arya, teammate, 21 May 2025. I had the pleasure of working closely with Rohan at Air Arabia on several AI-based solutions. What truly stood out was not just his solid technical expertise, but his remarkable ability to stay constantly updated with the fast-evolving AI landscape. In a domain where innovation moves at breakneck speed, Rohan’s awareness of emerging trends and tools significantly influenced both our work and approach.&#10;&#10;Beyond his technical depth, Rohan brings an ideal mix of curiosity, dedication, and a thoughtful balance between hard work and smart work. Collaborating with him was not only intellectually enriching but also a real pleasure on a personal level.&#10;&#10;Rohan is someone I’d gladly work with again, and I wholeheartedly recommend him to any team aiming to innovate and lead in the AI and emerging tech space." loading="lazy" decoding="async">
+      <source media="(max-width: 530px)" srcset="/img/notes/air-arabia-360.png" width="720" height="1088">
+      <img src="/img/notes/air-arabia-604.png" width="1208" height="682" alt="Shubham Arya, teammate, 21 May 2025. I had the pleasure of working closely with Rohan at Air Arabia on several AI-based solutions. What truly stood out was not just his solid technical expertise, but his remarkable ability to stay constantly updated with the fast-evolving AI landscape. In a domain where innovation moves at breakneck speed, Rohan’s awareness of emerging trends and tools significantly influenced both our work and approach.&#10;&#10;Beyond his technical depth, Rohan brings an ideal mix of curiosity, dedication, and a thoughtful balance between hard work and smart work. Collaborating with him was not only intellectually enriching but also a real pleasure on a personal level.&#10;&#10;Rohan is someone I’d gladly work with again, and I wholeheartedly recommend him to any team aiming to innovate and lead in the AI and emerging tech space." loading="lazy" decoding="async">
     </picture>
   </div>
 </dialog>
@@ -1149,8 +1189,8 @@ html:has(.reference[open]) {overflow:hidden}
   <form method="dialog"><button aria-label="Close" autofocus><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.6"/></svg></button></form>
   <div class="paper">
     <picture>
-      <source media="(max-width: 530px)" srcset="/img/notes/iauro-360.png">
-      <img src="/img/notes/iauro-604.png" alt="Rohit Wagh, teammate, 16 July 2024. Rohan has a versatile mindset with a wide angle of knowledge on GenAI. His proficiency in GenAI is at a high level. He has worked with many organisations in GenAI and he has been impactful for them.&#10;&#10;I always recommend working with Rohan for GenAI which is the future of Technology." loading="lazy" decoding="async">
+      <source media="(max-width: 530px)" srcset="/img/notes/iauro-360.png" width="720" height="662">
+      <img src="/img/notes/iauro-604.png" width="1208" height="468" alt="Rohit Wagh, teammate, 16 July 2024. Rohan has a versatile mindset with a wide angle of knowledge on GenAI. His proficiency in GenAI is at a high level. He has worked with many organisations in GenAI and he has been impactful for them.&#10;&#10;I always recommend working with Rohan for GenAI which is the future of Technology." loading="lazy" decoding="async">
     </picture>
   </div>
 </dialog>
@@ -1227,6 +1267,8 @@ html:has(.reference[open]) {overflow:hidden}
     link.addEventListener('click', event => {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button) return;
       event.preventDefault();
+      history.scrollRestoration = 'manual';
+      history.pushState({ dialog: true }, '');
       openNote(link);
     });
     note.addEventListener('click', event => {
@@ -1242,6 +1284,15 @@ html:has(.reference[open]) {overflow:hidden}
     if (shown && shown.id !== location.hash.slice(1)) shown.close();
     if (matched) openNote(matched);
   }
+  // Opening a dialog adds a history entry, so the back gesture closes it instead of leaving the page.
+  for (const dialog of document.querySelectorAll('.reference')) {
+    dialog.addEventListener('close', () => { if (history.state?.dialog) history.back(); });
+  }
+  window.addEventListener('popstate', () => {
+    document.querySelector('.reference[open]')?.close();
+    // Kept manual until here, or the browser jumps to the open tab on the way back.
+    setTimeout(() => { history.scrollRestoration = 'auto'; }, 100);
+  });
   window.addEventListener('hashchange', followHash);
   followHash();
 })();
@@ -1251,7 +1302,6 @@ html:has(.reference[open]) {overflow:hidden}
   const list = films.querySelector('ul');
   const status = films.querySelector('[role="status"]');
   const player = document.getElementById('player');
-  const dates = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kuala_Lumpur' });
   let refreshed = 0;
 
   function play(video) {
@@ -1263,6 +1313,8 @@ html:has(.reference[open]) {overflow:hidden}
     frame.src = 'https://www.youtube-nocookie.com/embed/' + video.id + '?autoplay=1&playsinline=1&rel=0';
     player.querySelector('a').href = video.url;
     player.append(frame);
+    history.scrollRestoration = 'manual';
+    history.pushState({ dialog: true }, '');
     player.showModal();
   }
   player.addEventListener('click', event => {
@@ -1276,7 +1328,8 @@ html:has(.reference[open]) {overflow:hidden}
     link.href = video.url;
     link.querySelector('img').src = video.thumbnail;
     link.querySelector('span').textContent = video.title;
-    link.querySelector('small').textContent = video.published ? dates.format(new Date(video.published)) : 'Selected';
+    link.querySelector('small').textContent = video.length;
+    link.querySelector('time').textContent = video.date;
     link.addEventListener('click', event => {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button || !player.showModal) return;
       event.preventDefault();
@@ -1304,14 +1357,168 @@ html:has(.reference[open]) {overflow:hidden}
     }
   }
 
+  const panel = document.getElementById('views');
+  const number = panel.querySelector('strong');
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const inEnglish = n => n.toLocaleString('en');
+  // The number is a row of wheels that roll up to each new digit. wheels[0] shows the ones.
+  let wheels = [], rolling, rolled, shown;
+  function show(value, snap) {
+    shown = value;
+    if (snap) wheels = [];
+    const size = String(value).length;
+    if (wheels.length !== size) {
+      while (wheels.length < size) wheels.push({ el: document.createElement('i'), at: snap ? Math.floor(value / 10 ** wheels.length) : 0 });
+      wheels.length = size;
+      number.replaceChildren(...wheels.flatMap(({ el }, i) => i && i % 3 === 0 ? [',', el] : [el]).reverse());
+    }
+    if (snap) { cancelAnimationFrame(rolling); rolling = null; turn(0); }
+    else if (!rolling) { rolled = performance.now(); rolling = requestAnimationFrame(roll); }
+  }
+  function turn(time) {
+    let moving = false;
+    wheels.forEach((wheel, i) => {
+      const to = Math.floor(shown / 10 ** i);
+      let left = to - wheel.at;
+      if (left > 14) left = left % 10 + (left % 10 < 4 ? 10 : 0); // whole turns nobody can see
+      // wheels further left turn slower
+      left -= Math.min(left * (1 - Math.exp(-11 * time)), 32 * .72 ** i * time);
+      if (Math.abs(left) < .004) left = 0;
+      wheel.at = to - left;
+      wheel.el.style.setProperty('--at', (wheel.at % 10).toFixed(3));
+      moving ||= left !== 0;
+    });
+    return moving;
+  }
+  function roll(now) {
+    const time = Math.min(Math.max(now - rolled, 0) / 1000, .05);
+    rolled = now;
+    rolling = turn(time) || !time ? requestAnimationFrame(roll) : null;
+  }
+  let drawViews, lastDay, totalViews, loadingViews, frame, timer, arrivals, visible;
+
+  async function loadViews() {
+    if (drawViews || loadingViews) return;
+    loadingViews = true;
+    const status = panel.querySelector('p');
+    try {
+      const { total, views } = await (await fetch('/growth/api')).json();
+      const days = {};
+      for (const { day, views: n } of views.platforms.flatMap(p => p.days || [])) days[day] = (days[day] || 0) + n;
+      let sum = 0;
+      const sums = Object.keys(days).sort().map(day => sum += days[day]);
+      const count = inEnglish(total.views);
+      const last = lastDay = sums.length - 1;
+      totalViews = total.views;
+      const heights = sums.map(n => n / sum);
+      const point = (day, height) => 100 * day / last + ' ' + (100 - 100 * height);
+      const [area, line, end] = panel.querySelectorAll('path');
+      // The number is always the height of the line's tip, scaled so the last day is the top figure.
+      drawViews = (day, rise = 1, top = totalViews) => {
+        const from = Math.min(Math.floor(day), last - 1);
+        const height = day ? heights[from] + (heights[from + 1] - heights[from]) * (day - from)
+          : heights[0] * (400 / top / heights[0]) ** (1 - rise);
+        const tip = point(day, height);
+        const points = [...heights.slice(0, Math.ceil(day)).map((h, i) => point(i, h)), tip];
+        area.setAttribute('d', 'M0 100 L' + points.join(' L') + ' L' + 100 * day / last + ' 100 Z');
+        line.setAttribute('d', 'M' + points.join(' L'));
+        end.setAttribute('d', 'M' + tip + 'h.01'); // Safari stretches the round end of a zero-length line
+        show(Math.round(top * height), !rise || still.matches);
+      };
+      const spoken = document.createElement('span');
+      spoken.textContent = count + ' ';
+      status.replaceChildren(spoken, 'views since 10 December');
+      playViews();
+    } catch {
+      drawViews = null;
+      status.textContent = 'The numbers are temporarily unavailable.';
+    } finally {
+      loadingViews = false;
+    }
+  }
+
+  // The climb stops a little short, then the last views arrive one by one over about a minute.
+  const held = () => totalViews >= 7500 ? 75 : 0;
+
+  function planArrivals() {
+    const plan = [];
+    for (let left = held(); left;) {
+      const luck = Math.random() * (left < 25 ? .78 : 1);
+      const size = left < 10 || luck < .5 ? 1 : luck < .78 ? 2 : luck < .92 ? 3 : 4 + Math.floor(Math.random() * 4);
+      const slowing = .7 + .8 * (1 - left / held()) ** 2;
+      const views = Math.min(size, left);
+      left -= views;
+      plan.push({ views, wait: plan.length ? slowing * (.25 + Math.min(-Math.log(1 - Math.random()), 2)) : .4 });
+    }
+    const scale = (56000 + Math.random() * 8000) / plan.reduce((sum, { wait }) => sum + wait, 0);
+    for (const arrival of plan) arrival.wait *= scale;
+    return plan;
+  }
+
+  function awaitArrival() {
+    clearTimeout(timer);
+    if (!arrivals?.length || !visible || document.hidden) return;
+    timer = setTimeout(() => {
+      arrivals.shift();
+      show(totalViews - arrivals.reduce((sum, { views }) => sum + views, 0));
+      if (arrivals.length) awaitArrival();
+      else seen.disconnect();
+    }, arrivals[0].wait);
+  }
+
+  function climb() {
+    let start, top;
+    const step = now => {
+      // Opening the tab scrolls the page to it, so wait for that to settle.
+      if (!start && top !== (top = number.getBoundingClientRect().top)) return frame = requestAnimationFrame(step);
+      const time = now - (start ??= now);
+      const s = Math.min(Math.max(time - 300, 0) / 1900, 1);
+      drawViews(lastDay * (1 - (1 - s ** 1.4) ** 1.6), Math.min(time / 300, 1), totalViews - held());
+      if (s < 1) return frame = requestAnimationFrame(step);
+      arrivals = planArrivals();
+      awaitArrival();
+    };
+    frame = requestAnimationFrame(step);
+  }
+
+  const seen = new IntersectionObserver(entries => {
+    visible = entries.at(-1).isIntersecting;
+    if (visible && !frame) climb();
+    else awaitArrival();
+  }, { threshold: .5 });
+  document.addEventListener('visibilitychange', awaitArrival);
+
+  // Runs on every tab change. A hidden panel waits at the start, so reopening never flashes an old number.
+  function playViews() {
+    cancelAnimationFrame(frame);
+    clearTimeout(timer);
+    seen.disconnect();
+    frame = arrivals = null;
+    if (!drawViews) return;
+    if (still.matches) return drawViews(lastDay);
+    drawViews(0, 0);
+    if (location.hash === '#growth') seen.observe(number);
+  }
+  still.addEventListener('change', playViews);
+
   function selectMedia() {
-    const active = location.hash === '#videos' ? '#videos' : '#writing';
+    const active = ['#videos', '#growth'].includes(location.hash) ? location.hash : '#writing';
     if (active === '#videos') loadVideos();
+    if (active === '#growth') loadViews();
+    playViews();
     for (const link of links) {
       if (link.hash === active) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
     }
   }
+  // In one column a tab changes what is below it and leaves the page where it is.
+  for (const link of links) link.addEventListener('click', event => {
+    if (!matchMedia('(max-width: 1023px)').matches) return;
+    event.preventDefault();
+    const top = scrollY;
+    location.hash = link.hash;
+    scrollTo({ top, behavior: 'instant' });
+  });
   addEventListener('hashchange', selectMedia);
   selectMedia();
 })();

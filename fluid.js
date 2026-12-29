@@ -1,4 +1,4 @@
-// Headline fluid: a pointer or finger stirs the colour inside "run companies." like liquid.
+// Headline fluid: a pointer or finger stirs the colour inside "run companies." like liquid, and a click drops a pebble in it.
 // A small stable-fluids solver bends the same gradient the CSS draws, so with nothing stirred the two are identical
 // and can swap unseen. The words stay real text; this canvas sits behind them and shows only while the colour moves.
 // Lengths are in em and y points down. Without WebGL 2, and for reduced motion, the CSS gradient carries on alone.
@@ -10,13 +10,13 @@
   }).observe(plume);
   if (!window.WebGL2RenderingContext || !plume.getAnimations || !document.fonts) return;
 
-  var PAD = .7, CELL = 1 / 20, SETTLE = 6; // room around the word, grid cell, seconds from the last stir back to calm
+  var PAD = .7, CELL = 1 / 20, SETTLE = 6, SINK = .06; // room around the word, grid cell, seconds from the last stir back to calm, seconds a drop takes to sink in
   var calm = matchMedia("(prefers-reduced-motion: no-preference) and (forced-colors: none)");
-  var cv = document.createElement("canvas"), gl, prog, vel, prs, dye, mask, silk, tint;
+  var cv = document.createElement("canvas"), gl, prog, vel, prs, dye, sea, drops = [], mask, silk, tint;
   var em, dpr, wide, high, box, at, from, slow = 0, raf = 0, last = 0, idle = 0, path = 0;
   cv.setAttribute("aria-hidden", "true");
 
-  var HEAD = "#version 300 es\nprecision highp float; precision highp sampler2D; in vec2 uv; out vec4 o; uniform vec2 size, cell; uniform float dt; uniform sampler2D V, P, D;\n" +
+  var HEAD = "#version 300 es\nprecision highp float; precision highp sampler2D; in vec2 uv; out vec4 o; uniform vec2 size, cell; uniform float dt; uniform sampler2D V, P, D, S;\n" +
     // how much of a brush stroke from a to b covers this point, and the place across it (-1 to 1)
     "uniform vec4 seg; uniform vec2 push; float side; float brush(vec2 x, float r) { vec2 l = seg.zw - seg.xy, q = x - seg.xy; float n = dot(l, l);" +
     " if (n < 1e-7) return 0.; q -= l * clamp(dot(q, l) / n, 0., 1.); side = clamp((l.x * q.y - l.y * q.x) / sqrt(n) / r, -1., 1.); return exp(-dot(q, q) / r / r); }\n";
@@ -34,14 +34,22 @@
     // xy: how far this drop of colour has travelled. z: ink, teal on one side of the stroke and blue on the other
     ink: "uniform float keep; void main() { vec2 x = uv * size, v = texture(V, uv).xy * dt; vec3 d = texture(D, uv - v / size).xyz; d.xy -= v; float b = brush(x, .34);" +
       "d.z = mix(d.z, clamp(side * 2.2, -1., 1.) * 1.2, b * min(1., length(push) / 5.)); o = vec4(d * keep, 1); }",
+    // the surface, as a real wave: every point is pulled towards its neighbours. x: height, y: speed. The edges soak it up, so a ring passes once and nothing comes back
+    swell: "uniform vec3 drop; uniform float fade; void main() { vec2 x = uv * size, e = cell / size, s = texture(S, uv).xy;" +
+      "float pull = texture(S, uv + vec2(e.x, 0)).x + texture(S, uv - vec2(e.x, 0)).x + texture(S, uv + vec2(0, e.y)).x + texture(S, uv - vec2(0, e.y)).x - 4. * s.x;" +
+      "float d = dot(x - drop.xy, x - drop.xy) / .08; s.y = (s.y + 8. * dt * pull / cell.x / cell.x - drop.z * dt * exp(-d)) * exp(-fade * dt); s.x += s.y * dt;" +
+      "vec2 w = smoothstep(vec2(-.1), vec2(.55), min(x, size - x)); o = vec4(s * mix(.93, 1., w.x * w.y), 0, 1); }",
     // the CSS gradient, layer by layer, read from where each drop came from
     paint: "uniform sampler2D M; uniform vec3 C[5]; uniform vec2 word; uniform float pad, time;" +
       "float glow(vec2 p, float w, float r, float a, float b, float c) { p.x = mod(p.x, w) - w * .5; float d = length(p / vec2(r, 1.4)); return d < .3 ? mix(a, b, d / .3) : d < .65 ? mix(b, c, (d - .3) / .35) : mix(c, 0., min(1., (d - .65) / .35)); }" +
-      "void main() { vec2 q = vec2(uv.x, 1. - uv.y) * word; vec3 d = texture(D, (q + pad) / size).xyz; q += d.xy; vec2 dir = vec2(.9396926, .3420201);" +
+      "void main() { vec2 q = vec2(uv.x, 1. - uv.y) * word; vec3 d = texture(D, (q + pad) / size).xyz; q += d.xy; vec2 at = (uv * vec2(1, -1) + vec2(0, 1)) * word + pad, e = cell; float h = texture(S, at / size).x;" +
+      "vec2 g = vec2(texture(S, (at + vec2(e.x, 0)) / size).x - texture(S, (at - vec2(e.x, 0)) / size).x, texture(S, (at + vec2(0, e.y)) / size).x - texture(S, (at - vec2(0, e.y)) / size).x) / e / 2.; q -= g * .5; vec2 dir = vec2(.9396926, .3420201);" +
       "float s = mod(dot(q - vec2(88. * time + 5.5, word.y * .5), dir) + 5.16831 + word.y * .17101, 10.33662); s = min(s, 10.33662 - s);" +
       "vec3 c = s < 1.24 ? mix(C[0], C[1], s / 1.24) : s < 2.33 ? mix(C[1], C[2], (s - 1.24) / 1.09) : s < 3.62 ? mix(C[2], C[3], (s - 2.33) / 1.29) : mix(C[3], C[4], min(1., (s - 3.62) / 1.55));" +
       "c = mix(c, C[0], glow(q - vec2(56. * time - 6., 0), 14., 3.2, .8, .6, .2)); c = mix(c, C[4], glow(q - vec2(135. * time + 1., word.y), 9., 3.4, .85, .64, .21));" +
-      "c = mix(c, d.z > 0. ? C[0] : C[4], smoothstep(0., 1., abs(d.z))); o = vec4(c, 1) * texelFetch(M, ivec2(gl_FragCoord.xy), 0).a; }"
+      "c = mix(c, d.z > 0. ? C[0] : C[4], smoothstep(0., 1., abs(d.z)));" +
+      // the slopes bend the colour under them; the wave itself is a brighter teal, and the side facing up catches a little light
+      "c = mix(c, mix(C[0], vec3(1), .3 * C[0].g * C[0].g), 1. - exp(-9. * abs(h))); c += .09 * g.y / (1. + abs(g.y)); o = vec4(c, 1) * texelFetch(M, ivec2(gl_FragCoord.xy), 0).a; }"
   };
 
   function pair(w, h) {
@@ -64,7 +72,7 @@
     if (!gl || !(gl.getExtension("EXT_color_buffer_float") || gl.getExtension("EXT_color_buffer_half_float"))) return gl = null;
     var compile = function (type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
     var quad = compile(gl.VERTEX_SHADER, "#version 300 es\nout vec2 uv; void main() { uv = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2.; gl_Position = vec4(uv * 2. - 1., 0, 1); }");
-    prog = {}; vel = prs = dye = mask = null;
+    prog = {}; vel = prs = dye = sea = mask = null;
     for (var name in SHADERS) {
       var p = prog[name] = { id: gl.createProgram(), at: {} };
       gl.attachShader(p.id, quad);
@@ -80,7 +88,7 @@
     gl.useProgram(p.id);
     for (var k in p.at) {
       var u = p.at[k], v = vars[k];
-      if (u.type === gl.SAMPLER_2D) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, v || { V: vel, P: prs, D: dye }[k].now.tex); gl.uniform1i(u.loc, unit++); }
+      if (u.type === gl.SAMPLER_2D) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, v || { V: vel, P: prs, D: dye, S: sea }[k].now.tex); gl.uniform1i(u.loc, unit++); }
       else if (u.type === gl.FLOAT) gl.uniform1f(u.loc, v);
       else gl[u.type === gl.FLOAT_VEC2 ? "uniform2fv" : u.type === gl.FLOAT_VEC3 ? "uniform3fv" : "uniform4fv"](u.loc, v);
     }
@@ -116,10 +124,10 @@
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, pen.canvas);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
-    [vel, prs, dye].forEach(free);
+    [vel, prs, dye, sea].forEach(free);
     wide = box.width / em + PAD * 2; high = box.height / em + PAD * 2;
     var w = Math.round(wide / CELL), h = Math.round(high / CELL);
-    vel = pair(w, h); prs = pair(w, h); dye = pair(w * 3, h * 3); // the eye sees the colour, not the flow, so only the colour is fine-grained
+    vel = pair(w, h); prs = pair(w, h); sea = pair(w, h); dye = pair(w * 3, h * 3); // the eye sees the colour, not the flow, so only the colour is fine-grained
     dye.k = devicePixelRatio;
     return true;
   }
@@ -129,7 +137,7 @@
   }
 
   function stop() {
-    cancelAnimationFrame(raf); raf = 0;
+    cancelAnimationFrame(raf); raf = 0; drops = [];
     plume.classList.remove("live");
   }
   function frame(now) {
@@ -160,6 +168,11 @@
     run("turn", vel, vars);
     vars.keep = Math.exp(-dt * (.02 + idle * idle * .1));
     run("ink", dye, vars);
+    for (var n = Math.ceil(dt / .0045), step = dt / n; n--;) { // short steps, or the wave would outrun the grid
+      drops = drops.filter(function (p) { return (p.age += step) < SINK; });
+      var p = drops[n % drops.length]; // the drop sinks in over a moment; several at once take turns
+      run("swell", sea, { size: vars.size, cell: vars.cell, dt: step, fade: .6, drop: p ? [(p.x - box.left) / em + PAD, (p.y - box.top) / em + PAD, 260 * drops.length * Math.sin(Math.PI * p.age / SINK)] : [0, 0, 0] });
+    }
     vars.M = mask; vars["C[0]"] = tint; vars.word = [cv.width / dpr / em, cv.height / dpr / em]; vars.pad = PAD; vars.time = silk.currentTime / 32e3 % 1;
     run("paint", null, vars);
     plume.classList.add("live");
@@ -172,12 +185,20 @@
   }
   function stir(x, y) {
     var was = at; at = { x: x, y: y };
-    if (raf || !was) return;
+    if (!raf && was) start(was, at);
+  }
+  function drop(x, y) {
+    var p = { x: x, y: y, age: 0 };
+    if (!raf) start(p, p);
+    if (!raf || !box && !(box = plume.getBoundingClientRect()) || !near(p, p)) return;
+    drops.push(p); idle = 0;
+  }
+  function start(was, to) {
     if (!prog && gl !== null) setup();
     if (!gl || !calm.matches || document.fonts.status !== "loaded" || plume.classList.contains("away")) return;
     if (!box) { box = plume.getBoundingClientRect(); em = parseFloat(getComputedStyle(plume).fontSize); }
     silk = plume.getAnimations()[0];
-    if (!silk || !near(was, at) || !fit()) return;
+    if (!silk || !near(was, to) || !fit()) return;
     colours();
     from = was; idle = 0; last = performance.now() - 16;
     raf = requestAnimationFrame(frame);
@@ -185,6 +206,10 @@
   var lift = function () { at = from = null; }, quiet = { passive: true };
   addEventListener("pointermove", function (e) { if (e.pointerType !== "touch") stir(e.clientX, e.clientY); }, quiet);
   document.addEventListener("pointerleave", lift);
+  var down = null; // a finger may be starting a scroll, so its drop falls when it lifts
+  addEventListener("pointerdown", function (e) { if (e.pointerType === "touch") down = e; else if (!e.button) drop(e.clientX, e.clientY); }, quiet);
+  addEventListener("pointerup", function (e) { if (down && Math.hypot(e.clientX - down.clientX, e.clientY - down.clientY) < 8) drop(e.clientX, e.clientY); down = null; }, quiet);
+  addEventListener("pointercancel", function () { down = null; }, quiet);
   addEventListener("touchmove", function (e) { stir(e.touches[0].clientX, e.touches[0].clientY); }, quiet);
   ["touchstart", "touchend", "touchcancel"].forEach(function (k) { addEventListener(k, lift, quiet); });
   ["scroll", "resize"].forEach(function (k) { addEventListener(k, function () { box = null; }, quiet); });

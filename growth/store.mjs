@@ -65,12 +65,46 @@ const daily = z
     (rows) => new Set(rows.map((r) => r.day + r.network)).size === rows.length,
   );
 
+// Account-wide views since the series began. Platforms without a daily report carry only a total.
+const views = z
+  .strictObject({
+    since: z.iso.date(),
+    platforms: z
+      .array(
+        z
+          .strictObject({
+            network: z.enum(Object.keys(names)),
+            kind: z.enum(["views", "impressions"]),
+            views: count,
+            through: z.iso.date(),
+            days: dates({ views: count }).min(1).optional(),
+          })
+          .refine(
+            (r) =>
+              !r.days ||
+              (r.days.at(-1)?.day === r.through &&
+                r.days.reduce((n, p) => n + p.views, 0) === r.views),
+          ),
+      )
+      .min(1),
+  })
+  .refine(
+    (v) =>
+      new Set(v.platforms.map((r) => r.network)).size === v.platforms.length &&
+      v.platforms.every(
+        (r) => r.through >= v.since && (r.days?.[0]?.day ?? v.since) >= v.since,
+      ),
+  );
+
 export function totals(d) {
   const sum = (key) => d.platforms.reduce((n, r) => n + (r[key] ?? 0), 0);
+  const seriesViews = sum("views");
   return {
     videos: d.releases.reduce((n, r) => n + r.count, 0),
     posts: sum("posts"),
-    views: sum("views"),
+    views:
+      d.views?.platforms.reduce((n, r) => n + r.views, 0) ?? seriesViews,
+    seriesViews,
     covered: sum("covered"),
     followers: sum("followers"),
     accounts: d.platforms.filter((r) => r.followers != null).length,
@@ -82,6 +116,7 @@ export const schema = z
     updatedAt: at,
     platforms: z.array(network).length(Object.keys(names).length),
     daily: daily.default([]),
+    views: views.optional(),
     audience: dates({ followers: count }),
     releases: dates({ count: count.positive() }),
     history: dates({ views: count, covered: count.positive() }),
@@ -95,22 +130,23 @@ export const schema = z
   })
   .refine((d) => {
     const t = totals(d),
-      youtube = d.platforms.find((p) => p.network === "yt");
+      youtube = d.platforms.find((p) => p.network === "yt"),
+      today = new Date(Date.parse(d.updatedAt) + 8 * 3600000)
+        .toISOString()
+        .slice(0, 10);
     return (
+      (!d.views || d.views.platforms.every((r) => r.through <= today)) &&
       new Set(d.platforms.map((p) => p.network)).size ===
         Object.keys(names).length &&
       t.videos > 0 &&
       d.daily.every(
         (r) =>
           r.day >= d.releases[0].day &&
-          r.day <=
-            new Date(Date.parse(d.updatedAt) + 8 * 3600000)
-              .toISOString()
-              .slice(0, 10),
+          r.day <= today,
       ) &&
       t.videos <= t.posts &&
       t.covered > 0 &&
-      d.history.at(-1)?.views === t.views &&
+      d.history.at(-1)?.views === t.seriesViews &&
       d.history.at(-1).covered === t.covered &&
       (t.accounts
         ? d.audience.at(-1)?.followers === t.followers
@@ -243,9 +279,13 @@ export async function publicData(snapshot, request = fetch) {
       .toISOString()
       .slice(0, 10);
     const last = data.history.at(-1);
-    if (day === last.day) last.views = total.views;
+    if (day === last.day) last.views = total.seriesViews;
     else if (day > last.day)
-      data.history.push({ day, views: total.views, covered: total.covered });
+      data.history.push({
+        day,
+        views: total.seriesViews,
+        covered: total.covered,
+      });
   }
   if (feeds.includes("bs")) {
     const day = new Date(Date.parse(bs.followersAt) + 8 * 3600000)

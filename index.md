@@ -2,15 +2,15 @@
 
 > Site index: https://rohanbalkondekar.com/llms.txt
 
-AI Lead at Xsolla · Founder of Aasra Inc.
+Co-founder of VibeGrow · AI Lead at Xsolla
 
 I build agents that run companies.
 
 ## About
 
-I’m an AI engineer from Pune. I’ve been building with language models since GPT-2 came out in 2019. I run Aasra Inc. and split my time between Kuala Lumpur and San Francisco.
+I grew up in India. I skipped most of my college classes to build robots. I’ve been building with language models since GPT-2 came out in 2019.
 
-I’m building [VibeGrow](https://vibegrow.io), a shared workspace where people and AI agents run a business together.
+Now I’m building [VibeGrow](https://vibegrow.io), a shared workspace where people and AI agents run a business together.
 
 I’ve worked with teams at Microsoft, Reliance, Tata and Tesla, and at MIT, RWTH Aachen and UC San Diego. I’ve also advised Fortune 500 teams and multiple YC-backed startups.
 
@@ -20,13 +20,11 @@ I’ve worked with teams at Microsoft, Reliance, Tata and Tesla, and at MIT, RWT
 
 ### Co-founder & CTO · VibeGrow (2025 – Present)
 
-We built VibeGrow to run teams of AI agents in parallel on isolated cloud computers. You can hand off a month of recurring work in one conversation and close your laptop.
+I co-founded VibeGrow, where AI agents take on a business’s recurring work. You explain it once, and they keep it going.
 
-### AI Lead · Xsolla (Apr 2025 – Present)
+### AI Lead · Xsolla (2025 – Present)
 
-I shaped AI strategy with our CTO and led adoption across Xsolla to help teams ship faster and safer.
-
-I led Xsolla Code Review to catch bugs before release, set CLI standards, co-designed Xsolla School’s curriculum and helped lead AI-First internships across APAC.
+I shaped AI strategy with our CTO and led adoption company-wide. I also helped make our products headless, so AI agents can use them via CLI and MCP.
 
 ### Founder · Aasra Inc. (2023 – Present)
 
@@ -34,19 +32,19 @@ Aasra is the company behind [OutSight AI](https://www.outsight.in) and [VibeGrow
 
 ### Generative AI Lead · Air Arabia (2024 – 2025)
 
-Led four AI projects across support, operations and engineering. Built a system that resolved 99.9% of 92,000+ customer questions a month. Customer satisfaction rose 20 points.
+I led four AI projects across support, operations and engineering. The support system resolved 99.98% of more than 92,000 questions a month.
 
 ### SDE-2, Generative AI · Lyzr AI (2023 – 2024)
 
-Lyzr gets its name from “analyzer.” We built [DataAnalyzr](https://rohanbalkondekar.com/writing/create-ai-data-science-agent-with-lyzr), its original flagship agent, from scratch. The SDK I designed let developers build a chat app for CSV files in about 20 lines of Python.
+I built [DataAnalyzr](https://rohanbalkondekar.com/writing/create-ai-data-science-agent-with-lyzr), Lyzr’s original flagship agent. It was an AI data analyst you could chat with in plain English.
 
 ### Expert AI Trainer · Scale AI (2023 – 2024)
 
-I helped design evaluations for frontier models in Rust, machine learning and data science. I compared each model’s reasoning with its code to pinpoint where its solution broke down.
+I helped design evaluations for frontier models in Rust, ML and data science, worked on alignment, safety and CoT reasoning, and built RL environments.
 
-### Software / ML Engineer · Iauro Systems (2023)
+### ML Engineer · Iauro Systems (2023)
 
-Fine-tuned and deployed models for banking, fintech and HR products. The models ran 3.5× faster and cost 80% less to run.
+I fine-tuned and deployed AI models for banking, fintech and HR products. They ran 3.5× faster and cost 80% less to run.
 
 Full resume: https://rohanbalkondekar.com/resume.pdf
 
@@ -70,7 +68,7 @@ All writing: https://rohanbalkondekar.com/writing (Markdown index: https://rohan
 
 ## Videos
 
-[Latest and selected videos](https://rohanbalkondekar.com/#videos) · [Video feed (JSON)](https://rohanbalkondekar.com/api/videos) · [All videos on YouTube](https://www.youtube.com/@RohanBalkondekar/videos)
+[Videos](https://rohanbalkondekar.com/#videos) · [Video feed (JSON)](https://rohanbalkondekar.com/api/videos) · [All videos on YouTube](https://www.youtube.com/@RohanBalkondekar/videos)
 
 I share what I’m building at VibeGrow on [YouTube](https://www.youtube.com/@RohanBalkondekar), [Instagram](https://www.instagram.com/curiouswithrohan/), [Threads](https://www.threads.com/@curiouswithrohan) and [TikTok](https://www.tiktok.com/@rohan.balkondekar).
 

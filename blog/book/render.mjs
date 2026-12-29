@@ -51,6 +51,7 @@ ${typeset(marked.parse(cite(post.body)))}
 <p class="last-page"></p>
 <div class="bookmark"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 40 80"><polygon points="0,0 0,80 20,70 40,80 40,0"/></svg></div>
 </div>
+<script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>
 `;

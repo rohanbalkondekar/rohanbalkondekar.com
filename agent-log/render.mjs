@@ -159,6 +159,7 @@ ${log || '<p class="empty">nothing yet</p>'}</div>
 </div>
 <div class="fx" aria-hidden="true"></div>
 <script>${script}</script>
+<script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>
 `;
