@@ -61,7 +61,7 @@ function item(
 export const singles = [
   item(
     "IKEA MARKUS chair",
-    250,
+    200,
     599,
     [
       ["markus", "Front"],
@@ -73,7 +73,7 @@ export const singles = [
   ),
   item(
     "IKEA GLADHÖJDEN desk",
-    250,
+    200,
     599,
     [
       [1056, "Standing height"],
@@ -87,7 +87,7 @@ export const singles = [
   ),
   item(
     "Tefal multicooker",
-    160,
+    100,
     499,
     [
       [1061, "Front"],
@@ -139,14 +139,14 @@ export const sets = [
     [
       {
         name: "Lebensstil 1.7 L kettle",
-        price: 60,
+        price: 50,
         retail: 275,
         photo: "kettle",
       },
-      { name: "2-tier over-sink rack", price: 45, retail: 100, photo: 1068 },
+      { name: "2-tier over-sink rack", price: 30, retail: 100, photo: 1068 },
       {
         name: "9-piece tableware set",
-        price: 35,
+        price: 20,
         retail: 120,
         photo: "tableware",
       },
@@ -172,7 +172,7 @@ export const sets = [
     [
       {
         name: "2 IKEA steel pans + lid",
-        price: 45,
+        price: 40,
         retail: panComparisons.reduce((sum, pan) => sum + pan.price, 0),
         comparisons: panComparisons,
         photo: 1075,
@@ -200,7 +200,7 @@ export const sets = [
   set(
     "BMI scale & mirror",
     [
-      { name: "Decathlon BMI scale", price: 30, retail: 99, photo: 1085 },
+      { name: "Decathlon BMI scale", price: 25, retail: 99, photo: 1085 },
       { name: "Framed mirror", price: 5, retail: 40, photo: 1065 },
     ],
     [
@@ -216,7 +216,7 @@ export const sets = [
 export const items = [...singles, ...sets];
 export const available = items.filter((item) => !item.sold);
 export const separate = sum(available);
-export const bundle = separate > 700 ? 700 : null;
+export const bundle = separate > 500 ? 500 : null;
 export const pickupBy = "17 January";
 export const retailTotal = sum(available, "retail");
 
