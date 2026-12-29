@@ -137,7 +137,77 @@ test("daily counts allow measured zero and a loss, never unknown metadata or dou
   ])
     assert.equal(ok(bad), false);
 });
-test("account-day plays and follow events never inflate series totals", async () => {
+const views = {
+  since: day,
+  platforms: [
+    {
+      network: "x",
+      kind: "impressions",
+      views: 1500,
+      through: "2026-12-12",
+      days: [
+        { day, views: 300 },
+        { day: "2026-12-12", views: 1200 },
+      ],
+    },
+    {
+      network: "yt",
+      kind: "views",
+      views: 40,
+      through: day,
+      days: [{ day, views: 40 }],
+    },
+    { network: "ig", kind: "views", views: 700, through: "2026-12-18" },
+  ],
+};
+const offline = async () => {
+  throw Error("offline");
+};
+
+test("account views are optional, dated and add up to their daily readings", () => {
+  const ok = (v) => schema.safeParse({ ...input, views: v }).success;
+  const [x, yt, ig] = views.platforms;
+  assert.equal(ok(views), true);
+  assert.equal(ok(undefined), true);
+  for (const platforms of [
+    [],
+    [x, x],
+    [{ ...x, views: 1501 }],
+    [{ ...x, through: "2026-12-13" }],
+    [{ ...x, days: [{ day: "2026-12-09", views: 1500 }], through: "2026-12-09" }],
+    [{ ...ig, through: "2026-12-20" }],
+    [{ ...ig, kind: "reach" }],
+    [{ ...yt, days: [] }],
+    [{ ...ig, postId: "private" }],
+  ])
+    assert.equal(ok({ ...views, platforms }), false);
+});
+
+test("one total leads everywhere, and only daily readings are drawn", async () => {
+  const d = await publicData({ ...input, views }, offline);
+  assert.equal(d.total.views, 2240);
+  assert.equal(d.total.seriesViews, 100);
+  const html = page(d);
+  assert.match(html, /<strong>2,240<\/strong> views since 10 December</);
+  assert.match(html, /aria-label="10 Dec, 340 views that day"/);
+  assert.match(html, /aria-label="12 Dec, 1,200 views that day"/);
+  assert.doesNotMatch(html, /11 Dec/);
+  assert.match(html, /Excludes Instagram\./);
+  const md = markdown(d);
+  assert.match(md, /\*\*2,240 views since 10 December 2026\.\*\*/);
+  assert.match(md, /2026-12-12 \| 1,200 \| — \| 1,200/);
+  assert.match(md, /Instagram \| views \| 700 \| 2026-12-18/);
+});
+
+test("a snapshot saved before account views still renders its series total", async () => {
+  const d = await publicData(input, offline);
+  assert.equal(d.total.views, 100);
+  assert.match(page(d), /<strong>100<\/strong> views since 10 December</);
+  assert.doesNotMatch(page(d), /<figure>/);
+  assert.match(markdown(d), /YouTube \| views \| 100/);
+});
+
+test("daily plays and follow events never inflate the totals", async () => {
   const d = await publicData(
     {
       ...input,
@@ -145,69 +215,13 @@ test("account-day plays and follow events never inflate series totals", async ()
         { day, network: "li", gained: 12 },
         { day, network: "x", views: 490, gained: 0, lost: 1, net: -1 },
         { day, network: "tk", net: 0 },
-        {
-          day: "2026-12-11",
-          network: "yt",
-          views: 100,
-          gained: 1,
-          lost: 0,
-          net: 1,
-        },
-        {
-          day: "2026-12-11",
-          network: "x",
-          views: 0,
-          gained: 1,
-          lost: 2,
-          net: -1,
-        },
       ],
     },
-    async () => {
-      throw Error("offline");
-    },
+    offline,
   );
   assert.equal(d.total.views, 100);
   assert.equal(d.total.followers, 0);
-  assert.match(page(d), /590 account views/);
-  assert.match(page(d), /14 new follows/);
-  assert.match(page(d), /-1 net change/);
-  assert.match(page(d), /11 Dec · 2 new follows · Partial/);
-  assert.match(markdown(d), /LinkedIn \| — \| 12 \| — \| —/);
-  assert.match(markdown(d), /TikTok \| — \| — \| — \| 0/);
-});
-
-test("start with running totals, keep daily figures and never add snapshots or interpolate dates", async () => {
-  const d = await publicData(
-    {
-      ...input,
-      daily: [
-        {
-          day: "2026-12-12",
-          network: "x",
-          views: 50,
-          gained: 0,
-          lost: 3,
-          net: -3,
-        },
-        { day, network: "x", views: 30, gained: 4, lost: 1, net: 3 },
-        { day, network: "li", gained: 5 },
-      ],
-      history: [{ day, covered: 2, views: 60 }, ...input.history],
-    },
-    async () => {
-      throw Error("offline");
-    },
-  );
-  const html = page(d);
-  assert.match(html, /data-period="cumulative" aria-pressed="true">Cumulative/);
-  assert.match(html, /data-period="daily" aria-pressed="false">Daily/);
-  assert.match(html, /12 Dec · 80 so far · \+50 that day/);
-  assert.match(html, /12 Dec · 9 so far · 0 that day/);
-  assert.match(html, /12 Dec · 0 so far · -3 that day/);
-  assert.doesNotMatch(html, /11 Dec · .*?so far/);
-  assert.match(html, /12 Dec · 50 views/);
-  assert.match(html, /100 series views/);
-  assert.doesNotMatch(html, /160 series views/);
-  assert.match(markdown(d), /2026-12-12 \| 80 \| 9\* \| 0/);
+  assert.doesNotMatch(page(d), /490/);
+  assert.match(markdown(d), /LinkedIn \| 10 Dec – 10 Dec \| 12 \| — \| —/);
+  assert.match(markdown(d), /X \| 10 Dec – 10 Dec \| 0 \| 1 \| -1/);
 });

@@ -10,7 +10,7 @@ const deckle = side => svg(6, 2400, `M${side ? 0 : 6} 0${walk(0, 2400, 12, 0, 3.
 const mask = `${tornBottom} left bottom/100% 24px no-repeat,${deckle(0)} left top/6px calc(100% - 24px) no-repeat,${deckle(1)} right top/6px calc(100% - 24px) no-repeat,linear-gradient(#000,#000) 6px 0/calc(100% - 12px) calc(100% - 24px) no-repeat`;
 // Light and dark themes. The head script picks the saved choice, else dark, before first paint.
 // The homepage has two dark themes, blue and black. These pages have one, and keep the visitor's choice for the homepage.
-export const THEME_HEAD = `<script>try{var t=localStorage.getItem('theme')||'black',d=document.documentElement.dataset;d.night=t==='light'?'black':t;d.theme=t==='light'?t:'dark'}catch(e){}</script><style>${nightIconCss}.theme svg{display:block;width:18px;height:18px;fill:currentColor}</style>`;
+export const THEME_HEAD = `<script>try{var t=localStorage.getItem('theme')||'dark',d=document.documentElement.dataset;d.night=t==='light'?'dark':t;d.theme=t==='light'?t:'dark'}catch(e){}</script><style>${nightIconCss}.theme svg{display:block;width:18px;height:18px;fill:currentColor}</style>`;
 export const THEME_TOGGLE = `<button class="theme" type="button" aria-label="Switch between light and dark" title="Light / dark" onclick="event.stopPropagation();var d=document.documentElement,t=d.dataset.theme==='dark'?'light':'dark';d.dataset.theme=t;try{localStorage.setItem('theme',t==='light'?t:d.dataset.night||t)}catch(e){}">${themeIcon}</button>`;
 // Every vertical size is a multiple of the 28px rule so text sits on the lines.
 const css = `:root{color-scheme:light;--rule:28px;--margin:128px;--hole:11px;--hole-x:22px;--desk:#e8e2d4;--paper:#fdfaf2;--ink:#2b2722;--muted:#8a8175;--soft:#5d564c;--line:rgba(70,110,160,.16);--red:rgba(196,72,64,.42);--shadow:rgba(60,45,20,.14);--ring:rgba(60,45,20,.32)}
@@ -118,6 +118,7 @@ ${wrapSheet ? '<div class="sheet"><div class="page">' : ''}
 <header><a class="title" href="/"><img class="mark-light" src="/img/mark-light.svg?v=fan" alt="" width="36" height="22"><img class="mark-dark" src="/img/mark.svg?v=fan" alt="" width="36" height="22">Rohan Balkondekar</a><nav aria-label="Main">${[['/writing', 'Writing'], ['/live-log', 'Live log'], ['/agent-log', 'Agent log']].map(([href, label]) => `<a href="${href}"${String(path).startsWith(href) ? ' aria-current="page"' : ''}>${label}</a>`).join('')}</nav>${THEME_TOGGLE}</header>
 ${body}
 ${wrapSheet ? '</div></div>' : ''}${footer ? `\n${footer}` : ''}${script ? `\n<script>${script}</script>` : ''}
+<script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>
 `;

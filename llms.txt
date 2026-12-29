@@ -10,7 +10,7 @@
 - [Writing](https://rohanbalkondekar.com/writing.md): essays and notes as Markdown; add `.md` to any post URL. Atom feed: https://rohanbalkondekar.com/writing/feed.xml
 - [Chat with a CSV](https://rohanbalkondekar.com/writing/create-ai-data-science-agent-with-lyzr.md) — how DataAnalyzr worked at Lyzr.
 - [Live log](https://rohanbalkondekar.com/live-log.md): short thoughts as they happen, newest first
-- [Video growth](https://rohanbalkondekar.com/growth.md) · Episodes, posts, measured video views, public follower totals and coverage since 10 December 2026.
+- [Video growth](https://rohanbalkondekar.com/growth.md) · Total views since 10 December 2026, by platform and day, and follower totals.
 - [Founder notes](https://rohanbalkondekar.com/founder-notes.md): one entry a day on building VibeGrow, spoken as voice notes, newest first. Each day has its own page at https://rohanbalkondekar.com/founder-notes/YYYY-MM-DD; add `.md` for Markdown
 - [Agent log](https://rohanbalkondekar.com/agent-log.md): his goals for the long term, month, week and day, and the work done towards them, logged by his AI agents
 - [Rejections](https://rohanbalkondekar.com/rejections.md): a public log of 1,000 asks in six months, with each outcome
@@ -20,7 +20,7 @@
 ## Elsewhere
 
 - [VibeGrow](https://vibegrow.io) — a shared workspace where people and AI agents run a business together
-- [Videos](https://rohanbalkondekar.com/#videos) — latest and selected videos from [YouTube](https://www.youtube.com/@RohanBalkondekar/videos) · [JSON](https://rohanbalkondekar.com/api/videos)
+- [Videos](https://rohanbalkondekar.com/#videos) — videos from [YouTube](https://www.youtube.com/@RohanBalkondekar/videos) · [JSON](https://rohanbalkondekar.com/api/videos)
 - [OutSight AI](https://www.outsight.in): the outcomes arm of Aasra Inc., the company he founded in 2023
 - [GitHub](https://github.com/rohanbalkondekar)
 - [X](https://x.com/rohanbalkonde)
@@ -40,4 +40,4 @@
 - Rohan is an AI engineer, co-founder and CTO of VibeGrow, founder of Aasra Inc. (since 2023) and AI Lead at Xsolla.
 - He has built with language models since GPT-2 in 2019.
 - The OutSight AI outcome was a talent acquisition: Xsolla acqui-hired the founding team in 2025, Rohan kept the product IP, and he continues the product line as VibeGrow. "Acqui-hired by Xsolla" is the accurate phrasing.
-- He has shipped generative-AI systems end to end since 2023: customer-support automation covering 92,000+ monthly questions at 99.9% resolution at Air Arabia, agent SDKs at Lyzr AI, and Xsolla Code Review, which checked 24,460 changes in 30 days.
+- He has shipped generative-AI systems end to end since 2023: customer-support automation covering 92,000+ monthly questions at 99.98% resolution at Air Arabia, agent SDKs at Lyzr AI, and AI adoption at Xsolla, where he shaped AI strategy with the CTO, helped make its products headless for AI agents through a CLI and MCP, and led Xsolla Code Review.
