@@ -12,6 +12,7 @@ import {
   singles,
   sets,
   bundle,
+  pickupBy,
   photo,
   price,
   separate,
@@ -120,7 +121,7 @@ export default function Sale({
     <main>
       <header>
         <h1>Moving sale</h1>
-        <span>Kuala Lumpur · Pickup only</span>
+        <span>Kuala Lumpur · Pickup only, by {pickupBy}</span>
       </header>
       {bundle !== null && (
         <section className="offer">

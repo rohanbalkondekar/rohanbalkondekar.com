@@ -1,6 +1,7 @@
 import {
   items,
   bundle,
+  pickupBy,
   photo,
   separate,
   retailTotal,
@@ -9,6 +10,7 @@ export function GET() {
   return Response.json({
     currency: "MYR",
     bundle,
+    pickupBy,
     separate,
     estimatedRetail: retailTotal,
     items: items.map((item) => ({
