@@ -246,8 +246,9 @@ export function quote(chosen: Choice[]) {
       : chosen
           .map((part) => "• " + part.name + " · " + price(part.price))
           .join("\n");
-  const message =
-    all || chosen.length === 1
+  const message = !chosen.length
+    ? "Hi Rohan! I saw your KL moving sale. I’m interested in "
+    : all || chosen.length === 1
       ? "Hi Rohan! I’m interested in " +
         selection +
         " for " +
@@ -259,3 +260,7 @@ export function quote(chosen: Choice[]) {
         price(total);
   return { all, total, message: encodeURIComponent(message) };
 }
+
+// 60123456789 reads as +60 12-345 6789
+export const phoneLabel = (phone: string) =>
+  "+" + phone.replace(/^60(\d\d)(\d{3,4})(\d{4})$/, "60 $1-$2 $3");

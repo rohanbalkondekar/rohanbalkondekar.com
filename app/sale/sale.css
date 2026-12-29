@@ -276,6 +276,7 @@ article {
   padding: 17px 20px;
   box-shadow: 0 6px 28px #0002;
   border-radius: 6px;
+  text-decoration: none;
 }
 .bar:focus-visible,
 .primary:focus-visible,
