@@ -28,14 +28,14 @@ test("sold items are excluded from sets, quotes and bundle savings", async () =>
   for (const name in sold) sold[name] = name === "PerySmith K2 Max";
   const sale = await import("../app/sale/catalog.ts?vacuum");
   assert.deepEqual(sale.choicesFor(sale.singles[3]), []);
-  assert.equal(sale.separate, 1310);
+  assert.equal(sale.separate, 940);
   assert.equal(sale.retailTotal, 2949);
-  assert.equal(sale.quote(sale.everything).total, 1000);
+  assert.equal(sale.quote(sale.everything).total, 700);
   sold["IKEA MARKUS chair"] = sold["Framed mirror"] = true;
   const partial = await import("../app/sale/catalog.ts?partial");
-  assert.equal(partial.sets[2].price, 40);
+  assert.equal(partial.sets[2].price, 30);
   assert.equal(partial.bundle, null);
-  assert.equal(partial.quote(partial.everything).total, 950);
+  assert.equal(partial.quote(partial.everything).total, 685);
   assert.doesNotMatch(
     decodeURIComponent(partial.quote(partial.everything).message),
     /mirror|MARKUS|PerySmith/,
@@ -50,7 +50,7 @@ test("set components account for the whole price and link to a photo in the gall
     assert.equal(sum(set.parts), set.price);
     assert.equal(sum(set.parts, "retail"), set.retail);
   }
-  assert.equal(sum(everything), 1440);
+  assert.equal(sum(everything), 1070);
   assert.equal(sum(everything, "retail"), 3348);
 });
 
@@ -66,8 +66,8 @@ test("pan estimate counts each comparison once, without changing the asking pric
   );
   assert.equal(pans.retail, 378);
   assert.equal(cookware.retail, 618);
-  assert.equal(quote([pans]).total, 65);
-  assert.equal(quote(cookware.parts).total, 150);
+  assert.equal(quote([pans]).total, 45);
+  assert.equal(quote(cookware.parts).total, 105);
 });
 
 test("completing a partial set does not charge for existing picks twice", () => {
@@ -75,21 +75,21 @@ test("completing a partial set does not charge for existing picks twice", () => 
   const [kettle, rack] = kitchen.parts;
   const [chair] = singles;
   const complete = toggleChoices([chair, rack], choicesFor(kitchen));
-  assert.equal(quote(complete).total, 540);
+  assert.equal(quote(complete).total, 390);
   assert.equal(complete.filter((item) => item === rack).length, 1);
   assert.deepEqual(toggleChoices(complete, kitchen.parts), [chair]);
   const partial = toggleChoices(complete, [kettle]);
   const { total, message } = quote(partial);
-  assert.equal(total, 460);
-  assert.match(decodeURIComponent(message), /2-tier over-sink rack · RM 60/);
-  assert.match(decodeURIComponent(message), /Total RM 460/);
+  assert.equal(total, 330);
+  assert.match(decodeURIComponent(message), /2-tier over-sink rack · RM 45/);
+  assert.match(decodeURIComponent(message), /Total RM 330/);
   assert.doesNotMatch(
     decodeURIComponent(message),
     /kettle|Kitchen starter set/,
   );
   assert.match(
     decodeURIComponent(quote([kettle]).message),
-    /Lebensstil 1.7 L kettle for RM 80/,
+    /Lebensstil 1.7 L kettle for RM 60/,
   );
 });
 
@@ -99,8 +99,8 @@ test("individual and set selections earn the same buy-all price", () => {
     [],
   );
   assert.deepEqual(quote(picked), quote(everything));
-  assert.equal(quote(picked).total, 1000);
+  assert.equal(quote(picked).total, 700);
   const withoutMirror = toggleChoices(picked, [sets[2].parts[1]]);
   assert.equal(quote(withoutMirror).all, false);
-  assert.equal(quote(withoutMirror).total, 1430);
+  assert.equal(quote(withoutMirror).total, 1065);
 });

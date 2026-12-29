@@ -61,7 +61,7 @@ function item(
 export const singles = [
   item(
     "IKEA MARKUS chair",
-    350,
+    250,
     599,
     [
       ["markus", "Front"],
@@ -73,7 +73,7 @@ export const singles = [
   ),
   item(
     "IKEA GLADHÖJDEN desk",
-    350,
+    250,
     599,
     [
       [1056, "Standing height"],
@@ -87,7 +87,7 @@ export const singles = [
   ),
   item(
     "Tefal multicooker",
-    220,
+    160,
     499,
     [
       [1061, "Front"],
@@ -139,14 +139,14 @@ export const sets = [
     [
       {
         name: "Lebensstil 1.7 L kettle",
-        price: 80,
+        price: 60,
         retail: 275,
         photo: "kettle",
       },
-      { name: "2-tier over-sink rack", price: 60, retail: 100, photo: 1068 },
+      { name: "2-tier over-sink rack", price: 45, retail: 100, photo: 1068 },
       {
         name: "9-piece tableware set",
-        price: 50,
+        price: 35,
         retail: 120,
         photo: "tableware",
       },
@@ -172,14 +172,14 @@ export const sets = [
     [
       {
         name: "2 IKEA steel pans + lid",
-        price: 65,
+        price: 45,
         retail: panComparisons.reduce((sum, pan) => sum + pan.price, 0),
         comparisons: panComparisons,
         photo: 1075,
       },
-      { name: "Tefal wok + lid", price: 40, retail: 145, photo: "wok" },
-      { name: "Saucepan + lid", price: 15, retail: 45, photo: "saucepan" },
-      { name: "16 IKEA utensils", price: 30, retail: 50, photo: "utensils" },
+      { name: "Tefal wok + lid", price: 30, retail: 145, photo: "wok" },
+      { name: "Saucepan + lid", price: 10, retail: 45, photo: "saucepan" },
+      { name: "16 IKEA utensils", price: 20, retail: 50, photo: "utensils" },
     ],
     [
       ["pans-tools", "Cookware and utensils"],
@@ -200,8 +200,8 @@ export const sets = [
   set(
     "BMI scale & mirror",
     [
-      { name: "Decathlon BMI scale", price: 40, retail: 99, photo: 1085 },
-      { name: "Framed mirror", price: 10, retail: 40, photo: 1065 },
+      { name: "Decathlon BMI scale", price: 30, retail: 99, photo: 1085 },
+      { name: "Framed mirror", price: 5, retail: 40, photo: 1065 },
     ],
     [
       ["scale-mirror", "Scale and mirror"],
@@ -216,7 +216,8 @@ export const sets = [
 export const items = [...singles, ...sets];
 export const available = items.filter((item) => !item.sold);
 export const separate = sum(available);
-export const bundle = separate > 1000 ? 1000 : null;
+export const bundle = separate > 700 ? 700 : null;
+export const pickupBy = "17 January";
 export const retailTotal = sum(available, "retail");
 
 export type Item = (typeof items)[number];

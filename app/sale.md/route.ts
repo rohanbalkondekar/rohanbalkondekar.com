@@ -1,10 +1,19 @@
-import { items, bundle, price, separate, retailTotal } from "../sale/catalog";
+import {
+  items,
+  bundle,
+  pickupBy,
+  price,
+  separate,
+  retailTotal,
+} from "../sale/catalog";
 export function GET() {
   return new Response(
     [
       "# Kuala Lumpur moving sale",
       "> Site index [llms.txt](https://rohanbalkondekar.com/llms.txt)",
-      "Pickup in Kuala Lumpur. " +
+      "Pickup in Kuala Lumpur by " +
+        pickupBy +
+        ". " +
         (bundle
           ? "All available items for **" + price(bundle) + "** or "
           : "") +
