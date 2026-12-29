@@ -9,6 +9,7 @@ const {
   choicesFor,
   everything,
   items,
+  phoneLabel,
   quote,
   sets,
   singles,
@@ -104,4 +105,13 @@ test("individual and set selections earn the same buy-all price", () => {
   const withoutMirror = toggleChoices(picked, [sets[2].parts[1]]);
   assert.equal(quote(withoutMirror).all, false);
   assert.equal(quote(withoutMirror).total, 855);
+});
+
+test("visitors can write on WhatsApp before they pick anything", () => {
+  assert.equal(phoneLabel("60123456789"), "+60 12-345 6789");
+  assert.equal(phoneLabel("601123456789"), "+60 11-2345 6789");
+  assert.equal(phoneLabel("14155550100"), "+14155550100");
+  const message = decodeURIComponent(quote([]).message);
+  assert.match(message, /moving sale/);
+  assert.doesNotMatch(message, /RM|Total/);
 });

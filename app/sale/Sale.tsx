@@ -14,6 +14,7 @@ import {
   bundle,
   pickupBy,
   photo,
+  phoneLabel,
   price,
   separate,
   sum,
@@ -61,6 +62,7 @@ export default function Sale({
     cart.current?.close();
   }
   const { all, total, message } = quote(chosen);
+  const whatsapp = "https://wa.me/" + phone + "?text=" + message;
   const group = choicesFor(current);
   const selected = group.filter((part) => chosen.includes(part));
   const complete = selected.length === group.length;
@@ -145,7 +147,7 @@ export default function Sale({
         </div>
         <div className="grid">{sets.map(card)}</div>
       </section>
-      {!!chosen.length && (
+      {chosen.length ? (
         <button
           className="bar"
           aria-haspopup="dialog"
@@ -154,6 +156,15 @@ export default function Sale({
           {chosen.length} selected · {price(total)}{" "}
           <span>Review & contact →</span>
         </button>
+      ) : (
+        <a
+          className="bar"
+          target="_blank"
+          rel="noopener noreferrer"
+          href={whatsapp}
+        >
+          WhatsApp me <span>{phoneLabel(phone)} ↗</span>
+        </a>
       )}
       <dialog
         ref={detail}
@@ -371,7 +382,7 @@ export default function Sale({
           <a
             target="_blank"
             rel="noopener noreferrer"
-            href={"https://wa.me/" + phone + "?text=" + message}
+            href={whatsapp}
           >
             WhatsApp ↗
           </a>
