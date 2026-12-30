@@ -356,7 +356,7 @@ section { padding-bottom: 64px; scroll-margin-top: 36px; }
 
 .prose p { max-width: 62ch; text-wrap: pretty; }
 .prose p + p { margin-top: 16px; }
-.prose a { color: var(--heading); font-weight: 500; transition: color 0.2s; }
+:is(.prose, .role) a { color: var(--heading); font-weight: 500; transition: color 0.2s; }
 
 /* Five personal ties, then the other places in travel order. */
 .places {
@@ -646,13 +646,13 @@ html:has(.reference[open]) {overflow:hidden}
 #player iframe { display: block; width: 100%; aspect-ratio: 16 / 9; min-height: 200px; border: 0; border-radius: 8px; background: black; }
 /* a mouse lights links on hover; a finger only while it presses, so nothing stays teal after a tap */
 @media (hover: hover) {
-  :is(.prose, .desc, footer, .media-nav, .row h4, #films li) a:hover, .more-link:hover, .row h4 a:hover .ext { color: var(--teal); }
+  :is(.prose, .role, .desc, footer, .media-nav, .row h4, #films li) a:hover, .more-link:hover, .row h4 a:hover .ext { color: var(--teal); }
   .more-link:hover .ext { transform: translate(3px, -3px); }
   .socials .contact-panel :is(a, button):hover { color: var(--teal); background: color-mix(in srgb, var(--teal) 6%, transparent); }
 }
 @media (hover: none) {
   .reference button:focus-visible { outline: none; }
-  :is(.prose, .desc, footer, .media-nav, .row h4, #films li) a:active, .more-link:active { color: var(--teal); }
+  :is(.prose, .role, .desc, footer, .media-nav, .row h4, #films li) a:active, .more-link:active { color: var(--teal); }
 }
 @media (max-width: 1023px) {
   .row .desc { text-wrap: pretty; letter-spacing: -.006em; }
@@ -691,7 +691,7 @@ html:has(.reference[open]) {overflow:hidden}
         <button class="theme" type="button" aria-label="Switch colour theme: black, paper or blue" title="Black / paper / blue" onclick="var d=document.documentElement,t={black:'light',light:'dark'}[d.dataset.theme]||'black';d.dataset.theme=t;try{localStorage.setItem('theme',t)}catch(e){}this.label()"><svg viewBox="0 0 20 20" aria-hidden="true"><g class="icon"><mask id="shade" maskUnits="userSpaceOnUse" x="0" y="0" width="20" height="20"><path fill="#fff" d="M0 0h20v20H0z"/><circle class="shade" cx="17.4" cy="10" r="7.4" fill="#000"/></mask><g mask="url(#shade)"><circle class="disc" cx="10" cy="10" r="9"/></g><circle class="ring" cx="10" cy="10" r="8.25"/></g></svg></button><script>{const b=document.currentScript.previousElementSibling;(b.label=()=>b.setAttribute('aria-label','Colour theme: '+({light:'paper',dark:'blue'}[document.documentElement.dataset.theme]||'black')+'. Switch between black, paper and blue'))()}</script>
       </div>
       <p class="tagline">I build agents that <span class="plume">run companies.</span></p>
-      <p class="role">Co-founder of VibeGrow &middot; AI Lead at Xsolla</p>
+      <p class="role">Co-founder of <a href="https://vibegrow.io" target="_blank" rel="noreferrer">VibeGrow</a> &middot; AI Lead at Xsolla</p>
       <nav class="in-page" aria-label="In-page navigation">
         <a href="#about">About</a>
         <a href="#experience">Experience</a>

@@ -2,7 +2,7 @@
 
 > Site index: https://rohanbalkondekar.com/llms.txt
 
-Co-founder of VibeGrow · AI Lead at Xsolla
+Co-founder of [VibeGrow](https://vibegrow.io) · AI Lead at Xsolla
 
 I build agents that run companies.
 
