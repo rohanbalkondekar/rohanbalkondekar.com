@@ -330,3 +330,62 @@ test("follower changes distinguish gains from net and skip a missing day", async
   assert.match(html, />0<small>to 18 Dec/);
   assert.doesNotMatch(html, /\+54<small>/);
 });
+
+test("extra account groups never change the original creator history or double count the audience", async () => {
+  const sample = { total: 47, accounts: 2, through: "2026-12-18" };
+  const groups = [
+    {
+      group: "life",
+      accounts: 2,
+      views: sample,
+      followers: { ...sample, total: 20 },
+    },
+    {
+      group: "company",
+      accounts: 3,
+      views: { ...sample, total: 61, change7: -1 },
+      followers: { ...sample, accounts: 3, total: 5 },
+    },
+    {
+      group: "managed",
+      accounts: 3,
+      views: { ...sample, accounts: 3, total: 100 },
+      followers: { ...sample, accounts: 3, total: 40 },
+    },
+  ];
+  const original = await publicData(input, offline);
+  const d = await publicData({ ...input, groups }, offline);
+  assert.deepEqual(d.overall, {
+    accounts: 10,
+    views: 308,
+    viewAccounts: 8,
+    followers: 65,
+    followerAccounts: 9,
+  });
+  for (const key of ["history", "daily", "audience", "total", "weekly"])
+    assert.deepEqual(d[key], original[key]);
+  assert.match(page(d), /<strong>308<\/strong>/);
+  assert.match(page(d), /65 followers across 9 accounts/);
+  assert.match(page(d), /2 of 3 · 18 Dec/);
+  assert.match(page(d), /-1 in 7d/);
+  assert.match(markdown(d), /Run by VibeGrow \| 3 \| 100/);
+  assert.doesNotMatch(page(original), /Run by VibeGrow/);
+});
+
+test("reject duplicate portfolios, client details, partial managed cohorts and impossible coverage", () => {
+  const metric = { total: 3, accounts: 2, through: "2026-12-18" };
+  const r = { group: "places", accounts: 2, views: metric };
+  for (const groups of [
+    [r, r],
+    [{ ...r, handle: "private" }],
+    [{ ...r, group: "creator" }],
+    [{ ...r, group: "managed", followers: metric }],
+    [{ ...r, accounts: 1 }],
+    [{ ...r, accounts: 3 }],
+    [{ ...r, views: { ...metric, total: -1 } }],
+    [{ ...r, views: { ...metric, through: "2027-01-01" } }],
+    [{ ...r, views: { ...metric, raw: "post" } }],
+  ]) {
+    assert.equal(schema.safeParse({ ...input, groups }).success, false);
+  }
+});

@@ -40,6 +40,8 @@ figcaption{margin-top:48px;min-height:44px;font-size:14px;color:var(--muted);tex
 .weeks{margin:0 0 48px}.weeks thead th{text-align:right;color:var(--body);font-size:13px;font-weight:400;border:0}
 .weeks th:first-child{text-align:left}.weeks td{width:21%}.weeks td.aside{font-size:inherit}
 table small{display:block;color:var(--muted);font-size:12px;font-weight:400}
+.accounts{margin-top:28px}.accounts table{margin-top:10px}.accounts td{width:28%}.accounts thead th{vertical-align:bottom;line-height:1.3}.accounts td small{font-size:11px}
+.creator{font-size:24px;letter-spacing:-.025em}.creator+.intro{margin-top:4px}
 .lists{display:grid;grid-template-columns:1fr 1fr;gap:56px;margin-bottom:56px}
 table{width:100%;border-collapse:collapse;margin-top:14px;text-align:right;color:var(--text)}
 th,td{border-top:1px solid var(--line);padding:11px 0;font-weight:500}

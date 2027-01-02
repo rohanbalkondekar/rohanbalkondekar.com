@@ -1,4 +1,4 @@
-import { names } from "./store.mjs";
+import { names, groupNames } from "./store.mjs";
 import { css } from "./styles.mjs";
 import { themeIcon, themeIconCss } from "../lib/theme.mjs";
 
@@ -66,7 +66,7 @@ function reach(d) {
 function notes(v) {
   return [
     v.dated.length
-      ? "I count each day from 10 December through the last full day the platform reports. This includes views on older posts."
+      ? "For the creator channels, I count each day from 10 December through the last full day the platform reports. This includes views on older posts."
       : "The total covers the daily videos.",
     v.impressions.length
       ? `${list(v.impressions)} count impressions, the times a post was shown. The others count views.`
@@ -155,7 +155,7 @@ function delta(row) {
 
 function comparisons(rows) {
   if (!rows?.length) return "";
-  return `<section class="weeks"><h2>Last 7 days</h2>
+  return `<section class="weeks"><h2>Latest 7 days reported</h2>
     <table><thead><tr><th scope="col">Channel</th><th scope="col">Prior 7</th><th scope="col">Latest 7</th><th scope="col">Change</th></tr></thead>
     <tbody>${rows
       .map(
@@ -201,6 +201,76 @@ const table = (title, rows) =>
     )
     .join("")}</tbody></table></section>`;
 
+function accountRows(d) {
+  const extra = d.groups ?? [];
+  if (!extra.length) return [];
+  const summary = d.overall;
+  return [
+    {
+      name: "Creator channels",
+      accounts: summary.accounts - extra.reduce((n, g) => n + g.accounts, 0),
+      views: {
+        total: d.total.views,
+        accounts:
+          summary.viewAccounts -
+          extra.reduce((n, g) => n + (g.views?.accounts ?? 0), 0),
+      },
+      followers: { total: d.total.followers, accounts: d.total.accounts },
+    },
+    ...extra.map((g) => ({ ...g, name: groupNames[g.group] })),
+  ];
+}
+
+function byAccount(d) {
+  const rows = accountRows(d);
+  if (!rows.length) return "";
+  const cell = (metric, n) => {
+    if (!metric) return "—";
+    const label = [];
+    if (metric.accounts < n) label.push(metric.accounts + " of " + n);
+    if (metric.through) label.push(date(metric.through));
+    if (metric.change7 != null) label.push(signed(metric.change7) + " in 7d");
+    return (
+      count(metric.total) +
+      (label.length ? "<small>" + label.join(" · ") + "</small>" : "")
+    );
+  };
+  return `<section class="weeks accounts">
+    <h2>${count(d.overall.followers)} followers across ${d.overall.followerAccounts} accounts</h2>
+    <table><thead><tr><th scope="col">Accounts</th><th scope="col">Views &amp;<br>impressions</th><th scope="col">Followers</th></tr></thead>
+    <tbody>${rows.map((r) => `<tr><th scope="row">${r.name}<small>${r.accounts} ${r.accounts === 1 ? "account" : "accounts"}</small></th><td>${cell(r.views, r.accounts)}</td><td>${cell(r.followers, r.accounts)}</td></tr>`).join("")}</tbody></table>
+  </section>
+  <h2 class="creator">Creator channels</h2><p class="intro">${count(d.total.views)} views and impressions</p>`;
+}
+
+function accountMarkdown(d) {
+  const rows = accountRows(d);
+  if (!rows.length) return "";
+  const metric = (m) =>
+    m
+      ? count(m.total) +
+        " (" +
+        m.accounts +
+        " accounts" +
+        (m.through ? ", " + m.through : "") +
+        (m.change7 != null ? ", " + signed(m.change7) + " in 7d" : "") +
+        ")"
+      : "—";
+  return `## All accounts
+
+${count(d.overall.followers)} followers across ${d.overall.followerAccounts} accounts.
+
+| Group | Accounts | Views and impressions | Followers |
+| --- | ---: | ---: | ---: |
+${rows.map((r) => `| ${r.name} | ${r.accounts} | ${metric(r.views)} | ${metric(r.followers)} |`).join("\n")}
+
+## Creator channels
+
+${count(d.total.views)} views and impressions.
+
+`;
+}
+
 export function page(d) {
   const t = d.total,
     v = reach(d);
@@ -212,7 +282,7 @@ export function page(d) {
     <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0F172A">
     <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
     <title>Growth · Rohan Balkondekar</title>
-    <meta name="description" content="${count(t.views)} ${unit} since 10 December 2026, building VibeGrow in public.">
+    <meta name="description" content="${count(d.overall?.views ?? t.views)} ${unit} since 10 December 2026, building VibeGrow in public.">
     <link rel="icon" href="/favicon.svg">
     <link rel="canonical" href="${site}/growth">
     <link rel="alternate" type="text/markdown" href="/growth.md">
@@ -222,8 +292,9 @@ export function page(d) {
     <body><main>
     <header><a class="home" href="/"><img width="37" height="23" alt="" src="/img/mark.svg">Rohan Balkondekar</a><nav aria-label="Main"><a href="/#videos">Videos</a><button class="theme" type="button" aria-label="Switch colour theme: black, paper or blue" title="Black / paper / blue">${themeIcon}</button></nav></header>
     <h1>Building in public.</h1>
-    <p class="intro">${intro}</p>
-    <p class="total"><strong>${count(t.views)}</strong> ${unit} since 10 December</p>
+    <p class="intro">${d.groups?.length ? "My accounts, VibeGrow’s and the ones we run for others." : intro}</p>
+    <p class="total"><strong>${count(d.overall?.views ?? t.views)}</strong> ${unit} since 10 December${d.groups?.length ? " · " + d.overall.viewAccounts + " of " + d.overall.accounts + " accounts" : ""}</p>
+    ${byAccount(d)}
     ${chart(v)}
     ${comparisons(d.weekly)}
     <div class="lists">
@@ -287,13 +358,13 @@ export function markdown(d) {
 
 [Page](${site}/growth) · [JSON](${site}/growth/api) · Updated ${d.updatedAt}
 
-${intro}
+${d.groups?.length ? "My accounts, VibeGrow’s and the ones we run for others." : intro}
 
-**${count(t.views)} ${v.impressions.length ? "views and impressions" : "views"} since 10 December 2026.**
+**${count(d.overall?.views ?? t.views)} ${v.impressions.length ? "views and impressions" : "views"} since 10 December 2026.**
 
-${
-  d.weekly?.length
-    ? `
+${accountMarkdown(d)}${
+    d.weekly?.length
+      ? `
 ## Last 7 days
 
 | Platform | Count | Through | Prior 7 | Latest 7 | Change |
@@ -303,8 +374,8 @@ ${d.weekly.map((r) => row([names[r.network], r.kind, r.through, count(r.previous
 ## Since 10 December
 
 `
-    : ""
-}| Platform | Count | Total | Through |
+      : ""
+  }| Platform | Count | Total | Through |
 | --- | --- | ---: | --- |
 ${v.ranked.map((r) => row([names[r.network], r.kind, count(r.views), r.through])).join("\n")}
 ${
