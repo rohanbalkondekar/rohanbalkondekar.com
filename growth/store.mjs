@@ -96,14 +96,39 @@ const views = z
       ),
   );
 
+// Compare adjacent calendar weeks only when all fourteen days were measured.
+export function weekly(platforms) {
+  return platforms.flatMap(({ network, kind, days, through }) => {
+    const sample = days?.slice(-14);
+    if (
+      sample?.length !== 14 ||
+      Date.parse(through) - Date.parse(sample[0].day) !== 13 * 86_400_000
+    )
+      return [];
+    const sum = (rows) => rows.reduce((n, p) => n + p.views, 0);
+    const previous = sum(sample.slice(0, 7)),
+      current = sum(sample.slice(7));
+    return [
+      {
+        network,
+        kind,
+        through,
+        previous,
+        current,
+        change: current - previous,
+        percent: previous ? (100 * (current - previous)) / previous : null,
+      },
+    ];
+  });
+}
+
 export function totals(d) {
   const sum = (key) => d.platforms.reduce((n, r) => n + (r[key] ?? 0), 0);
   const seriesViews = sum("views");
   return {
     videos: d.releases.reduce((n, r) => n + r.count, 0),
     posts: sum("posts"),
-    views:
-      d.views?.platforms.reduce((n, r) => n + r.views, 0) ?? seriesViews,
+    views: d.views?.platforms.reduce((n, r) => n + r.views, 0) ?? seriesViews,
     seriesViews,
     covered: sum("covered"),
     followers: sum("followers"),
@@ -111,11 +136,74 @@ export function totals(d) {
   };
 }
 
+export const groupNames = {
+  life: "Rohan’s Life",
+  places: "Places To Be",
+  company: "VibeGrow",
+  managed: "Run by VibeGrow",
+};
+const groupMetric = z.strictObject({
+  total: count,
+  accounts: count.positive(),
+  through: z.iso.date(),
+  change7: z.int().optional(),
+});
+const groups = z
+  .array(
+    z
+      .strictObject({
+        group: z.enum(Object.keys(groupNames)),
+        accounts: count.positive(),
+        views: groupMetric.optional(),
+        followers: groupMetric.optional(),
+      })
+      .refine((r) => {
+        const a = r.views?.accounts ?? 0,
+          b = r.followers?.accounts ?? 0;
+        return (
+          r.accounts >= Math.max(a, b) &&
+          r.accounts <= a + b &&
+          (r.group !== "managed" || (a >= 3 && a === b && a === r.accounts))
+        );
+      }),
+  )
+  .max(Object.keys(groupNames).length)
+  .refine((rows) => new Set(rows.map((r) => r.group)).size === rows.length);
+
+// Keep historical creator totals stable when another account starts reporting.
+export function overall(data, creator) {
+  return (data.groups ?? []).reduce(
+    (t, row) => ({
+      accounts: t.accounts + row.accounts,
+      views: t.views + (row.views?.total ?? 0),
+      viewAccounts: t.viewAccounts + (row.views?.accounts ?? 0),
+      followers: t.followers + (row.followers?.total ?? 0),
+      followerAccounts: t.followerAccounts + (row.followers?.accounts ?? 0),
+    }),
+    {
+      accounts: data.platforms.filter(
+        (p) =>
+          p.followers != null ||
+          (data.views?.platforms ?? data.platforms).some(
+            (v) => v.network === p.network && v.views != null,
+          ),
+      ).length,
+      views: creator.views,
+      viewAccounts: (data.views?.platforms ?? data.platforms).filter(
+        (p) => p.views != null,
+      ).length,
+      followers: creator.followers,
+      followerAccounts: creator.accounts,
+    },
+  );
+}
+
 export const schema = z
   .strictObject({
     updatedAt: at,
     platforms: z.array(network).length(Object.keys(names).length),
     daily: daily.default([]),
+    groups: groups.optional(),
     views: views.optional(),
     audience: dates({ followers: count }),
     releases: dates({ count: count.positive() }),
@@ -136,14 +224,16 @@ export const schema = z
         .slice(0, 10);
     return (
       (!d.views || d.views.platforms.every((r) => r.through <= today)) &&
+      (d.groups ?? []).every((g) =>
+        [g.views, g.followers].every(
+          (m) => !m || (m.through >= d.releases[0].day && m.through <= today),
+        ),
+      ) &&
+      Object.values(overall(d, t)).every(Number.isSafeInteger) &&
       new Set(d.platforms.map((p) => p.network)).size ===
         Object.keys(names).length &&
       t.videos > 0 &&
-      d.daily.every(
-        (r) =>
-          r.day >= d.releases[0].day &&
-          r.day <= today,
-      ) &&
+      d.daily.every((r) => r.day >= d.releases[0].day && r.day <= today) &&
       t.videos <= t.posts &&
       t.covered > 0 &&
       d.history.at(-1)?.views === t.seriesViews &&
@@ -296,7 +386,13 @@ export async function publicData(snapshot, request = fetch) {
     else if (!last || day > last.day)
       data.audience.push({ day, followers: total.followers });
   }
-  return { ...data, total, feeds };
+  return {
+    ...data,
+    total,
+    overall: overall(data, total),
+    feeds,
+    weekly: weekly(data.views?.platforms ?? []),
+  };
 }
 
 export async function load(sql) {
