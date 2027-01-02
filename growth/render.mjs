@@ -215,7 +215,7 @@ export function page(d) {
         document.addEventListener('pointerdown',e=>{if(!graph.contains(e.target))pick()});
         graph.onpointerleave=e=>{if(e.pointerType==='mouse')pick()};
       }
-    </script><script defer src="/_vercel/insights/script.js"></script>
+    </script><script defer src="/_vercel/insights/script.js"></script><script defer src="/visits.js"></script>
 </body></html>`;
 }
 

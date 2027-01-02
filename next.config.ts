@@ -16,9 +16,22 @@ const pages = [
   { html: "/agent-log", md: "/agent-log.md" },
   { html: "/rejections", md: "/rejections.md" },
 ];
+// visits.js reaches PostHog through this site's own address. A browser signed in to the journal is Rohan's own and gets no way through, so its session never leaves.
+const visits = [
+  { source: "/ingest/static/:path*", destination: "https://us-assets.i.posthog.com/static/:path*" },
+  { source: "/ingest/array/:path*", destination: "https://us-assets.i.posthog.com/array/:path*" },
+  { source: "/ingest/:path*", destination: "https://us.i.posthog.com/:path*" },
+].map(rule => ({ ...rule, missing: [{ type: "cookie" as const, key: "__Host-log-session" }] }));
+// ?me=1 on any page leaves that browser out of the visits and ?me=0 counts it again. Later visits renew it, since browsers drop a cookie after 400 days.
+const me = [
+  { has: [{ type: "query" as const, key: "me", value: "1" }], days: 400 },
+  { has: [{ type: "query" as const, key: "me", value: "0" }], days: 0 },
+  { has: [{ type: "cookie" as const, key: "me" }], missing: [{ type: "query" as const, key: "me" }], days: 400 },
+].map(({ days, ...when }) => ({ source: "/:path*", ...when, headers: [{ key: "set-cookie", value: `me=1; Path=/; Max-Age=${days * 86400}; Secure; SameSite=Lax` }] }));
 const config: NextConfig = {
+  skipTrailingSlashRedirect: true, // PostHog's addresses end in a slash, every other one still loses it below
   async redirects() {
-    return [...["/blog", "/blogs"].flatMap(old => [{ source: old, destination: "/writing", permanent: true }, { source: `${old}/:path*`, destination: "/writing/:path*", permanent: true }]), { source: "/blog.md", destination: "/writing.md", permanent: true }, { source: "/livelog", destination: "/live-log", permanent: true }];
+    return [{ source: "/:path((?!ingest/)[\\w.-].*)/", destination: "/:path", permanent: true }, ...["/blog", "/blogs"].flatMap(old => [{ source: old, destination: "/writing", permanent: true }, { source: `${old}/:path*`, destination: "/writing/:path*", permanent: true }]), { source: "/blog.md", destination: "/writing.md", permanent: true }, { source: "/livelog", destination: "/live-log", permanent: true }];
   },
   async headers() {
     return [
@@ -29,6 +42,7 @@ const config: NextConfig = {
       ] })),
       // Lets the worker in /workout/ also open /workout itself, and keeps browsers from holding on to an old one.
       { source: "/workout/sw.js", headers: [{ key: "service-worker-allowed", value: "/workout" }, { key: "cache-control", value: "no-cache" }] },
+      ...me,
       // Markdown files point search engines at the HTML page.
       { source: "/index.md", headers: [{ key: "link", value: `<${site}/>; rel="canonical"` }] },
     ];
@@ -36,7 +50,7 @@ const config: NextConfig = {
   async rewrites() {
     return {
       beforeFiles: pages.map(({ html, md }) => ({ source: html, has: wantsMarkdown, destination: md })),
-      afterFiles: [{ source: "/", destination: "/index.html" }],
+      afterFiles: [{ source: "/", destination: "/index.html" }, ...visits],
       fallback: [],
     };
   },

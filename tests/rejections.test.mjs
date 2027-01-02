@@ -37,7 +37,7 @@ test('build renders useful content without JavaScript or a runtime data fetch', 
   assert.match(html, /2 in progress/);
   assert.match(html, /<details><summary>/);
   assert.doesNotMatch(html, /<details open|Live data unavailable/);
-  assert.doesNotMatch(html, /<script|@font-face|rel="preload"/);
+  assert.doesNotMatch(html.replace('<script defer src="/visits.js"></script>', ''), /<script|@font-face|rel="preload"/);
 });
 test('fallback rendering labels the snapshot as stale and escapes entry text', () => {
   const html = renderPage({ ...data, entries: [{ id: 'x', title: '<b>x</b>', status: 'rejected', submittedDate: '2026-10-23', note: 'n' }] }, { stale: true });

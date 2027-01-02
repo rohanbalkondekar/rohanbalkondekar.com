@@ -26,8 +26,14 @@ export const metadata = {
 };
 export default function Page() {
   const phone = process.env.SALE_WHATSAPP;
-  if (!phone) return <p>Sale enquiries are closed.</p>;
   return (
-    <Sale phone={phone} telegram={process.env.SALE_TELEGRAM || "+" + phone} />
+    <>
+      {phone ? (
+        <Sale phone={phone} telegram={process.env.SALE_TELEGRAM || "+" + phone} />
+      ) : (
+        <p>Sale enquiries are closed.</p>
+      )}
+      <script defer src="/visits.js" />
+    </>
   );
 }

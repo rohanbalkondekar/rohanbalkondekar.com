@@ -34,6 +34,7 @@ export function renderPage(data, { stale = false } = {}) {
 <ol aria-label="Asks and outcomes">${rows}</ol>
 </main>
 </div>
+<script defer src="/visits.js"></script>
 </body>
 </html>
 `;
