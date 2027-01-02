@@ -96,14 +96,39 @@ const views = z
       ),
   );
 
+// Compare adjacent calendar weeks only when all fourteen days were measured.
+export function weekly(platforms) {
+  return platforms.flatMap(({ network, kind, days, through }) => {
+    const sample = days?.slice(-14);
+    if (
+      sample?.length !== 14 ||
+      Date.parse(through) - Date.parse(sample[0].day) !== 13 * 86_400_000
+    )
+      return [];
+    const sum = (rows) => rows.reduce((n, p) => n + p.views, 0);
+    const previous = sum(sample.slice(0, 7)),
+      current = sum(sample.slice(7));
+    return [
+      {
+        network,
+        kind,
+        through,
+        previous,
+        current,
+        change: current - previous,
+        percent: previous ? (100 * (current - previous)) / previous : null,
+      },
+    ];
+  });
+}
+
 export function totals(d) {
   const sum = (key) => d.platforms.reduce((n, r) => n + (r[key] ?? 0), 0);
   const seriesViews = sum("views");
   return {
     videos: d.releases.reduce((n, r) => n + r.count, 0),
     posts: sum("posts"),
-    views:
-      d.views?.platforms.reduce((n, r) => n + r.views, 0) ?? seriesViews,
+    views: d.views?.platforms.reduce((n, r) => n + r.views, 0) ?? seriesViews,
     seriesViews,
     covered: sum("covered"),
     followers: sum("followers"),
@@ -139,11 +164,7 @@ export const schema = z
       new Set(d.platforms.map((p) => p.network)).size ===
         Object.keys(names).length &&
       t.videos > 0 &&
-      d.daily.every(
-        (r) =>
-          r.day >= d.releases[0].day &&
-          r.day <= today,
-      ) &&
+      d.daily.every((r) => r.day >= d.releases[0].day && r.day <= today) &&
       t.videos <= t.posts &&
       t.covered > 0 &&
       d.history.at(-1)?.views === t.seriesViews &&
@@ -296,7 +317,7 @@ export async function publicData(snapshot, request = fetch) {
     else if (!last || day > last.day)
       data.audience.push({ day, followers: total.followers });
   }
-  return { ...data, total, feeds };
+  return { ...data, total, feeds, weekly: weekly(data.views?.platforms ?? []) };
 }
 
 export async function load(sql) {

@@ -19,6 +19,7 @@ const local = new Intl.DateTimeFormat("en-GB", {
 });
 const date = (d) => short.format(new Date(d));
 const when = (t) => (t ? local.format(new Date(t)) : "—");
+const readingDay = (t) => date(Date.parse(t) + 8 * 3600000);
 const list = (keys) =>
   new Intl.ListFormat("en").format(keys.map((k) => names[k]));
 const intro =
@@ -65,13 +66,13 @@ function reach(d) {
 function notes(v) {
   return [
     v.dated.length
-      ? "The total covers every post on my accounts, not only the daily videos. It starts on 10 December and stops at the last full day each platform reports."
+      ? "I count each day from 10 December through the last full day the platform reports. This includes views on older posts."
       : "The total covers the daily videos.",
     v.impressions.length
       ? `${list(v.impressions)} count impressions, the times a post was shown. The others count views.`
       : "",
     v.dated.length && v.undated.length
-      ? `${list(v.undated)} only give a total, so I count views on what I posted since 10 December.`
+      ? `${list(v.undated)} show views on the posts I could measure since 10 December.`
       : "",
     "The same person can be counted more than once. Follower totals include people who followed me before I started.",
   ].filter(Boolean);
@@ -121,7 +122,14 @@ function chart(v) {
     v.days.at(-1),
   ];
   const compact = new Intl.NumberFormat("en", { notation: "compact" });
-  const note = v.undated.length ? `Excludes ${list(v.undated)}.` : "";
+  const note = [
+    v.undated.length ? `Excludes ${list(v.undated)}.` : "",
+    v.days.at(-1).parts.length < v.dated.length
+      ? `${date(v.days.at(-1).day)} is partial.`
+      : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
   return `<figure>
    <div class="graph">
      ${axis.map((n) => `<span class="level" style="top:${y(n)}%">${compact.format(n)}</span>`).join("")}
@@ -129,11 +137,60 @@ function chart(v) {
        ${axis.map((n) => `<path class="grid" d="M0 ${y(n)} H100"/>`).join("")}
        <path class="area" d="M0 100 L${line} L100 100 Z"/><path class="line" d="M${line}"/>
      </svg>
-     ${v.days.map((p, i) => `<button type="button" class="point${i === v.days.length - 1 ? " last" : ""}" tabindex="${i === v.days.length - 1 ? 0 : -1}" style="left:${x(p.day)}%;width:${100 / v.days.length}%;--y:${y(p.total)}%" aria-label="${date(p.day)}, ${count(p.views)} views that day"></button>`).join("")}
+     ${v.days.map((p, i) => `<button type="button" class="point${i === v.days.length - 1 ? " last" : ""}" tabindex="${i === v.days.length - 1 ? 0 : -1}" style="left:${x(p.day)}%;width:${100 / v.days.length}%;--y:${y(p.total)}%" aria-label="${date(p.day)}, ${count(p.views)} ${v.impressions.length ? "views and impressions" : "views"} that day${p.parts.length < v.dated.length ? " (partial)" : ""}"></button>`).join("")}
      ${ticks.map((p) => `<span class="tick" style="left:${x(p.day)}%">${date(p.day)}</span>`).join("")}
    </div>
    <figcaption aria-live="polite">${note}</figcaption>
  </figure>`;
+}
+
+function delta(row) {
+  if (row.percent == null) return signed(row.change);
+  if (!row.change) return "0%";
+  const n = Math.abs(row.percent);
+  return (
+    (row.change > 0 ? "+" : "−") + (n < 0.5 ? "<1" : count(Math.round(n))) + "%"
+  );
+}
+
+function comparisons(rows) {
+  if (!rows?.length) return "";
+  return `<section class="weeks"><h2>Last 7 days</h2>
+    <table><thead><tr><th scope="col">Channel</th><th scope="col">Prior 7</th><th scope="col">Latest 7</th><th scope="col">Change</th></tr></thead>
+    <tbody>${rows
+      .map(
+        (r) => `<tr>
+      <th scope="row">${names[r.network]}<small>${r.kind} · to ${date(r.through)}</small></th>
+      <td class="aside">${count(r.previous)}</td><td>${count(r.current)}</td>
+      <td>${delta(r)}</td></tr>`,
+      )
+      .join("")}</tbody></table></section>`;
+}
+
+function followWeek(d, network) {
+  const rows = d.daily
+    .filter(
+      (r) =>
+        r.network === network &&
+        r.day < d.updatedAt.slice(0, 10) &&
+        (r.net != null || r.gained != null),
+    )
+    .sort((a, b) => a.day.localeCompare(b.day))
+    .slice(-7);
+  if (
+    rows.length !== 7 ||
+    Date.parse(rows[6].day) - Date.parse(rows[0].day) !== 6 * 86_400_000
+  )
+    return "";
+  const metric = rows.every((r) => r.net != null) ? "net" : "gained";
+  if (!rows.every((r) => r[metric] != null)) return "";
+  const n = rows.reduce((sum, r) => sum + r[metric], 0);
+  return (
+    (metric === "net" ? signed(n) : count(n) + " new") +
+    "<small>to " +
+    date(rows[6].day) +
+    "</small>"
+  );
 }
 
 const table = (title, rows) =>
@@ -146,13 +203,8 @@ const table = (title, rows) =>
 
 export function page(d) {
   const t = d.total,
-    v = reach(d),
-    growth = growthRows(d);
-  const change = (network) => {
-    const g = growth.find((r) => r.network === network);
-    if (g?.net) return signed(g.net);
-    return g?.net == null && g?.gained ? `+${count(g.gained)} new` : "";
-  };
+    v = reach(d);
+  const unit = v.impressions.length ? "views and impressions" : "views";
   const followers = d.platforms
     .filter((r) => r.followers != null)
     .sort((a, b) => b.followers - a.followers);
@@ -160,7 +212,7 @@ export function page(d) {
     <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0F172A">
     <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
     <title>Growth · Rohan Balkondekar</title>
-    <meta name="description" content="${count(t.views)} views since 10 December 2026, building VibeGrow in public.">
+    <meta name="description" content="${count(t.views)} ${unit} since 10 December 2026, building VibeGrow in public.">
     <link rel="icon" href="/favicon.svg">
     <link rel="canonical" href="${site}/growth">
     <link rel="alternate" type="text/markdown" href="/growth.md">
@@ -171,20 +223,25 @@ export function page(d) {
     <header><a class="home" href="/"><img width="37" height="23" alt="" src="/img/mark.svg">Rohan Balkondekar</a><nav aria-label="Main"><a href="/#videos">Videos</a><button class="theme" type="button" aria-label="Switch colour theme: black, paper or blue" title="Black / paper / blue">${themeIcon}</button></nav></header>
     <h1>Building in public.</h1>
     <p class="intro">${intro}</p>
-    <p class="total"><strong>${count(t.views)}</strong> views since 10 December</p>
+    <p class="total"><strong>${count(t.views)}</strong> ${unit} since 10 December</p>
     ${chart(v)}
+    ${comparisons(d.weekly)}
     <div class="lists">
       ${table(
-        "Views",
+        "Since 10 December",
         v.ranked.map((r) => [
-          names[r.network],
-          r.kind === "impressions" ? "impressions" : "",
+          names[r.network] + "<small>" + date(r.through) + "</small>",
+          r.kind,
           r.views,
         ]),
       )}
       ${table(
-        "Followers",
-        followers.map((r) => [names[r.network], change(r.network), r.followers]),
+        "Followers · 7-day change",
+        followers.map((r) => [
+          names[r.network] + "<small>" + readingDay(r.followersAt) + "</small>",
+          followWeek(d, r.network),
+          r.followers,
+        ]),
       )}
     </div>
     <footer><p>Updated <time datetime="${d.updatedAt}">${when(d.updatedAt)} MYT</time></p><nav><a href="/founder-notes">Founder notes</a><a href="/growth/api">JSON</a><a href="/growth.md">Markdown</a></nav></footer></main>
@@ -232,9 +289,22 @@ export function markdown(d) {
 
 ${intro}
 
-**${count(t.views)} views since 10 December 2026.**
+**${count(t.views)} ${v.impressions.length ? "views and impressions" : "views"} since 10 December 2026.**
 
-| Platform | Count | Total | Through |
+${
+  d.weekly?.length
+    ? `
+## Last 7 days
+
+| Platform | Count | Through | Prior 7 | Latest 7 | Change |
+| --- | --- | --- | ---: | ---: | ---: |
+${d.weekly.map((r) => row([names[r.network], r.kind, r.through, count(r.previous), count(r.current), delta(r)])).join("\n")}
+
+## Since 10 December
+
+`
+    : ""
+}| Platform | Count | Total | Through |
 | --- | --- | ---: | --- |
 ${v.ranked.map((r) => row([names[r.network], r.kind, count(r.views), r.through])).join("\n")}
 ${

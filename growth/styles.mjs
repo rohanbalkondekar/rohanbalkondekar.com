@@ -20,7 +20,7 @@ h2{font-size:15px;letter-spacing:-.01em;line-height:1.3}
 .total strong{display:block;color:var(--text);font-size:clamp(64px,13vw,120px);font-weight:600;letter-spacing:-.035em;line-height:1;margin:0 0 12px -.04em}
 button{border:0;background:none;font:inherit;cursor:pointer;color:var(--body);padding:0;touch-action:manipulation}
 @media(hover:hover){a:hover,button:hover{color:var(--text)}}
-figure{margin:56px 0 72px}
+figure{margin:56px 0 32px}
 .graph{position:relative;height:clamp(220px,34vw,320px);margin:0 6px 0 48px}
 .graph svg{display:block;width:100%;height:100%;overflow:visible}
 .graph path{vector-effect:non-scaling-stroke;fill:none;stroke:var(--line);stroke-width:1}
@@ -37,6 +37,9 @@ figure{margin:56px 0 72px}
 .graph:has(.on) .last:not(.on):before{display:none}
 .point.on:after{top:0;height:100%;width:1px;transform:translateX(-50%);background:var(--strong)}
 figcaption{margin-top:48px;min-height:44px;font-size:14px;color:var(--muted);text-wrap:pretty}
+.weeks{margin:0 0 48px}.weeks thead th{text-align:right;color:var(--body);font-size:13px;font-weight:400;border:0}
+.weeks th:first-child{text-align:left}.weeks td{width:21%}.weeks td.aside{font-size:inherit}
+table small{display:block;color:var(--muted);font-size:12px;font-weight:400}
 .lists{display:grid;grid-template-columns:1fr 1fr;gap:56px;margin-bottom:56px}
 table{width:100%;border-collapse:collapse;margin-top:14px;text-align:right;color:var(--text)}
 th,td{border-top:1px solid var(--line);padding:11px 0;font-weight:500}
@@ -47,9 +50,9 @@ header nav{display:flex;align-items:center;gap:8px}
 .theme{display:grid;place-items:center;width:44px;height:44px;margin:-10px -15px -10px 0;-webkit-tap-highlight-color:transparent}.theme svg{width:15px;height:15px;fill:currentColor}
 footer nav{display:flex;gap:20px}footer nav a{color:var(--text)}footer nav a:hover{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:695px){
-header{padding:20px 0}h1{margin-top:32px}.intro{text-wrap:balance}
+.weeks{font-size:14px}.weeks thead th,table small{font-size:11px}header{padding:20px 0}h1{margin-top:32px}.intro{text-wrap:balance}
 header nav a,.home,footer a{padding-block:11px}footer nav{margin-block:-11px}
-.total{margin-top:40px}figure{margin:40px 0 48px}.graph{margin-left:40px}.level{right:calc(100% + 10px)}
+.total{margin-top:40px}figure{margin:40px 0 24px}.graph{margin-left:40px}.level{right:calc(100% + 10px)}
 .lists{grid-template-columns:minmax(0,1fr);gap:44px;margin-bottom:44px}
 }
 `;
