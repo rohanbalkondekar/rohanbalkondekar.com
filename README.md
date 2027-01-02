@@ -35,9 +35,17 @@ node --env-file=.env.local scripts/hosted-log-key.mjs issue ~/.config/agent-log/
 node --env-file=.env.local scripts/hosted-log-key.mjs revoke ~/.config/agent-log/personal.token
 ```
 
+## Visits
+
+`visits.js` runs on every public page except `/workout`. It sends visits, clicks, scrolling and recordings to PostHog through this site's own `/ingest` address, next to Vercel's own counter. Typed text is hidden, addresses lose everything after `?` or `#`, and phone numbers are removed.
+
+To leave your own visits out, open any page with `?me=1` once in each browser you use. `?me=0` counts that browser again. A browser signed in to the journal is left out too, and so are automated browsers, previews, and visitors who ask not to be tracked (Do Not Track or Global Privacy Control).
+
+PostHog only makes heatmaps of the addresses listed under Settings → Heatmaps in its project. `https://rohanbalkondekar.com/*` covers every page.
+
 ## Rejection project
 
-`/rejections` is a public, read-only page rendered on each request from the `rejection_entries` table in the existing Neon database. No browser JavaScript, no redeploy for data changes. If the database is unreachable the page serves the committed snapshot in `rejections/index.html` and says so; it never shows fabricated zeroes. `rejections/data.json` is the seed used only when the table is first created, plus the challenge dates and target.
+`/rejections` is a public, read-only page rendered on each request from the `rejection_entries` table in the existing Neon database. No browser JavaScript except `visits.js`, no redeploy for data changes. If the database is unreachable the page serves the committed snapshot in `rejections/index.html` and says so; it never shows fabricated zeroes. `rejections/data.json` is the seed used only when the table is first created, plus the challenge dates and target.
 
 Statuses: `in_progress` until the ask is actually made (not counted); `pending` for a confirmed ask with no answer yet (silence stays pending); `accepted` or `rejected` only for an actual decision. `submittedDate` is `YYYY-MM-DD` when known, else `null`; an `in_progress` entry must have `null`. Each entry has a stable lowercase slug `id`. Keep private details out of titles and notes. Counts derive from statuses only.
 

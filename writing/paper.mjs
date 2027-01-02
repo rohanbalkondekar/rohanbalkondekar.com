@@ -119,6 +119,7 @@ ${wrapSheet ? '<div class="sheet"><div class="page">' : ''}
 ${body}
 ${wrapSheet ? '</div></div>' : ''}${footer ? `\n${footer}` : ''}${script ? `\n<script>${script}</script>` : ''}
 <script defer src="/_vercel/insights/script.js"></script>
+<script defer src="/visits.js"></script>
 </body>
 </html>
 `;

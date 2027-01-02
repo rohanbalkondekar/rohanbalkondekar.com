@@ -608,11 +608,14 @@ html:has(.reference[open]) {overflow:hidden}
 }
 .media-nav::after { content: ""; flex: 1; height: 1px; background: var(--heading); opacity: .16; }
 .media-nav a { -webkit-tap-highlight-color: transparent; display: flex; align-items: center; min-height: 44px; color: var(--body); }
-#videos:not(:target, :has(#growth:target)) a[href="#writing"], #videos:target a[href="#videos"], #growth:target a[href="#growth"] {
+#videos:not(:target, :has(#growth:target)) a[href="#writing"], #videos:target a[href="#videos"], #growth:target a[href="#growth"], .media-nav [aria-current]:not([href^="#"]) {
   color: var(--heading); text-decoration: underline; text-decoration-color: var(--teal);
   text-underline-offset: 7px; text-decoration-thickness: 1px;
 }
 #videos:is(:target, :has(#growth:target)) #articles, #videos:not(:target) #films, #growth:not(:target) #views { display: none; }
+/* Recordings of a visit (visits.js) know no :target, so there the link marked as current opens its tab. Only there is its address a full one. */
+#videos:has([aria-controls="films"][aria-current]:not([href^="#"])) #films, #videos:has([aria-controls="views"][aria-current]:not([href^="#"])) #views { display: block; }
+#videos:has([aria-current]:not([href^="#"], [aria-controls="articles"])) #articles { display: none; }
 #views { padding-top: 14px; min-height: 340px; }
 #views strong { display: flex; margin-left: -.04em; font-size: clamp(52px, 14vw, 76px); font-weight: 600; letter-spacing: -.035em; line-height: 1; color: var(--heading); font-variant-numeric: tabular-nums; }
 #views:has(p:empty) strong { min-height: 1em; }
@@ -1526,6 +1529,7 @@ html:has(.reference[open]) {overflow:hidden}
 
 <!-- Vercel Web Analytics; 404s harmlessly until enabled in the dashboard -->
 <script defer src="/_vercel/insights/script.js"></script>
+<script defer src="/visits.js"></script>
 
 </body>
 </html>
